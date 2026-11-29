@@ -183,26 +183,26 @@ export function TermsFr() {
         <p>
           Tout le monde peut signaler une chanson depuis sa fiche : droits d&rsquo;auteur, paroles erronées,
           doublon ou spam, dans la limite de 10 signalements par jour. Un modérateur retire la chanson, la
-          corrige ou classe le signalement sans suite. Un retrait est réversible : la chanson est masquée, pas
+          corrige ou classe le signalement sans suite, dans les 7 jours, et dans les 48 heures pour un
+          signalement de droits d&rsquo;auteur. Un retrait est réversible : la chanson est masquée, pas
           effacée. La procédure de retrait pour droits d&rsquo;auteur est décrite sur{" "}
           <InlineLink href="/a-propos/droits">Droits d&rsquo;auteur et retrait de contenus</InlineLink>.
         </p>
         <p>Un admin peut aussi retirer d&rsquo;un coup toutes les chansons d&rsquo;une source.</p>
         <p>
           Si une proposition que vous avez envoyée est rejetée, la note du modérateur vous en dit la raison,
-          dans Mes contributions. Vous pouvez contester une décision de modération, la vôtre comme celle prise
+          dans Mes contributions. Si une chanson que vous avez proposée est retirée, vous en êtes prévenu par
+          e-mail, avec le motif. Vous pouvez contester une décision de modération, la vôtre comme celle prise
           sur votre signalement, en écrivant à <SupportEmail /> : une autre personne que l&rsquo;auteur de la
           décision la réexamine.
         </p>
         <p>
           En cas de manquement à ces conditions, Ghnaya peut retirer le contenu en cause et, si le manquement est
-          grave ou répété, suspendre ou fermer le compte, après vous en avoir dit la raison.
+          grave ou répété, suspendre ou fermer le compte. Vous en êtes prévenu par e-mail, avec le motif et le
+          moyen de contester la décision. Un compte suspendu ne peut plus se connecter ; ses playlists et ses
+          propositions sont conservées. Un compte fermé est supprimé, comme si vous l&rsquo;aviez supprimé
+          vous-même.
         </p>
-        <ToValidate>
-          délai de traitement des signalements à annoncer (par exemple 7 jours, plus court pour les droits
-          d&rsquo;auteur). Le site ne permet pas encore de suspendre ni de fermer le compte d&rsquo;un autre, ni
-          d&rsquo;écrire au contributeur dont une chanson publiée est retirée : à programmer.
-        </ToValidate>
       </Section>
 
       <Section id="cond-responsabilite" title="Disponibilité et responsabilité">

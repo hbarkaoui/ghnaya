@@ -8,6 +8,7 @@ import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { magicLinkEmail } from "@/lib/mail/magicLinkEmail";
 import { sendMail } from "@/lib/mail/transport";
+import { isSuspended } from "@/lib/account/sanctions";
 import { markUserActive } from "@/lib/retention/retention";
 import { defaultNameFromEmail, normalizeUserName } from "./name";
 
@@ -66,7 +67,14 @@ const createAuth = () =>
       // Durées de conservation (lib/retention) : une connexion, ou une session prolongée à l'usage (une fois
       // par jour au plus), marque le compte actif et annule un avertissement d'inactivité.
       session: {
-        create: { after: async (session) => markUserActive(db, session.userId) },
+        create: {
+          // Compte suspendu (`pnpm user:suspend`) : aucune nouvelle session, par lien magique comme par Google.
+          // `false` annule la création : Better Auth renvoie alors vers la page de connexion, avec une erreur.
+          before: async (session) => {
+            if (await isSuspended(db, session.userId)) return false;
+          },
+          after: async (session) => markUserActive(db, session.userId),
+        },
         update: {
           after: async (session) => {
             if (session.userId) await markUserActive(db, session.userId);

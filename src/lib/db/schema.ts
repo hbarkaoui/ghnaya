@@ -130,6 +130,10 @@ export const users = pgTable(
     // qui prévient de la suppression d'un compte inactif (remis à vide dès que le compte resert).
     lastActiveAt: timestamp("last_active_at", { withTimezone: true }).notNull().defaultNow(),
     inactivityNoticeAt: timestamp("inactivity_notice_at", { withTimezone: true }),
+    // Suspension (conditions d'utilisation, « Signalements, retraits et recours ») : posée par `pnpm user:suspend`,
+    // avec son motif, envoyé au membre. Un compte suspendu ne peut plus se connecter.
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+    suspensionReason: text("suspension_reason"),
     ...timestamps,
   },
   (t) => [uniqueIndex("users_email_uq").on(t.email), index("users_last_active_idx").on(t.lastActiveAt)],
@@ -272,6 +276,9 @@ export const songRevisions = pgTable(
     reviewerId: uuid("reviewer_id").references(() => users.id, { onDelete: "set null" }),
     reviewNote: text("review_note"),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    // Chanson publiée par cette révision, une fois acceptée (y compris pour un ajout, dont `song_id` reste nul) :
+    // ses contributeurs sont prévenus si elle est retirée (lib/moderation/removalNotice).
+    publishedSongId: uuid("published_song_id").references(() => songs.id),
     ...timestamps,
   },
   (t) => [

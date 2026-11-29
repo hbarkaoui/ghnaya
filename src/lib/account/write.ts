@@ -1,4 +1,3 @@
-import "server-only";
 import { eq, sql } from "drizzle-orm";
 import type { ClubRef } from "@/lib/clubs/types";
 import type { Db } from "@/lib/db/client";
