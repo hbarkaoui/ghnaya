@@ -1,7 +1,7 @@
 import { ListMusic, Play } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ClubCover } from "@/components/club/ClubCover";
+import { Cover } from "@/components/ui/CoverArt";
 import { Bidi } from "@/components/ui/Bidi";
 import { readerPositionsOf } from "@/lib/catalog/read";
 import type { Playlist } from "@/types/catalog";
@@ -19,7 +19,7 @@ export async function PlaylistCard({ playlist }: { playlist: Playlist }) {
   return (
     <li className="relative flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle bg-card p-3 transition-colors duration-(--duration-fast) hover:bg-well">
       {playlist.club ? (
-        <ClubCover name={playlist.club.name} size="md" />
+        <Cover name={playlist.club.name} size="md" />
       ) : (
         <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-lg bg-well text-ink-2" aria-hidden="true">
           <ListMusic className="size-7 rtl:-scale-x-100" />

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { ClubCover } from "@/components/club/ClubCover";
+import { CoverBackdrop } from "@/components/ui/CoverArt";
 import { JoinClubForm } from "@/components/club/JoinClubForm";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
@@ -71,7 +71,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[code]"
       <PageHeader variant="root" withLocaleSwitcher />
       <PageMain>
         <section className="flex flex-col gap-5">
-          <ClubCover name={club.name} size="lg" />
+          <CoverBackdrop name={club.name} className="h-28 rounded-3xl">{null}</CoverBackdrop>
           <div>
             <p className="text-sm font-medium text-ink-2">{t("join.invitedTo")}</p>
             <h1 className="mt-1 font-display text-2xl leading-snug font-semibold">

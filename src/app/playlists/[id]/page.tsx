@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { ClubCover } from "@/components/club/ClubCover";
+import { Cover } from "@/components/ui/CoverArt";
 import { CopyPlaylistButton } from "@/components/playlist/CopyPlaylistButton";
 import { PlaylistEditor, type EditorRow } from "@/components/playlist/PlaylistEditor";
 import { PlaylistRow } from "@/components/playlist/PlaylistRow";
@@ -108,7 +108,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
         {/* flex-wrap + basis-40 : texte agrandi, le titre passe sous la couverture au lieu de déborder de l'écran. */}
         <header className="flex flex-wrap items-center gap-4">
           {playlist.club ? (
-            <ClubCover name={playlist.club.name} size="md" />
+            <Cover name={playlist.club.name} size="md" />
           ) : (
             <span aria-hidden="true" className="inline-flex size-16 shrink-0 items-center justify-center rounded-lg bg-well text-ink-2">
               <ListMusic className="size-7 rtl:-scale-x-100" />

@@ -7,7 +7,7 @@ import { createClubAction, type NameError } from "@/app/actions/clubs";
 import { useActionGuard } from "@/components/system/useActionGuard";
 import { CLUB_NAME_MAX } from "@/lib/clubs/name";
 import { BUTTON_PRIMARY, FIELD, FIELD_ERROR, FIELD_HINT, LABEL } from "@/components/ui/styles";
-import { ClubCover } from "./ClubCover";
+import { CoverBackdrop } from "@/components/ui/CoverArt";
 import { nameErrorMessage } from "./nameError";
 
 /** Création d'un club : le nom, avec l'aperçu de la couverture générée à partir de ce nom. */
@@ -22,7 +22,7 @@ export function CreateClubForm() {
   return (
     <form action={action} className="flex flex-col gap-5">
       {preview ? (
-        <ClubCover name={preview} size="lg" />
+        <CoverBackdrop name={preview} className="h-28 rounded-3xl">{null}</CoverBackdrop>
       ) : (
         <div aria-hidden="true" className="h-28 rounded-xl border border-dashed border-line bg-well" />
       )}

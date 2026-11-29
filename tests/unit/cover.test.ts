@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clubCoverStyle, clubInitial, hashName } from "@/components/club/cover";
+import { clubInitial, coverInitial, coverStyle, hashName } from "@/components/ui/cover";
 
 const NAMES = [
   "Les Jasmins",
@@ -21,23 +21,29 @@ describe("hashName", () => {
   });
 });
 
-describe("clubCoverStyle", () => {
-  it("est déterministe : le même nom donne toujours la même couverture", () => {
-    for (const name of NAMES) expect(clubCoverStyle(name)).toEqual(clubCoverStyle(name));
+describe("coverStyle", () => {
+  it("est déterministe : le même nom donne toujours la même pochette", () => {
+    for (const name of NAMES) expect(coverStyle(name)).toEqual(coverStyle(name));
   });
 
-  it("varie sur 10 noms : au moins 3 combinaisons de couleurs et les 2 orientations", () => {
-    const styles = NAMES.map(clubCoverStyle);
-    expect(new Set(styles.map((s) => s.combo)).size).toBeGreaterThanOrEqual(3);
-    expect(new Set(styles.map((s) => s.rotation)).size).toBe(2);
+  it("varie sur 10 noms : au moins 3 dégradés différents", () => {
+    expect(new Set(NAMES.map((n) => coverStyle(n).gradient)).size).toBeGreaterThanOrEqual(3);
   });
 
-  it("ne produit que des valeurs valides", () => {
-    for (const s of NAMES.map(clubCoverStyle)) {
-      expect([1, 2, 3, 4]).toContain(s.combo);
-      expect([0, 22.5]).toContain(s.rotation);
-      expect(["outline", "filled", "double"]).toContain(s.motif);
-    }
+  it("ne produit que des dégradés de 1 à 5", () => {
+    for (const name of NAMES) expect([1, 2, 3, 4, 5]).toContain(coverStyle(name).gradient);
+  });
+});
+
+describe("coverInitial", () => {
+  it("préfère la première lettre arabe significative", () => {
+    expect(coverInitial("Les Jasmins · نادي الياسمين")).toBe("ي");
+    expect(coverInitial("إرادة الحياة")).toBe("إ");
+  });
+
+  it("prend l'initiale latine quand le nom n'a pas d'arabe", () => {
+    expect(coverInitial("Séance du jeudi")).toBe("S");
+    expect(coverInitial("Les Jasmins")).toBe("J");
   });
 });
 

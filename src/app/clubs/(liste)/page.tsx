@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ClubCover } from "@/components/club/ClubCover";
+import { Cover } from "@/components/ui/CoverArt";
 import { JoinWithLinkForm } from "@/components/club/JoinWithLinkForm";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
-import { EmptyState, ZelligeMotif } from "@/components/ui/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { BUTTON_PRIMARY } from "@/components/ui/styles";
 import { clubHref, signInHref } from "@/lib/clubs/href";
@@ -71,7 +71,7 @@ export default async function ClubsPage({ searchParams }: PageProps<"/clubs">) {
                   key={club.slug}
                   className="relative flex items-center gap-3 rounded-lg border border-line-subtle bg-card p-3 transition-colors duration-(--duration-fast) hover:bg-well"
                 >
-                  <ClubCover name={club.name} size="md" />
+                  <Cover name={club.name} size="md" />
                   <div className="min-w-0 flex-1">
                     <Link
                       href={clubHref(club.slug)}
@@ -110,7 +110,7 @@ async function NoClub() {
       <PageHeader variant="root" />
       <PageMain>
         <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line px-5 py-8 text-center">
-          <ZelligeMotif className="h-14 w-28" />
+          <span aria-hidden="true" className="font-graphic text-6xl leading-[1.3] text-gradient">غناية</span>
           <h1 className="text-xl font-medium text-balance">{t("title")}</h1>
           <p className="max-w-sm text-ink-2 text-pretty">{t("body")}</p>
           <div className="mt-3 w-full max-w-sm">
@@ -130,7 +130,7 @@ async function VisitorClubs() {
       <PageHeader variant="root" />
       <PageMain>
         <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line px-6 py-8 text-center">
-          <ZelligeMotif className="h-14 w-28" />
+          <span aria-hidden="true" className="font-graphic text-6xl leading-[1.3] text-gradient">غناية</span>
           <h1 className="text-xl font-medium text-balance">{t("visitorTitle")}</h1>
           <p className="max-w-sm text-ink-2 text-pretty">{t("visitorBody")}</p>
           <Link href={signInHref("/clubs")} className={`mt-2 ${BUTTON_PRIMARY}`}>

@@ -6,7 +6,7 @@ import { PlaylistCard } from "@/components/playlist/PlaylistCard";
 import { SearchBar } from "@/components/search/SearchBar";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
-import { EmptyState, ZelligeMotif } from "@/components/ui/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { clubPlaylistsOf, personalPlaylistsOf } from "@/lib/playlist/queries";
 import { getCurrentUser } from "@/lib/session";
 
@@ -113,7 +113,7 @@ async function VisitorHome() {
           <SearchBar />
         </div>
         <aside className="mt-8 flex flex-col items-start gap-2 rounded-lg border border-line-subtle bg-card p-5">
-          <ZelligeMotif className="h-10 w-20" />
+          <span aria-hidden="true" className="font-graphic text-6xl leading-[1.3] text-gradient">غناية</span>
           <p className="font-medium">{t("home.visitorInviteTitle")}</p>
           <p className="text-ink-2">{t("home.visitorInviteBody")}</p>
           <Link

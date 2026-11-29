@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { addSongToPlaylist, createPlaylistWithSong } from "@/app/actions/addToPlaylist";
-import { ClubCover } from "@/components/club/ClubCover";
+import { Cover } from "@/components/ui/CoverArt";
 import { Badge } from "@/components/ui/Badge";
 import { ACTION_FAILED, useActionGuard } from "@/components/system/useActionGuard";
 import { Bidi } from "@/components/ui/Bidi";
@@ -172,7 +172,7 @@ function SheetBody({
                   className="flex min-h-14 w-full items-center gap-3 rounded-md px-2 py-2 text-start transition-colors duration-(--duration-fast) hover:bg-well aria-disabled:cursor-wait"
                 >
                   {target.club ? (
-                    <ClubCover name={target.club.name} size="sm" />
+                    <Cover name={target.club.name} size="sm" />
                   ) : (
                     <span
                       aria-hidden="true"

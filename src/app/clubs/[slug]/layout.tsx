@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ClubCover } from "@/components/club/ClubCover";
+import { CoverBackdrop } from "@/components/ui/CoverArt";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { Badge } from "@/components/ui/Badge";
@@ -31,12 +31,13 @@ export default async function ClubLayout({ children, params }: LayoutProps<"/clu
       {user.isAnimator ? <PageHeader variant="sub" backHref="/clubs" /> : <PageHeader variant="root" />}
       <PageMain>
         <header>
-          <ClubCover name={club.name} size="lg" />
-          {/* Bidi : le nom (latin ou arabe) garde son sens d'écriture, le titre suit l'alignement de l'interface. */}
-          <h1 className="mt-4 font-display text-2xl leading-snug font-semibold">
-            <Bidi>{club.name}</Bidi>
-          </h1>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-ink-2">
+          <CoverBackdrop name={club.name} className="flex h-40 items-end rounded-3xl p-4">
+            {/* Bidi : le nom (latin ou arabe) garde son sens d'écriture, le titre suit l'alignement de l'interface. */}
+            <h1 className="font-display text-2xl leading-snug font-bold">
+              <Bidi>{club.name}</Bidi>
+            </h1>
+          </CoverBackdrop>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-ink-2">
             {t("memberCount", { count, n: String(count) })}
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1.5">

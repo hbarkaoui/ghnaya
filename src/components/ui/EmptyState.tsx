@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** Motif zellige décoratif : trois étoiles khatam, celle du centre en safran (touche « choisie » du brief). */
+/** Provisoire (tâche 4, 2e commit) : encore utilisé par SignInInvite, à supprimer ensuite. Motif zellige décoratif : trois étoiles khatam, celle du centre en safran (touche « choisie » du brief). */
 export function ZelligeMotif({ className = "" }: { className?: string }) {
   const star = (cx: number, size: number, accent: boolean) => {
     const half = size / 2;
@@ -44,6 +44,7 @@ export function EmptyState({
   body,
   action,
   secondary,
+  glyph = "غ",
   titleAs: Title = "h2",
   titleId,
   children,
@@ -52,13 +53,17 @@ export function EmptyState({
   body: string;
   action?: Action;
   secondary?: Action;
+  /** Lettre ou mot en Reem Kufi, en dégradé (décoratif). */
+  glyph?: string;
   titleAs?: "h1" | "h2";
   titleId?: string;
   children?: ReactNode;
 }) {
   return (
-    <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line px-6 py-8 text-center">
-      <ZelligeMotif className="h-14 w-28" />
+    <section className="flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-8 text-center">
+      <span aria-hidden="true" className="font-graphic text-6xl leading-[1.3] text-gradient">
+        {glyph}
+      </span>
       <Title id={titleId} tabIndex={titleId ? -1 : undefined} className="text-lg font-medium text-balance">
         {title}
       </Title>

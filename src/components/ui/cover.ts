@@ -1,23 +1,15 @@
 /**
- * Couverture de club générée : fonctions pures, sans dépendance au rendu.
- * Le même nom donne toujours la même couverture (hachage déterministe du nom normalisé).
+ * Pochette générée : fonctions pures, sans dépendance au rendu.
+ * Le même nom donne toujours la même pochette (hachage déterministe du nom normalisé).
  */
 
-export type CoverCombo = 1 | 2 | 3 | 4;
-export type CoverMotif = "outline" | "filled" | "double";
+export type CoverGradient = 1 | 2 | 3 | 4 | 5;
 
 export interface CoverStyle {
-  /** Combinaison de couleurs : tokens --cover-n-bg / --cover-n-fg. */
-  combo: CoverCombo;
-  /** Orientation de l'étoile khatam, en degrés. */
-  rotation: 0 | 22.5;
-  motif: CoverMotif;
-  /** Décalage du motif de fond de la grande couverture (0 à 3). */
-  patternShift: number;
+  /** Dégradé de l'ambiance : token --cover-n. */
+  gradient: CoverGradient;
   initial: string;
 }
-
-const MOTIFS: CoverMotif[] = ["outline", "filled", "double"];
 
 const normalize = (name: string) =>
   name.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("fr");
@@ -57,13 +49,14 @@ export function clubInitial(name: string): string {
   return firstGrapheme(stem).toLocaleUpperCase("fr") || "·";
 }
 
-export function clubCoverStyle(name: string): CoverStyle {
-  const h = hashName(name);
-  return {
-    combo: ((h % 4) + 1) as CoverCombo,
-    rotation: (h >>> 2) & 1 ? 22.5 : 0,
-    motif: MOTIFS[(h >>> 3) % MOTIFS.length],
-    patternShift: (h >>> 5) % 4,
-    initial: clubInitial(name),
-  };
+const ARABIC = /\p{Script=Arabic}/u;
+
+/** Initiale de la pochette : celle des mots arabes du nom s'il y en a (spec § 3.4), sinon celle du nom. */
+export function coverInitial(name: string): string {
+  const arabicWords = name.normalize("NFC").trim().split(/\s+/).filter((word) => ARABIC.test(word));
+  return clubInitial(arabicWords.length > 0 ? arabicWords.join(" ") : name);
+}
+
+export function coverStyle(name: string): CoverStyle {
+  return { gradient: ((hashName(name) % 5) + 1) as CoverGradient, initial: coverInitial(name) };
 }

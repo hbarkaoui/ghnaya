@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ClubCover } from "@/components/club/ClubCover";
-import { clubCoverStyle } from "@/components/club/cover";
+import { Cover } from "@/components/ui/CoverArt";
+import { coverStyle } from "@/components/ui/cover";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { MOCK_CLUB_NAMES } from "@/mocks/clubs";
@@ -25,22 +25,23 @@ export default function CoversPreviewPage() {
         </p>
         <ul className="mt-6 flex flex-col gap-6">
           {MOCK_CLUB_NAMES.map((name) => {
-            const style = clubCoverStyle(name);
+            const style = coverStyle(name);
             return (
               <li key={name} className="flex flex-col gap-3 rounded-lg border border-line-subtle bg-card p-4">
                 <div className="flex items-center gap-3">
-                  <ClubCover name={name} size="sm" />
-                  <ClubCover name={name} size="md" />
+                  <Cover name={name} size="xs" />
+                  <Cover name={name} size="sm" />
+                  <Cover name={name} size="md" />
+                  <Cover name={name} size="lg" />
                   <div className="min-w-0">
                     <p dir="auto" className="truncate font-medium">
                       {name}
                     </p>
                     <p className="text-xs text-ink-3" dir="ltr">
-                      combo {style.combo} · {style.motif} · {style.rotation}°
+                      dégradé {style.gradient} · initiale {style.initial}
                     </p>
                   </div>
                 </div>
-                <ClubCover name={name} size="lg" />
               </li>
             );
           })}
