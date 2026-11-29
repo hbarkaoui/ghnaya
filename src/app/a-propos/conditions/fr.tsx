@@ -9,13 +9,13 @@ export const TERMS_META_FR = {
 /**
  * Conditions d'utilisation et mentions légales, tirées de ce que fait le code et de la spec (§4.3 rôles,
  * §8 propositions, §9 retraits, §10 clubs, §11 import), puis relues par une juriste le 27/11/2026.
- * Tous les points « À valider » sont réglés (29/11/2026) ; reste la relecture de la version arabe.
+ * Tous les points « À valider » sont réglés et la version arabe est relue (29/11/2026) : version définitive.
  */
 export function TermsFr() {
   return (
     <LegalPage
       title="Conditions d'utilisation"
-      updated="Version provisoire du 27 novembre 2026."
+      updated="Version du 29 novembre 2026."
       lead={
         <p>
           Ghnaya aide les clubs de chant à lire des paroles de chansons arabes en séance, chacun sur son
