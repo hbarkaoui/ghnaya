@@ -75,6 +75,10 @@ describe("contrastes des tokens : app en clair", () => checkPairs(scopes.light, 
 describe("contrastes des tokens : app en sombre", () => checkPairs(scopes.dark, APP_PAIRS));
 describe("contrastes des tokens : lecteur sombre (défaut)", () => checkPairs(scopes.reader, READER_PAIRS));
 describe("contrastes des tokens : lecteur clair", () => checkPairs(scopes.readerLight, READER_PAIRS));
+describe("contrastes des tokens : Sidi Bou Saïd en clair", () => checkPairs(scopes.sbsLight, APP_PAIRS));
+describe("contrastes des tokens : Sidi Bou Saïd en sombre", () => checkPairs(scopes.sbsDark, APP_PAIRS));
+describe("contrastes des tokens : lecteur Sidi Bou Saïd", () => checkPairs(scopes.sbsReader, READER_PAIRS));
+describe("contrastes des tokens : lecteur Sidi Bou Saïd clair", () => checkPairs(scopes.sbsReaderLight, READER_PAIRS));
 
 describe("contrastes des tokens : paroles de la fiche chanson ([data-lyrics=page])", () => {
   // Les paroles prennent la couleur du texte de la page ; la ligne latine prend --color-text-secondary.
@@ -104,7 +108,20 @@ describe("contrastes des tokens : texte blanc sur l'extrémité sombre des dégr
   it.each([
     ["#8A2BE2", "violet, B1"],
     ["#2A1B4D", "nuit, B1"],
+    ["#1F5FBF", "cobalt, B2"],
+    ["#0B1E4D", "nuit, B2"],
   ])("blanc sur %s (%s) ≥ 4,5:1", (bg) => {
     expect(contrastRatio("#FFFFFF", bg)).toBeGreaterThanOrEqual(TEXT);
+  });
+});
+
+describe("cohérence des tokens Sidi Bou Saïd", () => {
+  it("le sombre demandé par le système redit exactement le sombre explicite", () => {
+    expect(scopes.sbsSystemDark).toEqual(scopes.sbsDarkOverrides);
+  });
+
+  it("le sombre redéfinit chaque couleur du sombre B1 (sinon le clair B2, plus bas dans le fichier, le masquerait)", () => {
+    const names = Object.keys(scopes.darkOverrides).filter((name) => name.startsWith("--color-"));
+    expect(names.filter((name) => scopes.sbsDarkOverrides[name] === undefined)).toEqual([]);
   });
 });

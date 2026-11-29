@@ -255,6 +255,118 @@
     --shadow-lg: none;
     color-scheme: dark;
   }
+
+  :root[data-ambiance="sidi_bou_said"]:not([data-theme="light"]) {
+    --color-bg-primary: #0A1024;
+    --color-bg-secondary: #141C38;
+    --color-bg-tertiary: #1B2445;
+    --color-bg-selected: #24305A;
+    --color-bg-inverse: #F4F1EA;
+    --color-text-primary: #F4F1EA;
+    --color-text-secondary: #C3C8DA;
+    --color-text-tertiary: #A6ADC4;
+    --color-text-inverse: #0A1024;
+    --color-text-link: #8DB8FF;
+    --color-border-primary: #6F7AA3;
+    --color-border-secondary: #222B4A;
+    --color-border-focus: #F5D58A;
+    --color-accent-primary: #4C8DFF;
+    --color-accent-primary-hover: #6AA0FF;
+    --color-accent-primary-active: #3F80F5;
+    --color-on-accent: #0A1024;
+    --color-accent-secondary: #F5D58A;
+    --color-status-success: #6CD3A8;
+    --color-status-success-bg: #11291F;
+    --color-status-warning: #F5D58A;
+    --color-status-warning-bg: #2E2610;
+    --color-status-error: #FF9A8F;
+    --color-status-error-bg: #3A1820;
+    --color-status-info: #8DB8FF;
+    --color-status-info-bg: #16244A;
+    --color-surface-overlay: rgba(2, 6, 20, 0.64);
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Ambiance Sidi Bou Saïd (spec § 3.3) ----------
+ * Même cascade que Coucher de soleil, un cran plus précise : [data-ambiance] (clair), puis
+ * [data-ambiance][data-theme="dark"] et le bloc système ci-dessus (sombre). Le sombre redéfinit TOUTES les
+ * couleurs, sinon le clair B2 (même précision que [data-theme="dark"], plus bas dans le fichier) l'emporterait. */
+[data-ambiance="sidi_bou_said"] {
+  --color-bg-primary: #F6F8FB;
+  --color-bg-secondary: #E8EDF5;
+  --color-bg-tertiary: #DFE6F0;
+  --color-bg-selected: #D3DCEA;
+  --color-bg-inverse: #17151C;
+  --color-text-primary: #17151C;
+  --color-text-secondary: #444957;
+  --color-text-tertiary: #565C6B;
+  --color-text-inverse: #F6F8FB;
+  --color-text-link: #1A54A8;
+  --color-border-primary: #7A8396;
+  --color-border-secondary: #DCE3EE;
+  --color-border-focus: #1A54A8;
+  --color-accent-primary: #1F5FBF;
+  --color-accent-primary-hover: #1A51A3;
+  --color-accent-primary-active: #154487;
+  --color-on-accent: #FFFFFF;
+  --color-accent-secondary: #1F5FBF;
+  --color-status-success: #1A5E40;
+  --color-status-success-bg: #DDF1E6;
+  --color-status-warning: #7A4F00;
+  --color-status-warning-bg: #FBEFD6;
+  --color-status-error: #A3221B;
+  --color-status-error-bg: #FBE4E2;
+  --color-status-info: #1A54A8;
+  --color-status-info-bg: #E3ECFA;
+  --color-surface-overlay: rgba(10, 16, 36, 0.44);
+
+  --gradient-hero: radial-gradient(120% 90% at 100% 0%, #F5D58A 0%, #3FA9D9 30%, #1F5FBF 62%, #0B1E4D 100%);
+  --gradient-text: linear-gradient(100deg, #F5D58A, #3FA9D9 45%, #1F5FBF);
+  --gradient-glow: radial-gradient(90% 40% at 100% 0%, rgba(63, 169, 217, 0.22), transparent 70%);
+  --cover-1: linear-gradient(135deg, #3FA9D9, #0B1E4D);
+  --cover-2: linear-gradient(135deg, #F5D58A, #1F5FBF);
+  --cover-3: linear-gradient(135deg, #8FD3E8, #2F6BFF);
+  --cover-4: linear-gradient(135deg, #5EC2E6, #163A8C);
+  --cover-5: linear-gradient(135deg, #E9C46A, #2A4FA8);
+}
+
+[data-ambiance="sidi_bou_said"][data-theme="dark"] {
+  --color-bg-primary: #0A1024;
+  --color-bg-secondary: #141C38;
+  --color-bg-tertiary: #1B2445;
+  --color-bg-selected: #24305A;
+  --color-bg-inverse: #F4F1EA;
+  --color-text-primary: #F4F1EA;
+  --color-text-secondary: #C3C8DA;
+  --color-text-tertiary: #A6ADC4;
+  --color-text-inverse: #0A1024;
+  --color-text-link: #8DB8FF;
+  --color-border-primary: #6F7AA3;
+  --color-border-secondary: #222B4A;
+  --color-border-focus: #F5D58A;
+  --color-accent-primary: #4C8DFF;
+  --color-accent-primary-hover: #6AA0FF;
+  --color-accent-primary-active: #3F80F5;
+  --color-on-accent: #0A1024;
+  --color-accent-secondary: #F5D58A;
+  --color-status-success: #6CD3A8;
+  --color-status-success-bg: #11291F;
+  --color-status-warning: #F5D58A;
+  --color-status-warning-bg: #2E2610;
+  --color-status-error: #FF9A8F;
+  --color-status-error-bg: #3A1820;
+  --color-status-info: #8DB8FF;
+  --color-status-info-bg: #16244A;
+  --color-surface-overlay: rgba(2, 6, 20, 0.64);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  color-scheme: dark;
 }
 
 /* ---------- Lecteur de séance : sombre PAR DÉFAUT, indépendamment du thème de l'app ---------- */
@@ -306,6 +418,40 @@
   --reader-focus: #A8361B;
   --reader-glow: none;
   color-scheme: light;
+}
+
+/* ---------- Lecteur Sidi Bou Saïd : après les blocs [data-reader] de Coucher de soleil, plus précis ---------- */
+[data-ambiance="sidi_bou_said"] [data-reader] {
+  --reader-bg: #0A1633;
+  --reader-text: #F3EFE6;               /* 15,6:1 */
+  --reader-text-secondary: #B7BDD3;
+  --reader-translit: #C9CEDF;
+  --reader-accent: #F5D58A;             /* or jasmin */
+  --reader-accent-text: #F5D58A;
+  --reader-on-accent: #0A1633;
+  --reader-control-bg: #1A2650;
+  --reader-control-bg-pressed: #233164;
+  --reader-control-text: #F3EFE6;
+  --reader-divider: #1E2A52;
+  --reader-focus: #F5D58A;
+  --reader-glow: var(--gradient-glow);
+}
+
+/* Redéfinit tout ce que le bloc précédent définit : à précision égale, il passerait sinon devant le thème clair. */
+[data-ambiance="sidi_bou_said"] [data-reader][data-reader-theme="light"] {
+  --reader-bg: #F6F8FB;
+  --reader-text: #17151C;
+  --reader-text-secondary: #444957;
+  --reader-translit: #444957;
+  --reader-accent: #1F5FBF;
+  --reader-accent-text: #1A54A8;
+  --reader-on-accent: #FFFFFF;
+  --reader-control-bg: #E8EDF5;
+  --reader-control-bg-pressed: #D3DCEA;
+  --reader-control-text: #17151C;
+  --reader-divider: #DCE3EE;
+  --reader-focus: #1A54A8;
+  --reader-glow: none;
 }
 
 [data-reader][data-reader-size="1"] { --reader-font-size: var(--reader-size-1); }

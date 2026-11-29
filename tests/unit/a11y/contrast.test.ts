@@ -64,6 +64,15 @@ describe("readTokenScopes", () => {
   :root:not([data-theme="light"]) {
     --a: #EEEEEE;
   }
+  :root[data-ambiance="sidi_bou_said"]:not([data-theme="light"]) {
+    --a: #DDDDDD;
+  }
+}
+[data-ambiance="sidi_bou_said"] {
+  --a: #222222;
+}
+[data-ambiance="sidi_bou_said"][data-theme="dark"] {
+  --a: #DDDDDD;
 }
 [data-reader] {
   --r: #222222;
@@ -71,6 +80,12 @@ describe("readTokenScopes", () => {
 }
 [data-reader][data-reader-theme="light"] {
   --r: #FAFAFA;
+}
+[data-ambiance="sidi_bou_said"] [data-reader] {
+  --r: #333333;
+}
+[data-ambiance="sidi_bou_said"] [data-reader][data-reader-theme="light"] {
+  --r: #F0F0F0;
 }
 `;
   const scopes = readTokenScopes(css);
@@ -97,5 +112,14 @@ describe("readTokenScopes", () => {
     expect(scopes.reader["--f"]).toBe("#222222");
     expect(scopes.readerLight["--r"]).toBe("#FAFAFA");
     expect(scopes.readerLight["--f"]).toBe("#FAFAFA");
+  });
+
+  it("lit l'ambiance Sidi Bou Saïd par-dessus Coucher de soleil", () => {
+    expect(scopes.sbsLight["--a"]).toBe("#222222");
+    expect(scopes.sbsLight["--b"]).toBe("#222222");
+    expect(scopes.sbsDark["--a"]).toBe("#DDDDDD");
+    expect(scopes.sbsSystemDark).toEqual(scopes.sbsDarkOverrides);
+    expect(scopes.sbsReader["--f"]).toBe("#333333");
+    expect(scopes.sbsReaderLight["--r"]).toBe("#F0F0F0");
   });
 });

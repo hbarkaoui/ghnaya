@@ -6,6 +6,8 @@
  *    `@media (prefers-color-scheme: dark)`), pour vérifier qu'ils disent la même chose ;
  *  - reader / readerLight : le lecteur `[data-reader]`, sombre par défaut, puis son thème clair, posés
  *    sur le thème clair de l'app (le lecteur ne lit pas les couleurs de l'app, sauf --color-border-focus).
+ *  - sbs* : l'ambiance Sidi Bou Saïd, un cran plus précise que Coucher de soleil (clair, sombre, sombre demandé
+ *    par le système, lecteur, lecteur clair), composée avec la même cascade : précision, puis ordre dans le fichier.
  * Les `var(--x)` sont résolues dans la portée, comme le ferait le navigateur sur un même élément.
  */
 
@@ -18,6 +20,12 @@ export type TokenScopes = {
   darkOverrides: TokenScope;
   reader: TokenScope;
   readerLight: TokenScope;
+  sbsLight: TokenScope;
+  sbsDark: TokenScope;
+  sbsSystemDark: TokenScope;
+  sbsDarkOverrides: TokenScope;
+  sbsReader: TokenScope;
+  sbsReaderLight: TokenScope;
 };
 
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -63,6 +71,12 @@ export function readTokenScopes(source: string): TokenScopes {
   const systemDark = declarationsOf(media[1], ':root:not([data-theme="light"])');
   const reader = declarationsOf(css, "[data-reader]");
   const readerLight = declarationsOf(css, '[data-reader][data-reader-theme="light"]');
+  const SBS = '[data-ambiance="sidi_bou_said"]';
+  const sbs = declarationsOf(css, SBS);
+  const sbsDarkOverrides = declarationsOf(css, `${SBS}[data-theme="dark"]`);
+  const sbsSystemDark = declarationsOf(media[1], `:root${SBS}:not([data-theme="light"])`);
+  const sbsReader = declarationsOf(css, `${SBS} [data-reader]`);
+  const sbsReaderLight = declarationsOf(css, `${SBS} [data-reader][data-reader-theme="light"]`);
 
   return {
     light: resolve(base),
@@ -71,5 +85,12 @@ export function readTokenScopes(source: string): TokenScopes {
     darkOverrides,
     reader: resolve({ ...base, ...reader }),
     readerLight: resolve({ ...base, ...reader, ...readerLight }),
+    // Ordre de la cascade : un sélecteur plus précis l'emporte ; à précision égale, le bloc le plus bas.
+    sbsLight: resolve({ ...base, ...sbs }),
+    sbsDark: resolve({ ...base, ...darkOverrides, ...sbs, ...sbsDarkOverrides }),
+    sbsSystemDark,
+    sbsDarkOverrides,
+    sbsReader: resolve({ ...base, ...sbs, ...reader, ...sbsReader }),
+    sbsReaderLight: resolve({ ...base, ...sbs, ...reader, ...readerLight, ...sbsReader, ...sbsReaderLight }),
   };
 }
