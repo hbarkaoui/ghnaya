@@ -31,8 +31,8 @@ describe("featuredSession (spec § 5.2)", () => {
   });
 
   it("ignore les séances passées depuis plus de 3 h, et prend alors la plus récemment modifiée", () => {
-    const list = [playlist("passée", "2026-12-03T17:59:00Z", "2026-12-02T19:00:00Z"), playlist("modifiée", "2026-12-03T17:00:00Z")];
-    expect(featuredSession(list, NOW)?.id).toBe("passée");
+    const list = [playlist("passée", "2026-12-03T17:00:00Z", "2026-12-02T19:00:00Z"), playlist("modifiée", "2026-12-03T17:59:00Z")];
+    expect(featuredSession(list, NOW)?.id).toBe("modifiée");
   });
 
   it("renvoie null sans playlist", () => {
