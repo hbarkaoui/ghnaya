@@ -1,19 +1,22 @@
 // Plan 5, tâche 8 : pages juridiques publiques, demandées par Google pour publier la connexion Google.
 import { expect, test } from "@playwright/test";
 
+// `open` : la page a-t-elle encore des points « À valider » ? Les conditions n'en ont plus (29/11/2026).
 const PAGES = [
-  { path: "/a-propos/confidentialite", title: "Politique de confidentialité" },
-  { path: "/a-propos/conditions", title: "Conditions d'utilisation" },
+  { path: "/a-propos/confidentialite", title: "Politique de confidentialité", open: true },
+  { path: "/a-propos/conditions", title: "Conditions d'utilisation", open: false },
 ];
 
-for (const { path, title } of PAGES) {
-  test(`${path} s'ouvre sans compte, avec son titre et ses points à valider`, async ({ page }) => {
+for (const { path, title, open } of PAGES) {
+  test(`${path} s'ouvre sans compte, avec son titre et ses points à valider s'il en reste`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(new RegExp(title));
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     // Tant que la relecture juridique n'est pas faite, les points ouverts restent visibles.
-    expect(await page.locator("[data-a-valider]").count()).toBeGreaterThan(0);
+    const boxes = await page.locator("[data-a-valider]").count();
+    if (open) expect(boxes).toBeGreaterThan(0);
+    else expect(boxes).toBe(0);
   });
 }
 

@@ -1,4 +1,4 @@
-import { InlineLink, LegalPage, List, Section, SupportEmail, ToValidate } from "@/components/legal/LegalParts";
+import { InlineLink, LegalPage, List, Ltr, Section, SupportEmail } from "@/components/legal/LegalParts";
 
 /** Titre et description de la page, en français (la version qui fait foi). */
 export const TERMS_META_FR = {
@@ -9,7 +9,7 @@ export const TERMS_META_FR = {
 /**
  * Conditions d'utilisation et mentions légales, tirées de ce que fait le code et de la spec (§4.3 rôles,
  * §8 propositions, §9 retraits, §10 clubs, §11 import), puis relues par une juriste le 27/11/2026.
- * Restent « À valider » les faits que seul l'éditeur peut donner.
+ * Tous les points « À valider » sont réglés (29/11/2026) ; reste la relecture de la version arabe.
  */
 export function TermsFr() {
   return (
@@ -33,16 +33,14 @@ export function TermsFr() {
             l&rsquo;hébergeur. Contact : <SupportEmail />.
           </li>
           <li>
-            <strong className="font-medium">Hébergeur</strong> : Vercel Inc., 440 N Barranca Ave #4133, Covina,
-            CA 91723, États-Unis.
+            <strong className="font-medium">Hébergeur</strong> : Vercel Inc., 440 N Barranca Avenue #4133,
+            Covina, CA 91723, États-Unis. Contact : <Ltr>privacy@vercel.com</Ltr>.
           </li>
         </List>
         <p>Le service est gratuit.</p>
-        <ToValidate>
-          vérifier que le compte Vercel porte bien les nom, prénom et adresse réels de l&rsquo;éditeur : c&rsquo;est
-          la condition de l&rsquo;anonymat. Confirmer l&rsquo;adresse de Vercel et ajouter son numéro de
-          téléphone, d&rsquo;après ses propres mentions légales.
-        </ToValidate>
+        {/* Vérifié le 29/11/2026 : l'éditeur a renseigné son identité dans le compte Vercel (condition de
+            l'anonymat, LCEN art. 6 III 2). Adresse et e-mail tirés de la politique de confidentialité de Vercel ;
+            Vercel ne publie aucun numéro de téléphone, d'où son absence (décision de l'éditeur). */}
       </Section>
 
       <Section id="cond-acces" title="Accès et compte">

@@ -1,4 +1,4 @@
-import { InlineLink, LegalPage, List, Ltr, Section, SupportEmail, ToValidate } from "@/components/legal/LegalParts";
+import { InlineLink, LegalPage, List, Ltr, Section, SupportEmail } from "@/components/legal/LegalParts";
 
 /** Titre et description de la page, en arabe. */
 export const TERMS_META_AR = {
@@ -32,14 +32,12 @@ export function TermsAr() {
           </li>
           <li>
             <strong className="font-medium">المستضيف</strong>:{" "}
-            <Ltr>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723</Ltr>، الولايات المتحدة.
+            <Ltr>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723</Ltr>، الولايات المتحدة. للتواصل:{" "}
+            <Ltr>privacy@vercel.com</Ltr>.
           </li>
         </List>
         <p>الخدمة مجانية.</p>
-        <ToValidate>
-          التحقّق من أنّ حساب Vercel يحمل فعلًا الاسم واللقب والعنوان الحقيقية للناشر: فهذا شرط عدم ذكر هويته.
-          ويجب تأكيد عنوان Vercel وإضافة رقم هاتفها، بالرجوع إلى بياناتها القانونية.
-        </ToValidate>
+        {/* Vérifié le 29/11/2026 : voir la même section dans fr.tsx. */}
       </Section>
 
       <Section id="cond-acces" title="الوصول والحساب">
