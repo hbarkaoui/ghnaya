@@ -1,4 +1,4 @@
-import { InlineLink, LegalPage, List, Ltr, Section, SupportEmail, ToValidate } from "@/components/legal/LegalParts";
+import { InlineLink, LegalPage, List, Ltr, Section, SupportEmail } from "@/components/legal/LegalParts";
 
 /** Titre et description de la page, en arabe. */
 export const PRIVACY_META_AR = {
@@ -15,7 +15,7 @@ export function PrivacyAr() {
   return (
     <LegalPage
       title="سياسة الخصوصية"
-      updated="نسخة مؤقّتة بتاريخ 27 نوفمبر 2026. النسخة الفرنسية هي المرجع."
+      updated="نسخة بتاريخ 29 نوفمبر 2026. النسخة الفرنسية هي المرجع."
       lead={
         <p>
           تساعد غناية نوادي الغناء على قراءة الكلمات أثناء الجلسات. توضّح هذه الصفحة البيانات التي يحفظها
@@ -32,10 +32,6 @@ export function PrivacyAr() {
           بذلك.
         </p>
         {/* Écart RGPD assumé (nom du responsable non donné) : voir `fr.tsx`. */}
-        <ToValidate>
-          عنوان التواصل مجموعة Google: يجب التأكّد من أنّ أرشيفها لا يطّلع عليه إلا مديروها (ستتضمّن الطلبات
-          بيانات شخصية)، أو استبداله بصندوق بريد خاص.
-        </ToValidate>
       </Section>
 
       <Section id="conf-donnees" title="البيانات المحفوظة">
@@ -138,11 +134,14 @@ export function PrivacyAr() {
             <strong className="font-medium">
               <Ltr>Neon</Ltr>
             </strong>{" "}
-            يستضيف قاعدة البيانات ويحتفظ بنسخ احتياطية منها؛
+            يستضيف قاعدة البيانات في فرانكفورت ويحتفظ بنسخ احتياطية منها؛
           </li>
           <li>
-            <strong className="font-medium">مزوّد بريد إلكتروني</strong> يرسل روابط الدخول، فيتلقّى عنوان بريدكم
-            الإلكتروني والرابط؛
+            <strong className="font-medium">
+              <Ltr>Resend</Ltr>
+            </strong>{" "}
+            يرسل رسائل الموقع الإلكترونية من أيرلندا، فيتلقّى عنوان بريدكم الإلكتروني والرسالة (رابط دخول أو
+            تنبيه)؛
           </li>
           <li>
             <strong className="font-medium">
@@ -160,7 +159,11 @@ export function PrivacyAr() {
             <strong className="font-medium">
               <Ltr>GitHub</Ltr>
             </strong>{" "}
-            يُطلق كلّ ليلة نسخة احتياطية من قاعدة البيانات، تُودَع لدى خدمة تخزين.
+            يُطلق كلّ ليلة نسخة احتياطية من قاعدة البيانات، تُودَع لدى{" "}
+            <strong className="font-medium">
+              <Ltr>Cloudflare</Ltr>
+            </strong>{" "}
+            في مساحة تخزين تقع في أوروبا الغربية.
           </li>
         </List>
         <p>
@@ -168,12 +171,7 @@ export function PrivacyAr() {
           بين الاتحاد الأوروبي والولايات المتحدة (<Ltr>Data Privacy Framework</Ltr>) الذي تنتمي إليه الشركة، أو،
           إن لم تكن منتمية إليه، للبنود التعاقدية النموذجية الصادرة عن المفوضية الأوروبية.
         </p>
-        <ToValidate>
-          اسم مزوّد البريد الإلكتروني ومنطقته (Resend أو Brevo أو Mailjet أو Postmark)؛ ومنطقة مشروع Neon؛
-          ومزوّد خدمة تخزين النسخ الاحتياطية الليلية وبلده. بالنسبة إلى كلّ شركة أمريكية، يجب التحقّق من انتمائها
-          إلى إطار خصوصية البيانات (dataprivacyframework.gov) أو من البنود النموذجية في اتّفاقية المعالجة، قبل
-          الإبقاء على الفقرة أعلاه.
-        </ToValidate>
+        {/* Régions et adhésions au DPF relevées le 29/11/2026 : voir `fr.tsx`. */}
       </Section>
 
       <Section id="conf-duree" title="إلى متى">
@@ -189,11 +187,9 @@ export function PrivacyAr() {
           <li>عنوان التواصل في البلاغ: يُمحى بعد سنة من إغلاقه؛</li>
           <li>اقتراحاتكم وبلاغاتكم: تبقى بعد حذف حسابكم، لكن دون أيّ صلة بكم؛</li>
           <li>النسخ الاحتياطية لقاعدة البيانات: 30 يومًا؛</li>
+          <li>سجلّ قاعدة البيانات لدى <Ltr>Neon</Ltr>، الذي يتيح استعادتها إلى لحظة سابقة: 6 ساعات؛</li>
           <li>سجلّات المستضيف (عنوان IP والصفحة المطلوبة): ساعة واحدة.</li>
         </List>
-        <ToValidate>
-          إضافة مدّة سجلّ Neon (الاستعادة إلى لحظة معيّنة)، كما يحدّدها عرض المشروع.
-        </ToValidate>
       </Section>
 
       <Section id="conf-suppression" title="حذف حسابكم">
