@@ -15,7 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LogoSymbol } from "@/components/brand/Logo";
+import { LogoMark } from "@/components/brand/Logo";
 import { LyricsView } from "@/components/lyrics/LyricsView";
 import { TranslitStatus } from "@/components/lyrics/TranslitStatus";
 import { TranslitToggle } from "@/components/lyrics/TranslitToggle";
@@ -248,7 +248,7 @@ export function ReaderShell(props: Props) {
         <div className="mx-auto max-w-reader py-6">
           {ended && playlist ? (
             <section className="reader-fade flex flex-col items-center gap-4 py-12 text-center">
-              <LogoSymbol size={72} />
+              <LogoMark size={72} variant="tile" />
               <h2 className="font-display text-2xl font-semibold">{t("endTitle")}</h2>
               <p className="text-reader-ink-2">
                 {t("endBody", { count: total, n: String(total), name: isolate(playlist.name) })}

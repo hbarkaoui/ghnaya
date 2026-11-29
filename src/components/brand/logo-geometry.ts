@@ -1,83 +1,73 @@
 /**
- * Géométrie du logo Ghnaya « Bulle zellige », source unique pour le composant React et les icônes
- * générées (favicon, icônes d'app, icône Apple).
- *
- * Grille de 100 unités :
- *  - une étoile à 8 branches (khatam), centrée en (50, 48), de rayon 40 ; la pointe en bas à gauche
- *    est allongée (rayon 54) et forme la queue de la bulle ;
- *  - trois lignes alignées à droite (comme des paroles en arabe), la dernière en safran ;
- *  - pour les toutes petites tailles (favicon), deux lignes plus épaisses.
- * Les coins de l'étoile sont adoucis par un contour arrondi (stroke-linejoin: round).
+ * Géométrie du logo « La ligne qu'on chante » (spec § 3.6), sur une grille de 100 × 100 :
+ * cinq lignes de paroles centrées qui dessinent une onde de voix, celle du milieu pleine (la ligne chantée).
+ * Partagée par le composant React (navigateur) et par les icônes générées côté serveur (Satori).
+ * Couleurs fixes : le logo garde le visage de Coucher de soleil dans les deux ambiances.
  */
 
-export const BRAND = {
-  indigo: "#1B2550",
-  blue: "#1F6FB2",
-  saffron: "#D9A441",
-  jasmine: "#FBF8F1",
-} as const;
+export type LogoLine = { y: number; w: number; h: number; sung: boolean };
 
-type BrandColor = keyof typeof BRAND;
-
-/** Centre optique du symbole sur la grille de 100. */
-export const SYMBOL_CENTER = { x: 50, y: 48 } as const;
-
-export const STAR_POINTS =
-  "90,48 78.3,59.7 78.3,76.3 61.7,76.3 50,88 38.3,76.3 11.8,86.2 21.7,59.7 10,48 21.7,36.3 21.7,19.7 38.3,19.7 50,8 61.7,19.7 78.3,19.7 78.3,36.3";
-
-export type LyricLine = { x: number; y: number; w: number; h: number; color: BrandColor };
-
-/** Trois lignes de paroles, bord droit commun en x = 68. */
-export const LYRIC_LINES: readonly LyricLine[] = [
-  { x: 34, y: 36, w: 34, h: 5, color: "jasmine" },
-  { x: 44, y: 46, w: 24, h: 5, color: "jasmine" },
-  { x: 39, y: 56, w: 29, h: 5, color: "saffron" },
+export const LOGO_LINES: readonly LogoLine[] = [
+  { y: 22, w: 22, h: 8, sung: false },
+  { y: 35, w: 46, h: 8, sung: false },
+  { y: 48, w: 64, h: 8, sung: true },
+  { y: 61, w: 40, h: 8, sung: false },
+  { y: 74, w: 18, h: 8, sung: false },
 ];
 
-/** Version simplifiée pour 16 à 32 px : deux lignes épaisses. */
-export const SMALL_LYRIC_LINES: readonly LyricLine[] = [
-  { x: 32, y: 38, w: 36, h: 9, color: "jasmine" },
-  { x: 40, y: 53, w: 28, h: 9, color: "saffron" },
+/** En dessous de 28 px : trois lignes plus épaisses, pour rester nettes. */
+export const SMALL_LOGO_LINES: readonly LogoLine[] = [
+  { y: 26, w: 34, h: 12, sung: false },
+  { y: 44, w: 66, h: 12, sung: true },
+  { y: 62, w: 34, h: 12, sung: false },
 ];
 
-/** En dessous de cette taille d'affichage, on utilise la version simplifiée. */
 export const SMALL_SIZE_THRESHOLD = 28;
+
+/** Opacité des lignes qui ne sont pas chantées. */
+export const MUTED_OPACITY = 0.6;
+
+/** Dégradé de Coucher de soleil (le même que --gradient-hero de B1). */
+export const BRAND_GRADIENT = [
+  { offset: 0, color: "#FFB547" },
+  { offset: 0.35, color: "#FF6B4A" },
+  { offset: 0.75, color: "#8A2BE2" },
+  { offset: 1, color: "#2A1B4D" },
+] as const;
+
+export const linesFor = (size: number): readonly LogoLine[] => (size < SMALL_SIZE_THRESHOLD ? SMALL_LOGO_LINES : LOGO_LINES);
+
+const linesMarkup = (lines: readonly LogoLine[], fill: string): string =>
+  lines
+    .map(
+      (l) =>
+        `<rect x="${50 - l.w / 2}" y="${l.y}" width="${l.w}" height="${l.h}" rx="${l.h / 2}" fill="${fill}" opacity="${l.sung ? 1 : MUTED_OPACITY}"/>`,
+    )
+    .join("");
 
 type IconOptions = {
   /** Côté de l'image en pixels. */
   size: number;
-  /** Part du côté occupée par le symbole (0 à 1). */
+  /** Échelle du signe par rapport à la tuile (1 : la grille de 100 couvre la tuile). */
   scale: number;
-  /** Rayon des coins du fond indigo, en pixels (0 = carré plein, pour les icônes masquées par l'OS). */
+  /** Rayon des coins de la tuile, en pixels (0 : carré plein, arrondi par le système). */
   radius: number;
+  /** Version petite, à trois lignes. */
   simplified: boolean;
 };
 
-/**
- * SVG autonome aux couleurs figées : fond indigo, étoile bleue cerclée de jasmin.
- * Utilisé par les routes d'icônes (ImageResponse), qui ne connaissent pas les variables CSS.
- */
+/** Icône d'app : tuile au dégradé de marque, signe blanc centré. */
 export function brandIconSvg({ size, scale, radius, simplified }: IconOptions): string {
   const k = (size * scale) / 100;
-  const tx = size / 2 - SYMBOL_CENTER.x * k;
-  const ty = size / 2 - SYMBOL_CENTER.y * k;
-  const lines = (simplified ? SMALL_LYRIC_LINES : LYRIC_LINES)
-    .map(
-      (l) =>
-        `<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" rx="${l.h / 2}" fill="${BRAND[l.color]}"/>`,
-    )
-    .join("");
-  const ring = simplified ? 7 : 4;
-
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,
-    `<rect width="${size}" height="${size}" rx="${radius}" fill="${BRAND.indigo}"/>`,
-    `<g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(4)})">`,
-    `<polygon points="${STAR_POINTS}" fill="${BRAND.blue}" stroke="${BRAND.jasmine}" stroke-width="${ring}" stroke-linejoin="round"/>`,
-    lines,
-    `</g></svg>`,
-  ].join("");
+  const offset = size / 2 - 50 * k;
+  const stops = BRAND_GRADIENT.map((s) => `<stop offset="${s.offset}" stop-color="${s.color}"/>`).join("");
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+    `<defs><radialGradient id="g" cx="1" cy="0" r="1.35">${stops}</radialGradient></defs>` +
+    `<rect width="${size}" height="${size}" rx="${radius}" fill="url(#g)"/>` +
+    `<g transform="translate(${offset} ${offset}) scale(${k})">${linesMarkup(simplified ? SMALL_LOGO_LINES : LOGO_LINES, "#FFFFFF")}</g>` +
+    `</svg>`
+  );
 }
 
-export const svgDataUri = (svg: string): string =>
-  `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+export const svgDataUri = (svg: string): string => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;

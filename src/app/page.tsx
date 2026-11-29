@@ -1,7 +1,7 @@
 import { LogIn, Plus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LogoSymbol } from "@/components/brand/Logo";
+import { LogoMark } from "@/components/brand/Logo";
 import { PlaylistCard } from "@/components/playlist/PlaylistCard";
 import { SearchBar } from "@/components/search/SearchBar";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -105,7 +105,7 @@ async function VisitorHome() {
       <PageHeader variant="root" withLocaleSwitcher />
       <PageMain>
         <section className="flex flex-col items-center gap-4 pt-6 text-center">
-          <LogoSymbol size={80} />
+          <LogoMark size={80} variant="tile" />
           <h1 className="font-display text-3xl font-semibold text-balance">{t("app.tagline")}</h1>
           <p className="text-ink-2">{t("home.meaning")}</p>
         </section>

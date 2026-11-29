@@ -1,7 +1,7 @@
 "use client"; // Les limites d'erreur sont des composants client.
 
 import { RotateCw } from "lucide-react";
-import { LogoSymbol } from "@/components/brand/Logo";
+import { LogoMark } from "@/components/brand/Logo";
 import { errorDigest } from "@/lib/system/actionFailure";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -41,7 +41,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
       <body className="flex min-h-dvh flex-col bg-page font-sans text-ink antialiased">
         <title>{`Erreur · خطأ · Ghnaya`}</title>
         <main className="mx-auto flex w-full max-w-content flex-1 flex-col items-center justify-center gap-6 px-4 py-10 text-center">
-          <LogoSymbol size={56} />
+          <LogoMark size={56} variant="tile" />
           <section lang="fr" dir="ltr" className="flex flex-col items-center gap-2">
             <h1 className="text-xl font-medium text-balance">{COPY.fr.title}</h1>
             <p className="max-w-sm text-ink-2 text-pretty">{COPY.fr.body}</p>

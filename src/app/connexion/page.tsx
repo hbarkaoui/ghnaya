@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { MagicLinkForm } from "@/components/auth/MagicLinkForm";
 import { SignInLayout } from "@/components/auth/SignInLayout";
-import { LogoSymbol } from "@/components/brand/Logo";
+import { LogoMark } from "@/components/brand/Logo";
 import { isGoogleEnabled } from "@/lib/auth/auth";
 import { signInErrorKey } from "@/lib/auth/signInError";
 import { safeReturnPath } from "@/lib/auth/returnPath";
@@ -31,7 +31,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/connexion
   return (
     <SignInLayout backHref="/" backToHistory>
       <div className="flex flex-col items-center gap-3 text-center">
-        <LogoSymbol size={64} />
+        <LogoMark size={64} variant="tile" />
         <h1 className="font-display text-3xl font-semibold text-balance">{t("title")}</h1>
         <p className="text-ink-2 text-pretty">{t("intro")}</p>
       </div>

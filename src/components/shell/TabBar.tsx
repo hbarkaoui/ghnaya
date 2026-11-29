@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { LogoLockup } from "@/components/brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 
 type Tab = {
   href: string;
@@ -91,7 +91,7 @@ export function TabBar({
           className="fixed inset-x-0 bottom-0 z-(--z-tabbar) border-t border-line-subtle bg-card pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:flex md:min-w-0 md:flex-1 md:items-center md:gap-6 md:border-t-0 md:bg-transparent md:pb-0"
         >
           <Link href="/" aria-label={t("app.name")} className="hidden min-h-11 shrink-0 items-center rounded-md md:inline-flex">
-            <LogoLockup />
+            <Logo />
           </Link>
           <ul className="mx-auto grid max-w-content grid-cols-4 md:mx-0 md:flex md:gap-1">
             {TABS.map(({ href, key, Icon, matches }) => {

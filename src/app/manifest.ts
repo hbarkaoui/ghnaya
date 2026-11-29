@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Les paroles de vos chansons, pour chanter ensemble",
     start_url: "/",
     display: "standalone",
-    background_color: "#FBF8F1",
-    theme_color: "#1B2550",
+    background_color: "#FAF7F2",
+    theme_color: "#0E0D12",
     icons: [
       { src: "/icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon/512", sizes: "512x512", type: "image/png", purpose: "any" },

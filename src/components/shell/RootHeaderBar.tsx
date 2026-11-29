@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LogoLockup } from "@/components/brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 
 export const HEADER_CLASS =
   "sticky top-0 z-30 border-b border-line-subtle bg-page pt-[env(safe-area-inset-top)]";
@@ -23,7 +23,7 @@ export function RootHeaderBar({ homeLabel, children }: { homeLabel: string; chil
     <header className={`${HEADER_CLASS} md:hidden`}>
       <div className="mx-auto flex h-14 max-w-content items-center justify-between px-4">
         <Link href="/" aria-label={homeLabel} className="inline-flex min-h-11 items-center rounded-md">
-          <LogoLockup />
+          <Logo />
         </Link>
         {children}
       </div>

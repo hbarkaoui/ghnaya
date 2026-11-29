@@ -154,21 +154,6 @@
   color: transparent;
 }
 
-/* Token de composant : contour de l'étoile du logo.
-   Clair : bleu, comme l'étoile (il arrondit seulement les coins). Sombre : jasmin (il détache l'étoile). */
-:root,
-[data-theme="light"] {
-  --logo-outline: var(--brand-blue);
-}
-[data-theme="dark"] {
-  --logo-outline: var(--brand-jasmine);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --logo-outline: var(--brand-jasmine);
-  }
-}
-
 /* Token de composant : paroles hors du lecteur (fiche chanson). LyricsView lit les variables du
    lecteur ; ici elles prennent les couleurs de l'app (qui suit le thème du système) et une taille de
    24 px, car la fiche se parcourt : le mode séance offre 28 px et A− / A+ pour chanter. */

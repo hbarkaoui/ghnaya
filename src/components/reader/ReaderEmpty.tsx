@@ -1,7 +1,7 @@
 import { ListMusic, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LogoSymbol } from "@/components/brand/Logo";
+import { LogoMark } from "@/components/brand/Logo";
 import { Bidi } from "@/components/ui/Bidi";
 
 // Mêmes contrôles que le ReaderShell (module client : sa constante n'est pas importable ici).
@@ -40,7 +40,7 @@ export async function ReaderEmpty({
         </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 pb-16 text-center">
-        <LogoSymbol size={72} />
+        <LogoMark size={72} variant="tile" />
         <h1 className="font-display text-2xl font-semibold text-balance">
           {canEdit ? t("playlistPage.emptyEditableTitle") : t("playlistPage.emptyTitle")}
         </h1>

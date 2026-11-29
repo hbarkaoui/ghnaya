@@ -3,13 +3,13 @@ import { brandIconSvg, svgDataUri } from "@/components/brand/logo-geometry";
 
 /**
  * Favicon et icônes d'app générés à partir de la géométrie du logo (URL : /icon/<id>).
- *  - 32  : favicon, version simplifiée à deux lignes, coins arrondis.
+ *  - 32  : favicon, version simplifiée à trois lignes, coins arrondis.
  *  - 192 et 512 : icônes du manifeste (usage « any »), coins arrondis à 22 %.
  */
 const ICONS = {
-  "32": { size: 32, scale: 0.94, radius: 7, simplified: true },
-  "192": { size: 192, scale: 0.66, radius: 42, simplified: false },
-  "512": { size: 512, scale: 0.66, radius: 112, simplified: false },
+  "32": { size: 32, scale: 1, radius: 7, simplified: true },
+  "192": { size: 192, scale: 1, radius: 42, simplified: false },
+  "512": { size: 512, scale: 1, radius: 112, simplified: false },
 } as const;
 
 type IconId = keyof typeof ICONS;
