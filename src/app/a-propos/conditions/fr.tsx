@@ -9,7 +9,7 @@ export const TERMS_META_FR = {
 /**
  * Conditions d'utilisation et mentions légales, tirées de ce que fait le code et de la spec (§4.3 rôles,
  * §8 propositions, §9 retraits, §10 clubs, §11 import), puis relues par une juriste le 27/11/2026.
- * Restent « À valider » les faits que seul l'éditeur peut donner, et la décision sur les paroles LRCLIB.
+ * Restent « À valider » les faits que seul l'éditeur peut donner.
  */
 export function TermsFr() {
   return (
@@ -165,15 +165,10 @@ export function TermsFr() {
           La translittération en lettres latines peut être générée automatiquement : elle porte alors la mention
           « automatique » et peut contenir des erreurs.
         </p>
-        <ToValidate>
-          décision à prendre avant la mise en ligne de cette page. Les paroles importées de LRCLIB sont mises en
-          ligne par Ghnaya lui-même, sans relecture : Ghnaya en est l&rsquo;éditeur, non l&rsquo;hébergeur, et
-          LRCLIB n&rsquo;accorde aucun droit sur les textes. Leur publication intégrale sans autorisation des
-          ayants droit est une contrefaçon. Options : obtenir des licences (éditeurs ou agrégateur de paroles),
-          retirer ces paroles du catalogue public, ou documenter le risque accepté. Pour les chants
-          traditionnels, vérifier aussi l&rsquo;encadrement du folklore par la loi tunisienne n° 94-36 et le
-          statut des versions écrites ou arrangées.
-        </ToValidate>
+        {/* Décision de l'éditeur (29/11/2026), après relecture juridique : les paroles LRCLIB restent publiées,
+            risque de contrefaçon accepté (Ghnaya en est l'éditeur, sans licence), contre un retrait rapide sur
+            demande (/a-propos/droits). Le folklore tunisien est tenu pour libre d'utilisation : Ghnaya n'en tire
+            aucun profit (loi tunisienne n° 94-36, art. 7, qui vise l'exploitation à but lucratif). */}
       </Section>
 
       <Section id="cond-usage" title="Ce que vous pouvez faire des paroles">
