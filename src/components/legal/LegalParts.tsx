@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
+import { SUPPORT_EMAIL } from "@/lib/support";
 
 /**
  * Pages juridiques (`/a-propos/confidentialite`, `/a-propos/conditions`) : texte sobre, du même gabarit que
@@ -10,7 +11,7 @@ import { PageMain } from "@/components/shell/PageMain";
  * `messages/` : un texte juridique se relit d'un seul tenant, et ses phrases portent des liens.
  * La version française fait foi ; la version arabe la suit section par section, avec les mêmes `id`.
  */
-export const SUPPORT_EMAIL = "ghnaya-support@googlegroups.com";
+export { SUPPORT_EMAIL };
 
 export async function LegalPage({
   title,

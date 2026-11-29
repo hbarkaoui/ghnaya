@@ -57,6 +57,13 @@
       "when": 1795788727143,
       "tag": "0007_users_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795943872075,
+      "tag": "0008_moderation_sanctions",
+      "breakpoints": true
     }
   ]
 }

@@ -494,7 +494,7 @@
     },
     "after": {
       "title": "Ce qui se passe ensuite",
-      "body": "Les signalements pour droits d'auteur passent en tête de la file de modération. Un modérateur examine le vôtre, puis :",
+      "body": "Les signalements pour droits d'auteur passent en tête de la file de modération. Un modérateur examine le vôtre dans les 48 heures, puis :",
       "remove": "retire la chanson ;",
       "correct": "la corrige, si le problème ne porte que sur une partie du texte ;",
       "dismiss": "ou classe le signalement sans suite, s'il n'est pas fondé.",
@@ -847,6 +847,27 @@
       "button": "Me connecter",
       "fallback": "Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :",
       "ignore": "Vous ne souhaitez pas le garder ? Ne faites rien : il sera supprimé à cette date."
+    },
+    "moderation": {
+      "greeting": "Bonjour,",
+      "reasonLabel": "Motif :",
+      "contest": "Vous pouvez contester cette décision en écrivant à {email} : une autre personne que son auteur la réexaminera.",
+      "suspended": {
+        "subject": "Votre compte Ghnaya est suspendu",
+        "body": "Votre compte Ghnaya est suspendu : vous ne pouvez plus vous y connecter. Vos playlists et vos propositions sont conservées."
+      },
+      "lifted": {
+        "subject": "Votre compte Ghnaya est rétabli",
+        "body": "La suspension de votre compte Ghnaya est levée : vous pouvez de nouveau vous connecter."
+      },
+      "closed": {
+        "subject": "Votre compte Ghnaya est fermé",
+        "body": "Votre compte Ghnaya est fermé et supprimé, avec vos playlists personnelles. Vos propositions restent, sans votre nom."
+      },
+      "songRemoved": {
+        "subject": "Une chanson que vous avez proposée a été retirée",
+        "body": "La chanson « {title} », que vous avez proposée sur Ghnaya, a été retirée du site par un modérateur. Elle est masquée, pas effacée : elle peut être rétablie."
+      }
     }
   }
 }
