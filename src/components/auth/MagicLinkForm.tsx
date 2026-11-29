@@ -69,7 +69,7 @@ export function MagicLinkForm({ retour }: { retour: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover active:bg-accent-active disabled:cursor-wait"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover active:bg-accent-active disabled:cursor-wait"
       >
         {pending ? (
           <LoaderCircle aria-hidden="true" className="size-5 motion-safe:animate-spin" />

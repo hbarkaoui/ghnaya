@@ -57,7 +57,7 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/m
             {song.published ? (
               <Link
                 href={`/chanson/${song.id}`}
-                className="-mx-2 mt-1 inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium text-link hover:bg-well"
+                className="-mx-2 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-medium text-link hover:bg-well"
               >
                 {t("report.seeSong")}
                 <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />

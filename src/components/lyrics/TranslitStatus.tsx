@@ -84,7 +84,7 @@ export function TranslitStatus({
         <button
           type="button"
           onClick={onRetry}
-          className={`mt-1 inline-flex items-center gap-2 rounded-md px-1 font-medium underline underline-offset-4 ${styles.retry}`}
+          className={`mt-1 inline-flex items-center gap-2 rounded-full px-1 font-medium underline underline-offset-4 ${styles.retry}`}
         >
           <RotateCw aria-hidden="true" className="size-4" />
           {t("retry")}
@@ -107,7 +107,7 @@ export function TranslitStatus({
         {t("signin")}{" "}
         <Link
           href={signInHref(pathname)}
-          className={`inline-flex items-center rounded-md px-1 font-medium underline underline-offset-4 ${styles.retry}`}
+          className={`inline-flex items-center rounded-full px-1 font-medium underline underline-offset-4 ${styles.retry}`}
         >
           {t("signinLink")}
         </Link>

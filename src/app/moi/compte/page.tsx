@@ -89,7 +89,7 @@ export default async function AccountPage() {
 async function LastAnimatorNotice({ clubs }: { clubs: ClubRef[] }) {
   const t = await getTranslations("account");
   const linkClass =
-    "inline-flex min-h-11 items-center rounded-md border border-line bg-card px-4 text-sm font-medium text-ink hover:bg-well";
+    "inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 text-sm font-medium text-ink hover:bg-well";
 
   return (
     <div className="rounded-lg border border-warning bg-warning-soft p-4">

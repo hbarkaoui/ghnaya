@@ -10,8 +10,8 @@
  *  - letter-spacing forcé à 0 en arabe, car l'espacement casse la liaison des lettres.
  *  - Le lecteur de séance a ses propres tokens ([data-reader]) et est SOMBRE PAR DÉFAUT, quel que
  *    soit le thème du téléphone (décision grill-me n° 3). Le reste de l'app suit le système.
- *  - Polices chargées avec next/font/google, qui exposent --font-reem-kufi, --font-plex-sans,
- *    --font-plex-sans-arabic, --font-noto-naskh et --font-plex-mono. Les noms Google Fonts servent
+ *  - Polices chargées avec next/font/google, qui exposent --font-reem-kufi, --font-readex-pro,
+ *    --font-plex-sans, --font-noto-naskh et --font-plex-mono. Les noms Google Fonts servent
  *    de repli.
  *  - Tous les couples texte/fond ont été vérifiés (WCAG 2.2 AA) : texte ≥ 4,5:1,
  *    composants et éléments graphiques ≥ 3:1, paroles ≥ 7:1. Ratios en commentaire.
@@ -95,14 +95,15 @@
   --space-12: 256px;
 
   /* ---------- Typographie ---------- */
-  --font-family-display: var(--font-reem-kufi, 'Reem Kufi'), var(--font-plex-sans-arabic, 'IBM Plex Sans Arabic'), sans-serif;
-  /* Interface : IBM Plex Sans Arabic seule, chargée avec ses jeux arabe ET latin (son latin est celui
-     d'IBM Plex Sans). Ne jamais mettre deux polices web l'une après l'autre ici : la police de secours
-     ajoutée par next/font (Arial) intercepterait les lettres arabes. */
   /* Police graphique : Reem Kufi 700, en grand et décorative seulement (spec § 3.1). */
   --font-family-graphic: var(--font-reem-kufi, 'Reem Kufi'), sans-serif;
-  --font-family-body: var(--font-plex-sans-arabic, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
-  --font-family-lyrics: var(--font-noto-naskh, 'Noto Naskh Arabic'), var(--font-plex-sans-arabic, 'IBM Plex Sans Arabic'), serif;
+  /* Interface : Readex Pro seule, chargée avec ses jeux arabe ET latin. Ne jamais mettre deux polices web
+     l'une après l'autre ici : la police de secours ajoutée par next/font (Arial) intercepterait les
+     lettres arabes. */
+  --font-family-body: var(--font-readex-pro, 'Readex Pro'), system-ui, sans-serif;
+  /* Titres : même police que l'interface, en 700. Reem Kufi n'est plus une police de titre (voir --font-family-graphic). */
+  --font-family-display: var(--font-family-body);
+  --font-family-lyrics: var(--font-noto-naskh, 'Noto Naskh Arabic'), var(--font-readex-pro, 'Readex Pro'), serif;
   --font-family-translit: var(--font-plex-sans, 'IBM Plex Sans'), system-ui, sans-serif;
   --font-family-mono: var(--font-plex-mono, 'IBM Plex Mono'), ui-monospace, monospace;
 
@@ -118,8 +119,8 @@
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 600;  /* Reem Kufi : titres et logo */
-  --font-weight-bold: 700;      /* réservé, à éviter dans l'interface */
+  --font-weight-semibold: 600;  /* titres de section */
+  --font-weight-bold: 700;      /* titres de page, carte de séance */
 
   --line-height-tight: 1.25;    /* titres */
   --line-height-normal: 1.5;    /* corps latin */

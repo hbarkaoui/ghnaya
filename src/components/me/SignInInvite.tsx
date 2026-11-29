@@ -17,7 +17,7 @@ export async function SignInInvite({ title, body, retour }: { title: string; bod
       <p className="text-ink-2 text-pretty">{body}</p>
       <Link
         href={`/connexion?retour=${retour}`}
-        className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
+        className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
       >
         <LogIn aria-hidden="true" className="size-4 rtl:-scale-x-100" />
         {t("signIn")}

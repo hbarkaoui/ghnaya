@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { BackLink } from "@/components/shell/BackLink";
 import { LocaleSwitcher } from "@/components/shell/LocaleSwitcher";
 
-const BACK_CLASS = "inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink hover:bg-well";
+const BACK_CLASS = "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-well";
 
 /**
  * Mise en page de la connexion, hors de la coque de l'app (IA : ni en-tête d'onglet ni barre d'onglets).

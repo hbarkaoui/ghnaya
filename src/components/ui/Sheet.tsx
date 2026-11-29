@@ -188,7 +188,7 @@ export function Sheet({ open, onClose, title, description, closeLabel, returnFoc
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] w-full max-w-content flex-col rounded-t-lg bg-card pb-[env(safe-area-inset-bottom)] text-ink shadow-lg outline-none transition-transform ${MOTION} starting:translate-y-full ${
+        className={`absolute inset-x-0 bottom-0 mx-auto flex max-h-[85dvh] w-full max-w-content flex-col rounded-t-xl bg-card pb-[env(safe-area-inset-bottom)] text-ink shadow-lg outline-none transition-transform ${MOTION} starting:translate-y-full ${
           closing ? "translate-y-full" : "translate-y-0"
         }`}
       >
@@ -215,7 +215,7 @@ export function Sheet({ open, onClose, title, description, closeLabel, returnFoc
               type="button"
               onClick={onClose}
               aria-label={closeLabel}
-              className="-me-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink-2 transition-colors duration-(--duration-fast) hover:bg-well hover:text-ink"
+              className="-me-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-(--duration-fast) hover:bg-well hover:text-ink"
             >
               <X aria-hidden="true" className="size-5" />
             </button>

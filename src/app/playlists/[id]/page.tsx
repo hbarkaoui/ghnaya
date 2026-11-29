@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/playlists/[id]">)
 }
 
 const SECONDARY =
-  "inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-4 font-medium text-ink hover:bg-well";
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-medium text-ink hover:bg-well";
 
 /**
  * Playlist, personnelle ou de club (IA, « Playlist ») : le nom, le club ou « Personnelle », le nombre de
@@ -132,7 +132,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
             {count > 0 ? (
               <Link
                 href={`/lecture/${playlist.id}/1`}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
               >
                 <Play aria-hidden="true" className="size-5 rtl:-scale-x-100" />
                 {t("playlistPage.readFromStart")}

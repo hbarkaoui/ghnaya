@@ -6,7 +6,7 @@ import { Bidi } from "@/components/ui/Bidi";
 
 // Mêmes contrôles que le ReaderShell (module client : sa constante n'est pas importable ici).
 const CONTROL =
-  "inline-flex size-(--size-touch-reader) shrink-0 items-center justify-center rounded-md bg-reader-control text-reader-control-ink transition-colors duration-(--duration-fast) hover:bg-reader-control-pressed focus-visible:outline-reader-focus";
+  "inline-flex size-(--size-touch-reader) shrink-0 items-center justify-center rounded-full bg-reader-control text-reader-control-ink transition-colors duration-(--duration-fast) hover:bg-reader-control-pressed focus-visible:outline-reader-focus";
 
 /**
  * Lecteur d'une playlist sans chanson lisible (IA, parcours 1) : plutôt qu'une 404, l'état vide
@@ -50,7 +50,7 @@ export async function ReaderEmpty({
         <Link
           href={action.href}
           replace
-          className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-md bg-reader-control-ink px-5 font-medium text-reader-bg focus-visible:outline-reader-focus"
+          className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-full bg-reader-control-ink px-5 font-medium text-reader-bg focus-visible:outline-reader-focus"
         >
           <action.Icon aria-hidden="true" className={`size-5 ${action.flip ? "rtl:-scale-x-100" : ""}`} />
           {action.label}

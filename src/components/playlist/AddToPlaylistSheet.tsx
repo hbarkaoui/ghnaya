@@ -147,7 +147,7 @@ function SheetBody({
         >
           <span
             aria-hidden="true"
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-dashed border-line"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed border-line"
           >
             <Plus className="size-5" />
           </span>
@@ -176,7 +176,7 @@ function SheetBody({
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-well text-ink-2"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-well text-ink-2"
                     >
                       <ListMusic className="size-5 rtl:-scale-x-100" />
                     </span>
@@ -340,7 +340,7 @@ function QuickCreate({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex min-h-11 items-center rounded-md px-4 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
+            className="inline-flex min-h-11 items-center rounded-full px-4 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
           >
             {t("cancel")}
           </button>
@@ -348,7 +348,7 @@ function QuickCreate({
         <button
           type="submit"
           aria-disabled={pending}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover aria-disabled:cursor-wait"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover aria-disabled:cursor-wait"
         >
           {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" /> : null}
           {pending ? t("creating") : t("create")}

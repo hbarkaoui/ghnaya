@@ -45,7 +45,7 @@ export async function PlaylistCard({ playlist }: { playlist: Playlist }) {
       <Link
         href={`/lecture/${playlist.id}/1`}
         aria-label={t("readNamed", { name: playlist.name })}
-        className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md bg-accent px-4 font-medium text-accent-ink hover:bg-accent-hover"
+        className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 font-medium text-accent-ink hover:bg-accent-hover"
       >
         <Play aria-hidden="true" className="size-4 rtl:-scale-x-100" />
         {t("read")}

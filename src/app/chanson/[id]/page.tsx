@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/chanson/[id]">): 
 }
 
 const SECONDARY_ACTION =
-  "inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-well hover:text-ink";
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-well hover:text-ink";
 
 /**
  * Fiche chanson (IA, « Chanson ») : titres arabe et latin, artistes avec liens et dialecte ; Mode séance ;
@@ -75,7 +75,7 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href={`/chanson/${song.id}/lecture`}
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
           >
             <Maximize aria-hidden="true" className="size-5" />
             {t("song.sessionMode")}

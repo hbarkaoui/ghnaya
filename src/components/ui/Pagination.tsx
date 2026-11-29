@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 const LINK_CLASS =
-  "inline-flex min-h-11 items-center gap-1 rounded-md border border-line px-3 font-medium text-ink hover:bg-well";
+  "inline-flex min-h-11 items-center gap-1 rounded-full border border-line px-3 font-medium text-ink hover:bg-well";
 
 /**
  * Pagination « Précédent · Page 2 sur 5 · Suivant ». Les chevrons sont retournés en arabe.

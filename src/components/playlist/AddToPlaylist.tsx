@@ -73,10 +73,10 @@ export function AddToPlaylistProvider({ children, ...scope }: Scope & { children
 const STYLES = {
   // Action d'un résultat de recherche : compacte, pour laisser la place au titre et à l'extrait.
   compact:
-    "inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line-subtle bg-card px-3 text-sm font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
+    "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-subtle bg-card px-3 text-sm font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
   // Bouton secondaire de la fiche chanson, à côté de « Mode séance ». Le libellé ne se coupe pas : quand
   // les deux boutons ne tiennent pas sur une ligne (375 px en français), il passe dessous, pleine largeur.
-  full: "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md border border-line bg-card px-5 text-center font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
+  full: "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-card px-5 text-center font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
 };
 
 /**

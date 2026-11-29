@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {toast && Icon ? (
             <div
               key={toast.id}
-              className={`flex min-h-12 max-w-full items-center gap-3 rounded-lg bg-inverse px-4 py-3 text-ink-inverse shadow-lg transition-[opacity,translate] ease-calm ${
+              className={`flex min-h-12 max-w-full items-center gap-3 rounded-full bg-inverse px-4 py-3 text-ink-inverse shadow-lg transition-[opacity,translate] ease-calm ${
                 toast.leaving ? LEAVE : ENTER
               }`}
             >

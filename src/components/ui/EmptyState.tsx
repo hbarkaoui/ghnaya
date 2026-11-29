@@ -68,7 +68,7 @@ export function EmptyState({
           {action ? (
             <Link
               href={action.href}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
             >
               {action.icon}
               {action.label}
@@ -77,7 +77,7 @@ export function EmptyState({
           {secondary ? (
             <Link
               href={secondary.href}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-5 font-medium text-ink hover:bg-well"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 font-medium text-ink hover:bg-well"
             >
               {secondary.icon}
               {secondary.label}

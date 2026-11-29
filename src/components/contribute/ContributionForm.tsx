@@ -192,7 +192,7 @@ export function ContributionForm({
                       ? t("artists.remove", { name: row.value.trim() })
                       : t("artists.removeUnnamed", { n: String(i + 1) })
                   }
-                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-md text-ink-2 hover:bg-well hover:text-ink"
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-well hover:text-ink"
                 >
                   <X aria-hidden="true" className="size-5" />
                 </button>
@@ -204,7 +204,7 @@ export function ContributionForm({
           <button
             type="button"
             onClick={addArtist}
-            className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-md px-2 font-medium text-link hover:bg-well"
+            className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 font-medium text-link hover:bg-well"
           >
             <Plus aria-hidden="true" className="size-5" />
             {t("artists.add")}
@@ -260,7 +260,7 @@ export function ContributionForm({
               setShowTranslit(true);
               focusAfterRender.current = "champ-translit";
             }}
-            className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-md px-2 font-medium text-link hover:bg-well"
+            className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 font-medium text-link hover:bg-well"
           >
             <Plus aria-hidden="true" className="size-5" />
             {t("translit.add")}
@@ -282,7 +282,7 @@ export function ContributionForm({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
         >
           <Send aria-hidden="true" className="size-5 rtl:-scale-x-100" />
           {pending ? t("submitting") : t("submit")}

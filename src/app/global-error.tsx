@@ -54,7 +54,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
             <button
               type="button"
               onClick={() => retry()}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
             >
               <RotateCw aria-hidden="true" className="size-4" />
               <span lang="fr">{COPY.fr.retry}</span>
@@ -67,7 +67,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-line px-5 font-medium text-ink hover:bg-well"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line px-5 font-medium text-ink hover:bg-well"
             >
               <span lang="fr">Accueil</span>
               <span aria-hidden="true">·</span>

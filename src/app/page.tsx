@@ -23,7 +23,7 @@ function SectionHeader({ id, title, seeAll }: { id: string; title: string; seeAl
         // Cible de 44 px (marges négatives : la ligne du titre garde sa hauteur).
         <Link
           href={seeAll.href}
-          className="-my-2.5 -me-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-link underline-offset-4 hover:underline"
+          className="-my-2.5 -me-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-medium text-link underline-offset-4 hover:underline"
         >
           {seeAll.label}
         </Link>
@@ -118,7 +118,7 @@ async function VisitorHome() {
           <p className="text-ink-2">{t("home.visitorInviteBody")}</p>
           <Link
             href="/connexion?retour=/"
-            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
           >
             <LogIn aria-hidden="true" className="size-4 rtl:-scale-x-100" />
             {t("home.signIn")}

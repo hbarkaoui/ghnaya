@@ -18,7 +18,7 @@ export async function SearchBar({ defaultValue = "", autoFocus = false }: { defa
     <Form
       action="/recherche"
       role="search"
-      className="flex h-14 items-stretch gap-1 rounded-lg border border-line bg-card p-1 has-[input:focus-visible]:border-focus has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus"
+      className="flex h-14 items-stretch gap-1 rounded-full border border-line bg-card p-1 has-[input:focus-visible]:border-focus has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus"
     >
       <label htmlFor="search-q" className="sr-only">
         {t("label")}
@@ -35,12 +35,12 @@ export async function SearchBar({ defaultValue = "", autoFocus = false }: { defa
         autoComplete="off"
         enterKeyHint="search"
         autoFocus={autoFocus}
-        className="min-w-0 flex-1 rounded-md bg-transparent px-3 text-lg text-ink placeholder:text-ink-3 focus-visible:outline-none"
+        className="min-w-0 flex-1 rounded-full bg-transparent px-4 text-lg text-ink placeholder:text-ink-3 focus-visible:outline-none"
       />
       <button
         type="submit"
         aria-label={t("submit")}
-        className="inline-flex w-12 shrink-0 items-center justify-center rounded-md bg-accent text-accent-ink hover:bg-accent-hover"
+        className="inline-flex w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink hover:bg-accent-hover"
       >
         <Search aria-hidden="true" className="size-5" />
       </button>

@@ -36,7 +36,7 @@ function GoogleSubmit() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-line bg-card px-4 font-medium text-ink hover:bg-well disabled:cursor-wait"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-card px-4 font-medium text-ink hover:bg-well disabled:cursor-wait"
       >
         {pending ? (
           <LoaderCircle aria-hidden="true" className="size-5 text-ink-2 motion-safe:animate-spin" />

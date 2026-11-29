@@ -66,7 +66,7 @@ export function SkeletonRows({ rows = 4, leading = "none", lines = 2, trailing =
               <SkeletonBar key={line} className={`${HEIGHTS[line]} ${WIDTHS[row % WIDTHS.length][line]}`} />
             ))}
           </div>
-          {trailing === "button" ? <SkeletonBar className="h-11 w-20 shrink-0 rounded-md" /> : null}
+          {trailing === "button" ? <SkeletonBar className="h-11 w-20 shrink-0 rounded-full" /> : null}
         </li>
       ))}
     </ul>

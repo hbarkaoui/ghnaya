@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "États système", robots: { index: f
 
 const LINK = "font-medium text-link underline underline-offset-4";
 const BUTTON =
-  "inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium hover:bg-well aria-pressed:border-focus aria-pressed:ring-1 aria-pressed:ring-focus";
+  "inline-flex min-h-11 items-center rounded-full border border-line px-5 font-medium hover:bg-well aria-pressed:border-focus aria-pressed:ring-1 aria-pressed:ring-focus";
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (

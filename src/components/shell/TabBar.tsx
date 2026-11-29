@@ -57,7 +57,7 @@ export type TabBarRole = "animator" | "member" | "visitor";
  *    mobile, est alors masqué ; celui des pages de second niveau (retour, titre) se place dessous.
  * Une seule navigation dans la page, placée avant le contenu : l'ordre de lecture et de tabulation suit
  * la barre du haut, et la même navigation descend en bas de l'écran sur mobile.
- * L'onglet actif est marqué par le losange safran et un libellé en graisse 500 ; l'ordre suit le sens de
+ * L'onglet actif est marqué par le point d'accent et un libellé en graisse 500 ; l'ordre suit le sens de
  * l'interface (en arabe, Accueil et le logo sont à droite).
  * Le 3e onglet s'appelle « Clubs » pour un animateur (il en a plusieurs) et « Mon club » pour un membre
  * (il n'en a qu'un) ; un visiteur voit « Clubs ».
@@ -76,7 +76,7 @@ export function TabBar({
 
   return (
     // En mobile, ce bloc n'a pas de hauteur : la navigation est fixée en bas et le reste est masqué.
-    <div className="md:sticky md:top-0 md:z-(--z-tabbar) md:border-b md:border-line-subtle md:bg-page md:pt-[env(safe-area-inset-top)]">
+    <div className="md:sticky md:top-0 md:z-(--z-tabbar) md:border-b md:border-line-subtle md:bg-page/90 md:backdrop-blur md:pt-[env(safe-area-inset-top)]">
       {/* Lien d'évitement (WCAG 2.4.1) : la navigation précède le contenu dans le DOM ; au clavier, le premier
           Tab le fait apparaître et Entrée saute au <main id="contenu"> de PageMain. Il n'existe qu'avec la barre. */}
       <a
@@ -105,7 +105,7 @@ export function TabBar({
                   >
                     <span
                       aria-hidden="true"
-                      className={`block size-1.5 rotate-45 ${active ? "bg-ornament" : "bg-transparent"}`}
+                      className={`block size-1.5 rounded-full ${active ? "bg-accent" : "bg-transparent"}`}
                     />
                     {/* Icône en 24 px fixes (attributs de lucide), libellé en rem : quand le système agrandit le
                         texte, la barre (--size-tabbar, en rem) grandit pour le libellé, sur deux lignes au besoin. */}

@@ -53,7 +53,7 @@ type Props = {
  * système agrandit le texte, les contrôles gardent leur taille et tiennent toujours sur une ligne.
  */
 const CONTROL =
-  "inline-flex size-(--size-touch-reader) shrink-0 items-center justify-center rounded-md bg-reader-control text-reader-control-ink transition-colors duration-(--duration-fast) hover:bg-reader-control-pressed active:bg-reader-control-pressed disabled:opacity-40 focus-visible:outline-reader-focus";
+  "inline-flex size-(--size-touch-reader) shrink-0 items-center justify-center rounded-full bg-reader-control text-reader-control-ink transition-colors duration-(--duration-fast) hover:bg-reader-control-pressed active:bg-reader-control-pressed disabled:opacity-40 focus-visible:outline-reader-focus";
 
 const HINT_KEY = "ghnaya.reader.wakeHintDismissed";
 
@@ -257,7 +257,7 @@ export function ReaderShell(props: Props) {
                 <button
                   type="button"
                   onClick={() => goTo(0)}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-md bg-reader-control-ink px-5 font-medium text-reader-bg focus-visible:outline-reader-focus"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-reader-control-ink px-5 font-medium text-reader-bg focus-visible:outline-reader-focus"
                 >
                   <RotateCcw aria-hidden="true" className="size-5" />
                   {t("restart")}
@@ -265,7 +265,7 @@ export function ReaderShell(props: Props) {
                 <button
                   type="button"
                   onClick={close}
-                  className="min-h-12 rounded-md border border-reader-divider px-5 font-medium focus-visible:outline-reader-focus"
+                  className="min-h-12 rounded-full border border-reader-divider px-5 font-medium focus-visible:outline-reader-focus"
                 >
                   {t("close")}
                 </button>
@@ -297,7 +297,7 @@ export function ReaderShell(props: Props) {
           <button
             type="button"
             onClick={() => setHintDismissed("1")}
-            className="min-h-12 shrink-0 rounded-md px-3 font-medium underline underline-offset-4 focus-visible:outline-reader-focus"
+            className="min-h-12 shrink-0 rounded-full px-3 font-medium underline underline-offset-4 focus-visible:outline-reader-focus"
           >
             {t("wakeHintDismiss")}
           </button>

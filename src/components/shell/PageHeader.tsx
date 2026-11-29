@@ -17,7 +17,7 @@ type Props =
     };
 
 const BACK_CLASS =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink hover:bg-well";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-well";
 
 /**
  * En-tête de page.
