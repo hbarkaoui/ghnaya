@@ -35,7 +35,7 @@ Objectifs :
 | Police graphique | Reem Kufi 700, colorée par un dégradé CSS de l'ambiance. Pas Reem Kufi Ink (couleurs figées sur Safari, voir § 3.2) |
 | Paroles | Noto Naskh Arabic, inchangée ; translittération en IBM Plex Sans, inchangée |
 | Date de séance | Champ facultatif `session_at` sur les playlists de club, saisi par l'animateur |
-| Logo | Hors périmètre : chantier séparé. Wordmark provisoire « ghnaya. » en Readex Pro 700, point en couleur d'accent |
+| Logo | « La ligne qu'on chante » : cinq lignes de paroles centrées qui dessinent une onde de voix, celle du milieu pleine. Le nom à côté suit la langue : « ghnaya » en français, « غناية » en arabe (§ 3.6) |
 | Lecteur | Fonctionnement inchangé ; habillage, progression et « À suivre » ajoutés |
 
 ## 3. Système visuel
@@ -124,6 +124,18 @@ Les couvertures zellige (`ClubCover`, `ZelligeMotif`) sont retirées.
 
 Ombres : aucune en sombre (la profondeur vient des surfaces plus claires), ombres douces en clair. Le mouvement garde les durées et courbes actuelles, sans rebond, et le respect de `prefers-reduced-motion`. Cibles tactiles de 44 px minimum.
 
+### 3.6 Logo « La ligne qu'on chante »
+
+Choisi le 29/11/2026 après trois tours de pistes (maquettes `logo-pistes`, `logo-bulles`, `logo-chant`, `logo-onde` et `logo-ligne-chantee`). La bulle de parole a été écartée parce qu'elle évoque une messagerie, et les notes seules parce qu'elles ressemblent aux icônes des apps de streaming.
+
+- **Le signe** : cinq lignes arrondies, centrées, de longueurs 22, 46, 64, 40 et 18 (sur une grille de 100), qui dessinent une onde de voix. De près, ce sont des vers. La ligne du milieu est pleine et les autres atténuées (opacité 0,6), comme la ligne chantée dans le lecteur.
+- **En petit** (moins de 28 px) : trois lignes plus épaisses (34, 66, 34), celle du milieu pleine.
+- **Icône d'app** : le signe en blanc sur une tuile au dégradé de Coucher de soleil (`--gradient-hero` de B1). Elle ne suit pas l'ambiance (§ 4.3). La même tuile sert au favicon (32 px, version petite), au manifeste (192 et 512), à l'icône Apple (180, carré plein) et à l'icône « maskable » (512, signe réduit dans la zone de sécurité).
+- **Dans l'interface** : le signe aux lignes remplies d'un dégradé linéaire de B1 (ambre, corail, violet), à côté du nom. Dans les grandes illustrations (connexion, lecteur vide, erreur globale), la tuile.
+- **Une couleur** : le signe en `currentColor`, pour les e-mails et l'impression.
+- **Le nom suit la langue de l'interface** : « ghnaya » en Readex Pro 700 en français, « غناية » en Reem Kufi 700 en arabe. Le signe reste le même et se place au début de la ligne (à droite en arabe).
+- Les couleurs du logo sont fixes : il garde le visage de Coucher de soleil dans les deux ambiances. Logos et icônes ne sont pas soumis aux exigences de contraste, mais le nom reste en `text-ink`.
+
 ## 4. Ambiances et réglages
 
 ### 4.1 Écran « Apparence »
@@ -161,7 +173,7 @@ Un encart sur Moi, affiché une seule fois (fermeture mémorisée dans le `local
 
 De haut en bas :
 
-1. **En-tête** : wordmark et avatar (lien vers Moi).
+1. **En-tête** : logo (signe et nom) et avatar (lien vers Moi).
 2. **Champ de recherche** : un toucher ouvre `/recherche` avec le clavier ouvert.
 3. **Carte de séance** (dégradé principal, filigrane « غناية ») :
    - étiquette : club et date relative (« Ce soir · 20 h 30 », « Demain », « Jeudi », « Dans 5 jours ») ou, sans date, « modifiée hier » ;
@@ -268,7 +280,7 @@ Les parcours ne changent pas. Les écrans prennent le nouveau style par les comp
 
 Des tranches verticales, chacune livrable et testée :
 
-1. Tokens B1, polices, wordmark provisoire : toute l'app prend le style « Scène ».
+1. Tokens B1, polices, logo « La ligne qu'on chante » et icônes : toute l'app prend le style « Scène ».
 2. Pochettes générées, états vides, écrans d'erreur.
 3. Écran Apparence, ambiance B2, enregistrement (colonnes, cookie, layout), langue déplacée dans Moi, encart de découverte.
 4. Accueil : carte de séance, rails, migration `session_at` et champ d'édition, situations sans club et visiteur.
@@ -289,7 +301,6 @@ Des tranches verticales, chacune livrable et testée :
 
 ## 11. Hors périmètre
 
-- Nouveau logo et nouvelle icône d'app (chantier séparé). D'ici là, le wordmark provisoire, et le symbole actuel pour l'icône.
 - Nouvelles fonctions au-delà de la date de séance, du partage, de la recherche en direct et des recherches récentes : pas d'historique d'écoute, pas de popularité, pas de recherche d'artistes séparée.
 - Une ambiance par club, ou plus de deux ambiances.
 

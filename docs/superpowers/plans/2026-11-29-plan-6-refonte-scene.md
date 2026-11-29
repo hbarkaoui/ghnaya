@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Objectif** : toute l'app passe à la direction « Scène » : deux ambiances au choix (Coucher de soleil par défaut, Sidi Bou Saïd), pochettes en dégradé, Readex Pro et Reem Kufi en dégradé. L'accueil met en avant la séance du jour (avec une date facultative), la recherche répond pendant la frappe, la page chanson et le lecteur sont réhabillés.
+**Objectif** : toute l'app passe à la direction « Scène », avec son nouveau logo « La ligne qu'on chante » : deux ambiances au choix (Coucher de soleil par défaut, Sidi Bou Saïd), pochettes en dégradé, Readex Pro et Reem Kufi en dégradé. L'accueil met en avant la séance du jour (avec une date facultative), la recherche répond pendant la frappe, la page chanson et le lecteur sont réhabillés.
 
 **Architecture** :
 - **Les couleurs ne vivent que dans `src/app/design-tokens.css`.** Les composants gardent les noms sémantiques de Tailwind (`bg-page`, `text-ink`, `bg-accent`…) définis dans `globals.css`. Changer d'ambiance revient à changer l'attribut `data-ambiance` sur `<html>`. Le mode (clair, sombre, système) reste porté par `data-theme`, absent en mode système.
@@ -21,6 +21,7 @@
 - Contrastes WCAG 2.2 AA : texte ≥ 4,5:1, éléments graphiques et bords de champs ≥ 3:1, paroles ≥ 7:1. Le texte secondaire atteint aussi 7:1 sur la page (ligne latine des paroles de la fiche chanson).
 - **En sombre, le texte des boutons d'action est foncé** (`#17151C` en B1, `#0A1024` en B2). Le blanc sur l'action n'est utilisé qu'en clair.
 - Aucune couleur en dur dans un composant : uniquement les classes sémantiques de `globals.css` ou des `var(--…)` de `design-tokens.css`.
+- Le logo et les icônes gardent les couleurs de Coucher de soleil dans les deux ambiances (spec § 3.6 et § 4.3).
 - Une seule police web dans la pile de l'interface (`--font-family-body`) : la police de secours de `next/font` intercepterait sinon les lettres arabes.
 - `letter-spacing: 0` en arabe. Cibles tactiles de 44 px minimum (48 px dans le lecteur). Respect de `prefers-reduced-motion`.
 - Reem Kufi (`font-graphic`) seulement en grand (≥ 24 px) et décorative (`aria-hidden`), toujours doublée d'un texte lisible.
@@ -34,20 +35,20 @@
 
 | Fichier | Rôle | Tâche |
 |---|---|---|
-| `src/app/design-tokens.css` | Toutes les couleurs, dégradés, rayons, tokens du lecteur, par ambiance et par mode | 1, 4 |
+| `src/app/design-tokens.css` | Toutes les couleurs, dégradés, rayons, tokens du lecteur, par ambiance et par mode | 1, 5 |
 | `src/app/globals.css` | Correspondance Tailwind (`font-graphic`, `text-gradient`), rayons | 1, 2 |
 | `src/app/fonts.ts` | Readex Pro et Reem Kufi 700 | 2 |
-| `src/components/brand/Wordmark.tsx` | Wordmark provisoire « ghnaya. » | 2 |
-| `src/components/ui/cover.ts` (déplacé depuis `club/cover.ts`) | Hachage, initiale, choix du dégradé | 3 |
-| `src/components/ui/Cover.tsx` | Pochette (tuile) et fond en dégradé (`CoverBackdrop`) | 3 |
-| `src/lib/appearance/appearance.ts` | Types, lecture du cookie, règle de résolution, attributs HTML | 5 |
-| `src/app/actions/appearance.ts` | Action serveur d'écriture | 6 |
-| `src/app/moi/apparence/page.tsx`, `src/components/me/AppearanceOptions.tsx` | Écran Apparence | 6 |
-| `src/lib/playlist/session.ts` | Séance mise en avant et date relative | 8 |
-| `src/components/home/*` | Carte de séance, rails, accueil visiteur | 9 |
-| `src/components/search/LiveSearchField.tsx`, `RecentSearches.tsx` | Recherche en direct, recherches récentes | 11 |
-| `src/components/song/SongHero.tsx`, `StickySongBar.tsx`, `ShareButton.tsx` | Page chanson | 12 |
-| `src/components/reader/ReaderProgress.tsx`, `UpNext.tsx` | Lecteur | 13 |
+| `src/components/brand/logo-geometry.ts`, `src/components/brand/Logo.tsx` | Logo « La ligne qu'on chante » : géométrie partagée, signe et logo complet | 3 |
+| `src/components/ui/cover.ts` (déplacé depuis `club/cover.ts`) | Hachage, initiale, choix du dégradé | 4 |
+| `src/components/ui/Cover.tsx` | Pochette (tuile) et fond en dégradé (`CoverBackdrop`) | 4 |
+| `src/lib/appearance/appearance.ts` | Types, lecture du cookie, règle de résolution, attributs HTML | 6 |
+| `src/app/actions/appearance.ts` | Action serveur d'écriture | 7 |
+| `src/app/moi/apparence/page.tsx`, `src/components/me/AppearanceOptions.tsx` | Écran Apparence | 7 |
+| `src/lib/playlist/session.ts` | Séance mise en avant et date relative | 9 |
+| `src/components/home/*` | Carte de séance, rails, accueil visiteur | 10 |
+| `src/components/search/LiveSearchField.tsx`, `RecentSearches.tsx` | Recherche en direct, recherches récentes | 12 |
+| `src/components/song/SongHero.tsx`, `StickySongBar.tsx`, `ShareButton.tsx` | Page chanson | 13 |
+| `src/components/reader/ReaderProgress.tsx`, `UpNext.tsx` | Lecteur | 14 |
 
 ---
 
@@ -62,7 +63,7 @@ Toute l'app passe aux couleurs B1, dans les deux modes. Le test de contrastes ex
 - Modify: `tests/unit/a11y/tokenContrast.test.ts` (couples du bouton du lecteur et des dégradés)
 
 **Interfaces:**
-- Produces : les tokens `--gradient-hero`, `--gradient-text`, `--gradient-glow`, `--cover-1` à `--cover-5` (des `linear-gradient(...)`), `--reader-on-accent`, et l'utilitaire Tailwind `text-gradient`. Les tâches 3, 9, 12 et 13 les utilisent.
+- Produces : les tokens `--gradient-hero`, `--gradient-text`, `--gradient-glow`, `--cover-1` à `--cover-5` (des `linear-gradient(...)`), `--reader-on-accent`, et l'utilitaire Tailwind `text-gradient`. Les tâches 4, 10, 13 et 14 les utilisent.
 
 - [ ] **Step 1 : Ajouter au test les couples nouveaux, puis le lancer (il doit échouer)**
 
@@ -234,18 +235,17 @@ git commit -m "feat(design): tokens de l'ambiance Coucher de soleil"
 
 ---
 
-### Task 2 : Polices, wordmark et formes des composants partagés
+### Task 2 : Polices et formes des composants partagés
 
 **Files:**
 - Modify: `src/app/fonts.ts`
 - Modify: `src/app/design-tokens.css` (`--font-family-body`, `--font-family-display`)
-- Create: `src/components/brand/Wordmark.tsx`
-- Modify: `src/components/shell/RootHeaderBar.tsx`, `src/components/shell/TabBar.tsx` (wordmark au lieu de `LogoLockup`, onglet actif)
+- Modify: `src/components/shell/TabBar.tsx` (onglet actif)
 - Modify: `src/components/ui/styles.ts`, `src/components/ui/Badge.tsx`, `src/components/ui/Sheet.tsx`, `src/components/ui/Toast.tsx`, `src/components/search/SearchBar.tsx`, `src/components/form/*.tsx` (rayons)
 - Test: `tests/unit/i18n/rtlIcons.test.ts` (inchangé, doit rester vert)
 
 **Interfaces:**
-- Produces : la variable CSS `--font-readex-pro`, la classe `font-graphic`, le composant `Wordmark()` (sans props, décoratif).
+- Produces : la variable CSS `--font-readex-pro`, la classe `font-graphic`.
 
 - [ ] **Step 1 : Charger les polices**
 
@@ -291,25 +291,9 @@ Dans `design-tokens.css` :
 
 Et passer `--font-weight-semibold` en commentaire « titres de section », `--font-weight-bold: 700` en « titres de page, carte de séance ».
 
-- [ ] **Step 2 : Créer le wordmark provisoire**
+- [ ] **Step 2 : Onglet actif**
 
-`src/components/brand/Wordmark.tsx` :
-
-```tsx
-/**
- * Wordmark provisoire « ghnaya. » (spec § 2) : Readex Pro 700, point en couleur d'accent.
- * Décoratif : le lien qui l'entoure porte le nom de l'app (aria-label). Le logo définitif est un chantier séparé.
- */
-export function Wordmark({ className = "" }: { className?: string }) {
-  return (
-    <span aria-hidden="true" dir="ltr" lang="fr" className={`text-xl font-bold tracking-tight text-ink ${className}`}>
-      ghnaya<span className="text-accent">.</span>
-    </span>
-  );
-}
-```
-
-Dans `RootHeaderBar.tsx` et `TabBar.tsx`, remplacer `<LogoLockup />` par `<Wordmark />` (et l'import). Dans `TabBar.tsx`, remplacer le losange de l'onglet actif par un point rond en couleur d'accent :
+Dans `TabBar.tsx`, remplacer le losange de l'onglet actif par un point rond en couleur d'accent :
 
 ```tsx
 <span aria-hidden="true" className={`block size-1.5 rounded-full ${active ? "bg-accent" : "bg-transparent"}`} />
@@ -340,18 +324,279 @@ Run: `grep -rn "rounded-md" src/components src/app | grep -v "rounded-md bg-well
 Run: `pnpm typecheck && pnpm lint && pnpm test`
 Expected: PASS.
 
-Ouvrir `/`, `/moi`, `/connexion`, `/clubs` en FR et en AR : Readex Pro partout (arabe compris : inspecter un texte arabe, `font-family` calculée = Readex Pro), wordmark en haut, boutons en pilule.
+Ouvrir `/`, `/moi`, `/connexion`, `/clubs` en FR et en AR : Readex Pro partout (arabe compris : inspecter un texte arabe, `font-family` calculée = Readex Pro), boutons en pilule.
 
 - [ ] **Step 5 : Commiter**
 
 ```bash
 git add src/app/fonts.ts src/app/design-tokens.css src/components
-git commit -m "feat(design): Readex Pro, wordmark provisoire et formes arrondies"
+git commit -m "feat(design): Readex Pro et formes arrondies"
 ```
 
 ---
 
-### Task 3 : Pochettes en dégradé et états vides
+### Task 3 : Logo « La ligne qu'on chante » et icônes
+
+Le nouveau logo (spec § 3.6) remplace la « Bulle zellige » partout : en-têtes, grandes illustrations, favicon, icônes du manifeste, icône Apple et icône « maskable ». Les routes d'icônes ne changent pas : elles lisent toutes `brandIconSvg`, dont seule la géométrie change.
+
+**Files:**
+- Rewrite: `src/components/brand/logo-geometry.ts`
+- Rewrite: `src/components/brand/Logo.tsx`
+- Modify: `src/app/icon.tsx`, `src/components/brand/appleTouchIcon.tsx`, `src/app/icons/maskable/route.tsx` (échelles)
+- Modify: `src/app/manifest.ts` (couleurs)
+- Modify: `src/components/shell/RootHeaderBar.tsx`, `src/components/shell/TabBar.tsx` (`LogoLockup` → `Logo`)
+- Modify: `src/app/page.tsx`, `src/app/global-error.tsx`, `src/app/connexion/page.tsx`, `src/components/reader/ReaderShell.tsx`, `src/components/reader/ReaderEmpty.tsx` (`LogoSymbol` → `LogoMark variant="tile"`)
+- Test: `tests/unit/brand/logoGeometry.test.ts`
+
+**Interfaces:**
+- Produces :
+  - `LOGO_LINES`, `SMALL_LOGO_LINES` (`readonly LogoLine[]`, avec `LogoLine = { y: number; w: number; h: number; sung: boolean }`), `SMALL_SIZE_THRESHOLD = 28`, `MUTED_OPACITY = 0.6`, `BRAND_GRADIENT`, `linesFor(size: number)`
+  - `brandIconSvg({ size, scale, radius, simplified }): string` et `svgDataUri(svg: string): string` (mêmes signatures qu'aujourd'hui)
+  - `<LogoMark size? variant? title? className? />`, `variant: "gradient" | "tile" | "mono"` (défaut `"gradient"`)
+  - `<Logo size? />` : le signe, puis « ghnaya » en français ou « غناية » en arabe, décoratif
+
+- [ ] **Step 1 : Écrire le test de la géométrie**
+
+`tests/unit/brand/logoGeometry.test.ts` :
+
+```ts
+import { describe, expect, it } from "vitest";
+import { brandIconSvg, linesFor, LOGO_LINES, SMALL_LOGO_LINES } from "@/components/brand/logo-geometry";
+
+/** Distance au centre (50, 50) du coin le plus éloigné d'une ligne, sur la grille de 100. */
+const farthest = (lines: typeof LOGO_LINES) =>
+  Math.max(...lines.map((l) => Math.hypot(l.w / 2, Math.max(Math.abs(l.y - 50), Math.abs(l.y + l.h - 50)))));
+
+describe("géométrie du logo (spec § 3.6)", () => {
+  it("cinq lignes en grand, trois en petit, une seule chantée, et c'est la plus longue", () => {
+    for (const [lines, count] of [[LOGO_LINES, 5], [SMALL_LOGO_LINES, 3]] as const) {
+      expect(lines).toHaveLength(count);
+      const sung = lines.filter((l) => l.sung);
+      expect(sung).toHaveLength(1);
+      expect(sung[0].w).toBe(Math.max(...lines.map((l) => l.w)));
+    }
+  });
+
+  it("passe à la version petite en dessous de 28 px", () => {
+    expect(linesFor(27)).toBe(SMALL_LOGO_LINES);
+    expect(linesFor(28)).toBe(LOGO_LINES);
+  });
+
+  it("reste dans la zone de sécurité de l'icône maskable (cercle de 80 %) à l'échelle 0,8", () => {
+    expect(farthest(LOGO_LINES) * 0.8).toBeLessThanOrEqual(40);
+  });
+});
+
+describe("brandIconSvg", () => {
+  it("dessine la tuile au dégradé de marque et les lignes blanches", () => {
+    const svg = brandIconSvg({ size: 512, scale: 1, radius: 112, simplified: false });
+    expect(svg).toContain('rx="112"');
+    expect(svg).toContain('stop-color="#FF6B4A"');
+    expect(svg.match(/fill="#FFFFFF"/g)).toHaveLength(5);
+  });
+
+  it("dessine trois lignes en version simplifiée", () => {
+    expect(brandIconSvg({ size: 32, scale: 1, radius: 7, simplified: true }).match(/fill="#FFFFFF"/g)).toHaveLength(3);
+  });
+});
+```
+
+Run: `pnpm test tests/unit/brand`
+Expected: FAIL (`LOGO_LINES` n'existe pas).
+
+- [ ] **Step 2 : Réécrire la géométrie**
+
+`src/components/brand/logo-geometry.ts` (remplace tout le fichier ; `BRAND`, `STAR_POINTS`, `LYRIC_LINES` et `SMALL_LYRIC_LINES` disparaissent) :
+
+```ts
+/**
+ * Géométrie du logo « La ligne qu'on chante » (spec § 3.6), sur une grille de 100 × 100 :
+ * cinq lignes de paroles centrées qui dessinent une onde de voix, celle du milieu pleine (la ligne chantée).
+ * Partagée par le composant React (navigateur) et par les icônes générées côté serveur (Satori).
+ * Couleurs fixes : le logo garde le visage de Coucher de soleil dans les deux ambiances.
+ */
+
+export type LogoLine = { y: number; w: number; h: number; sung: boolean };
+
+export const LOGO_LINES: readonly LogoLine[] = [
+  { y: 22, w: 22, h: 8, sung: false },
+  { y: 35, w: 46, h: 8, sung: false },
+  { y: 48, w: 64, h: 8, sung: true },
+  { y: 61, w: 40, h: 8, sung: false },
+  { y: 74, w: 18, h: 8, sung: false },
+];
+
+/** En dessous de 28 px : trois lignes plus épaisses, pour rester nettes. */
+export const SMALL_LOGO_LINES: readonly LogoLine[] = [
+  { y: 26, w: 34, h: 12, sung: false },
+  { y: 44, w: 66, h: 12, sung: true },
+  { y: 62, w: 34, h: 12, sung: false },
+];
+
+export const SMALL_SIZE_THRESHOLD = 28;
+
+/** Opacité des lignes qui ne sont pas chantées. */
+export const MUTED_OPACITY = 0.6;
+
+/** Dégradé de Coucher de soleil (le même que --gradient-hero de B1). */
+export const BRAND_GRADIENT = [
+  { offset: 0, color: "#FFB547" },
+  { offset: 0.35, color: "#FF6B4A" },
+  { offset: 0.75, color: "#8A2BE2" },
+  { offset: 1, color: "#2A1B4D" },
+] as const;
+
+export const linesFor = (size: number): readonly LogoLine[] => (size < SMALL_SIZE_THRESHOLD ? SMALL_LOGO_LINES : LOGO_LINES);
+
+const linesMarkup = (lines: readonly LogoLine[], fill: string): string =>
+  lines
+    .map(
+      (l) =>
+        `<rect x="${50 - l.w / 2}" y="${l.y}" width="${l.w}" height="${l.h}" rx="${l.h / 2}" fill="${fill}" opacity="${l.sung ? 1 : MUTED_OPACITY}"/>`,
+    )
+    .join("");
+
+type IconOptions = {
+  /** Côté de l'image en pixels. */
+  size: number;
+  /** Échelle du signe par rapport à la tuile (1 : la grille de 100 couvre la tuile). */
+  scale: number;
+  /** Rayon des coins de la tuile, en pixels (0 : carré plein, arrondi par le système). */
+  radius: number;
+  /** Version petite, à trois lignes. */
+  simplified: boolean;
+};
+
+/** Icône d'app : tuile au dégradé de marque, signe blanc centré. */
+export function brandIconSvg({ size, scale, radius, simplified }: IconOptions): string {
+  const k = (size * scale) / 100;
+  const offset = size / 2 - 50 * k;
+  const stops = BRAND_GRADIENT.map((s) => `<stop offset="${s.offset}" stop-color="${s.color}"/>`).join("");
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
+    `<defs><radialGradient id="g" cx="1" cy="0" r="1.35">${stops}</radialGradient></defs>` +
+    `<rect width="${size}" height="${size}" rx="${radius}" fill="url(#g)"/>` +
+    `<g transform="translate(${offset} ${offset}) scale(${k})">${linesMarkup(simplified ? SMALL_LOGO_LINES : LOGO_LINES, "#FFFFFF")}</g>` +
+    `</svg>`
+  );
+}
+
+export const svgDataUri = (svg: string): string => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+```
+
+Run: `pnpm test tests/unit/brand`
+Expected: PASS.
+
+- [ ] **Step 3 : Échelles des icônes et manifeste**
+
+- `src/app/icon.tsx` : `ICONS` devient `"32": { size: 32, scale: 1, radius: 7, simplified: true }`, `"192": { size: 192, scale: 1, radius: 42, simplified: false }`, `"512": { size: 512, scale: 1, radius: 112, simplified: false }`. Mettre à jour le commentaire (trois lignes en favicon).
+- `src/components/brand/appleTouchIcon.tsx` : `scale: 0.9, radius: 0`.
+- `src/app/icons/maskable/route.tsx` : `scale: 0.8` (le test de l'étape 1 garantit la zone de sécurité) ; commentaire mis à jour.
+- `src/app/manifest.ts` : `background_color: "#FAF7F2"`, `theme_color: "#0E0D12"`.
+
+Le dégradé radial est rendu par resvg (via `ImageResponse`) : vérifier à l'étape 6 qu'il apparaît bien dans les PNG.
+
+- [ ] **Step 4 : Composants du logo**
+
+`src/components/brand/Logo.tsx` (remplace tout le fichier) :
+
+```tsx
+import { BRAND_GRADIENT, linesFor, MUTED_OPACITY } from "./logo-geometry";
+
+type MarkProps = {
+  size?: number;
+  /** gradient : lignes en dégradé (en-têtes) ; tile : tuile en dégradé, lignes blanches (illustrations) ; mono : currentColor. */
+  variant?: "gradient" | "tile" | "mono";
+  title?: string;
+  className?: string;
+};
+
+/**
+ * Signe « La ligne qu'on chante » (spec § 3.6). En dessous de 28 px, la version à trois lignes.
+ * Identifiants de dégradé fixes : plusieurs logos sur une page partagent la même définition, identique.
+ */
+export function LogoMark({ size = 32, variant = "gradient", title, className }: MarkProps) {
+  const lines = linesFor(size);
+  const fill = variant === "mono" ? "currentColor" : variant === "tile" ? "#FFFFFF" : "url(#ghnaya-mark)";
+  return (
+    <svg
+      viewBox={variant === "tile" ? "0 0 100 100" : "12 12 76 76"}
+      width={size}
+      height={size}
+      className={className}
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      focusable="false"
+    >
+      <defs>
+        {/* Dégradé continu d'une ligne à l'autre (unités de la grille), sans l'extrémité nuit, invisible sur fond sombre. */}
+        <linearGradient id="ghnaya-mark" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="82" y2="0">
+          {BRAND_GRADIENT.slice(0, 3).map((s, i) => (
+            <stop key={s.color} offset={i / 2} stopColor={s.color} />
+          ))}
+        </linearGradient>
+        <radialGradient id="ghnaya-tile" cx="1" cy="0" r="1.35">
+          {BRAND_GRADIENT.map((s) => (
+            <stop key={s.color} offset={s.offset} stopColor={s.color} />
+          ))}
+        </radialGradient>
+      </defs>
+      {variant === "tile" ? <rect width="100" height="100" rx="22" fill="url(#ghnaya-tile)" /> : null}
+      {lines.map((l) => (
+        <rect key={l.y} x={50 - l.w / 2} y={l.y} width={l.w} height={l.h} rx={l.h / 2} fill={fill} opacity={l.sung ? 1 : MUTED_OPACITY} />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Logo complet : le signe, puis le nom dans la langue de l'interface (spec § 3.6) : « ghnaya » en français,
+ * « غناية » en arabe. Les deux noms sont dans le DOM ; le sens de <html> choisit lequel s'affiche, ce qui marche
+ * aussi dans la page d'erreur globale (composant client, sans next-intl). Décoratif : le lien parent porte le nom.
+ */
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <span aria-hidden="true" className="inline-flex items-center gap-2 text-ink">
+      <LogoMark size={size} />
+      <span lang="fr" dir="ltr" className="text-xl font-bold tracking-tight rtl:hidden">
+        ghnaya
+      </span>
+      <span lang="ar" dir="rtl" className="font-graphic text-2xl leading-[1.3] ltr:hidden">
+        غناية
+      </span>
+    </span>
+  );
+}
+```
+
+Les variantes `rtl:` et `ltr:` de Tailwind 4 suivent aussi un ancêtre `[dir]` : un `dir` posé sur le nom lui-même ne les trompe pas, car `<html dir>` est un ancêtre. Le vérifier à l'étape 6 dans les deux langues.
+
+- [ ] **Step 5 : Remplacer les usages**
+
+Run: `grep -rn "LogoSymbol\|LogoLockup\|BRAND\b\|STAR_POINTS\|LYRIC_LINES" src`
+
+- `RootHeaderBar.tsx`, `TabBar.tsx` : `<LogoLockup />` → `<Logo />`.
+- `src/app/page.tsx` (accueil visiteur, remplacé de toute façon à la tâche 10), `global-error.tsx` (56 px), `connexion/page.tsx` (64 px), `ReaderShell.tsx` (écran de fin, 72 px), `ReaderEmpty.tsx` (72 px) : `<LogoSymbol size={n} />` → `<LogoMark size={n} variant="tile" />`.
+- Supprimer `--logo-outline` de `globals.css` (plus utilisé).
+
+- [ ] **Step 6 : Vérifier**
+
+Run: `pnpm typecheck && pnpm lint && pnpm test`
+Expected: PASS.
+
+Avec `pnpm dev` : ouvrir `/icon/32`, `/icon/512`, `/apple-icon`, `/apple-touch-icon.png` et `/icons/maskable` : tuile en dégradé (ambre en haut à droite, violet et nuit en bas à gauche), lignes blanches centrées, celle du milieu pleine. Ouvrir `/` en français puis en arabe (langue changée dans Moi) : « ghnaya » puis « غناية », le signe au début de la ligne. Puis `/connexion` : la tuile.
+
+- [ ] **Step 7 : Commiter**
+
+```bash
+git add src tests/unit/brand
+git commit -m "feat(logo): « La ligne qu'on chante », nom selon la langue, icônes régénérées"
+```
+
+---
+
+### Task 4 : Pochettes en dégradé et états vides
 
 **Files:**
 - Move: `src/components/club/cover.ts` → `src/components/ui/cover.ts`
@@ -554,7 +799,7 @@ git commit -m "feat(design): pochettes en dégradé et états vides en Reem Kufi
 
 ---
 
-### Task 4 : Tokens de l'ambiance Sidi Bou Saïd
+### Task 5 : Tokens de l'ambiance Sidi Bou Saïd
 
 **Files:**
 - Modify: `src/app/design-tokens.css` (nouveaux blocs B2)
@@ -780,7 +1025,7 @@ Expected: PASS.
 
 - [ ] **Step 6 : Vérifier à l'œil et commiter**
 
-Dans le navigateur, sur `/`, exécuter `document.documentElement.dataset.ambiance = "sidi_bou_said"`, puis basculer le thème du système : bleus en clair et en sombre, aucun reste de corail hors du wordmark.
+Dans le navigateur, sur `/`, exécuter `document.documentElement.dataset.ambiance = "sidi_bou_said"`, puis basculer le thème du système : bleus en clair et en sombre, aucun reste de corail hors du logo (qui garde les couleurs de Coucher de soleil).
 
 ```bash
 git add src/app/design-tokens.css tests/unit/a11y
@@ -789,7 +1034,7 @@ git commit -m "feat(design): tokens de l'ambiance Sidi Bou Saïd"
 
 ---
 
-### Task 5 : Règle de lecture des préférences d'apparence
+### Task 6 : Règle de lecture des préférences d'apparence
 
 **Files:**
 - Create: `src/lib/appearance/appearance.ts`
@@ -957,7 +1202,7 @@ git commit -m "feat(apparence): règle de lecture des préférences (compte, coo
 
 ---
 
-### Task 6 : Préférences en base, action, layout et écran Apparence
+### Task 7 : Préférences en base, action, layout et écran Apparence
 
 **Files:**
 - Modify: `src/lib/db/schema.ts` (enums et colonnes)
@@ -972,7 +1217,7 @@ git commit -m "feat(apparence): règle de lecture des préférences (compte, coo
 - Test: `tests/unit/auth/currentUser.test.ts`, `tests/integration/account.test.ts`, `tests/e2e/appearance.spec.ts`
 
 **Interfaces:**
-- Consumes : tout le module de la tâche 5.
+- Consumes : tout le module de la tâche 6.
 - Produces :
   - `CurrentUser.ambiance: Ambiance | null`, `CurrentUser.colorMode: ColorMode | null`
   - `setUserAppearance(db: Db, userId: string, appearance: Appearance): Promise<void>`
@@ -1356,7 +1601,7 @@ git commit -m "feat(apparence): écran Apparence, préférence en base et en coo
 
 ---
 
-### Task 7 : La langue quitte l'en-tête, encart de découverte
+### Task 8 : La langue quitte l'en-tête, encart de découverte
 
 **Files:**
 - Modify: `src/components/shell/PageHeader.tsx` (prop `withLocaleSwitcher` retirée)
@@ -1367,7 +1612,7 @@ git commit -m "feat(apparence): écran Apparence, préférence en base et en coo
 - Test : les tests e2e qui changent la langue depuis l'en-tête (à trouver à l'étape 1)
 
 **Interfaces:**
-- Consumes : les clés `me.appearanceDiscover*` de la tâche 6, `useLocalStorage` (`src/lib/useLocalStorage.ts`).
+- Consumes : les clés `me.appearanceDiscover*` de la tâche 7, `useLocalStorage` (`src/lib/useLocalStorage.ts`).
 
 - [ ] **Step 1 : Repérer les usages**
 
@@ -1375,7 +1620,7 @@ Run: `grep -rn "withLocaleSwitcher\|localeSwitcher\|العربية\|name: \"ع\"
 
 - [ ] **Step 2 : Retirer la bascule des en-têtes**
 
-Dans `PageHeader.tsx`, le type devient `{ variant: "root" }` et la branche root rend `<RootHeaderBar homeLabel={t("app.name")} />` (avec l'avatar ou « Se connecter » en enfant, voir la tâche 9). Retirer l'import de `LocaleSwitcher`. Dans `TabBar.tsx`, retirer la prop `localeSwitcher` et le bloc `{localeSwitcher && pathname === "/" ? … : null}`. Dans `layout.tsx`, retirer `localeSwitcher={<LocaleSwitcher />}` et l'import. Retirer `withLocaleSwitcher` des pages.
+Dans `PageHeader.tsx`, le type devient `{ variant: "root" }` et la branche root rend `<RootHeaderBar homeLabel={t("app.name")} />` (avec l'avatar ou « Se connecter » en enfant, voir la tâche 10). Retirer l'import de `LocaleSwitcher`. Dans `TabBar.tsx`, retirer la prop `localeSwitcher` et le bloc `{localeSwitcher && pathname === "/" ? … : null}`. Dans `layout.tsx`, retirer `localeSwitcher={<LocaleSwitcher />}` et l'import. Retirer `withLocaleSwitcher` des pages.
 
 Les tests e2e qui changeaient la langue depuis l'accueil passent par `/moi` (« Langue » y est déjà).
 
@@ -1437,7 +1682,7 @@ git commit -m "feat(apparence): la langue se règle dans Moi, encart de découve
 
 ---
 
-### Task 8 : Date de séance en base, et choix de la séance mise en avant
+### Task 9 : Date de séance en base, et choix de la séance mise en avant
 
 **Files:**
 - Modify: `src/lib/db/schema.ts` (`playlists.sessionAt`)
@@ -1530,7 +1775,7 @@ Expected: FAIL (module introuvable).
 
 - [ ] **Step 2 : Écrire `session.ts`**
 
-Les jours se comparent dans le fuseau **du téléphone** : `sessionWhen` est appelée côté client (tâche 9). En test, fixer le fuseau dans le projet `unit` de `vitest.config.mts` : ajouter `env: { TZ: "UTC" }` à son objet `test` (aucun test ne dépend aujourd'hui du fuseau).
+Les jours se comparent dans le fuseau **du téléphone** : `sessionWhen` est appelée côté client (tâche 10). En test, fixer le fuseau dans le projet `unit` de `vitest.config.mts` : ajouter `env: { TZ: "UTC" }` à son objet `test` (aucun test ne dépend aujourd'hui du fuseau).
 
 ```ts
 import type { Playlist } from "@/types/catalog";
@@ -1670,7 +1915,7 @@ export async function setSessionAtAction(playlistId: string, iso: string): Promi
 }
 ```
 
-Le champ de saisie (tâche 10) envoie `new Date(valeurDuChamp).toISOString()` : `new Date("2026-12-04T20:30")` est interprété dans le fuseau du téléphone.
+Le champ de saisie (tâche 11) envoie `new Date(valeurDuChamp).toISOString()` : `new Date("2026-12-04T20:30")` est interprété dans le fuseau du téléphone.
 
 Ajouter un cas à `tests/integration/actionRights.test.ts` sur le modèle des autres : un membre qui n'anime pas le club reçoit `{ ok: false, error: "forbidden" }`, et une playlist personnelle aussi.
 
@@ -1686,7 +1931,7 @@ git commit -m "feat(playlists): date de séance facultative et choix de la séan
 
 ---
 
-### Task 9 : Accueil
+### Task 10 : Accueil
 
 **Files:**
 - Create: `src/components/home/SessionHero.tsx`, `src/components/home/SessionWhenLabel.tsx`, `src/components/home/PlaylistRail.tsx`, `src/components/home/VisitorHome.tsx`, `src/components/home/JoinClubCard.tsx`
@@ -1697,7 +1942,7 @@ git commit -m "feat(playlists): date de séance facultative et choix de la séan
 - Test: `tests/e2e/home.spec.ts`
 
 **Interfaces:**
-- Consumes : `featuredSession`, `sessionWhen` (tâche 8), `Cover`, `CoverBackdrop` (tâche 3), `Playlist.sessionAt`, `Playlist.createdByName`.
+- Consumes : `featuredSession`, `sessionWhen` (tâche 9), `Cover`, `CoverBackdrop` (tâche 4), `Playlist.sessionAt`, `Playlist.createdByName`.
 - Produces :
   - `<SessionHero playlist count canEdit />` (serveur)
   - `<SessionWhenLabel iso fallback />` (client : date relative dans le fuseau du téléphone)
@@ -1945,7 +2190,7 @@ Réécrire `src/app/page.tsx` :
 
 - Visiteur : `<VisitorHome />` (`src/components/home/VisitorHome.tsx`) : « غناية » en `font-graphic text-gradient text-7xl`, `t("home.visitorTitle")`, `t("home.meaning")`, la barre de recherche (placeholder `home.visitorSearch`), les trois promesses dans des cartes `bg-card rounded-lg` numérotées sur une pastille `Cover` (`name` = « 1 », « 2 », « 3 » pour varier les dégradés).
 - Connecté :
-  1. `SearchBar` (tâche 11 la transforme en lien vers `/recherche`) ;
+  1. `SearchBar` (tâche 12 la transforme en lien vers `/recherche`) ;
   2. si `featuredSession(clubPlaylists, new Date())` existe : `<SessionHero playlist={featured} count={…} canEdit={canEditPlaylist(user, featured)} />` ; sinon `<JoinClubCard isAnimator={user.isAnimator} />` (texte `home.noClubTitle`, `home.noClubBody` ou `noClubBodyAnimator`, bouton `home.haveInvite` vers `/clubs`, et `home.createClub` en secondaire pour un animateur) ;
   3. `<PlaylistRail id="home-sessions" title={t("home.otherSessions")} playlists={autres} … leading={animateur ? tuileNouvelleSéance : undefined} seeAllHref="/clubs" />` si `autres.length > 0` ou animateur ;
   4. `<PlaylistRail id="home-playlists" title={t("home.playlists")} playlists={personal} seeAllHref="/playlists" leading={personal.length === 0 ? tuileNouvellePlaylist : undefined} />`.
@@ -1979,7 +2224,7 @@ test("un visiteur voit la recherche et l'invitation à se connecter", async ({ p
 });
 ```
 
-La carte est une région étiquetée par le nom de la playlist (`aria-labelledby`). Leïla est membre des Jasmins (`DEMO_MEMBERSHIPS`, dans `scripts/demo/demoData.ts`), dont les séances de démonstration sont « Séance du jeudi », « Soirée de printemps » et « Séance de décembre » (vide) : l'attente `/Séance/` les couvre. Si la playlist mise en avant est vide, « Chanter » est absent : le test date alors d'abord « Séance du jeudi » (comme à la tâche 10) pour la mettre en avant.
+La carte est une région étiquetée par le nom de la playlist (`aria-labelledby`). Leïla est membre des Jasmins (`DEMO_MEMBERSHIPS`, dans `scripts/demo/demoData.ts`), dont les séances de démonstration sont « Séance du jeudi », « Soirée de printemps » et « Séance de décembre » (vide) : l'attente `/Séance/` les couvre. Si la playlist mise en avant est vide, « Chanter » est absent : le test date alors d'abord « Séance du jeudi » (comme à la tâche 11) pour la mettre en avant.
 
 Run: `pnpm test:e2e tests/e2e/home.spec.ts`
 Expected: PASS. Puis toute la suite e2e : corriger les tests qui cliquaient sur l'ancien bouton « Lire » des cartes de l'accueil (ils cliquent désormais sur la carte de séance ou sur la tuile).
@@ -1996,7 +2241,7 @@ git commit -m "feat(accueil): carte de séance, rails de pochettes, accueil visi
 
 ---
 
-### Task 10 : Saisie de la date de séance, et en-tête de la playlist
+### Task 11 : Saisie de la date de séance, et en-tête de la playlist
 
 **Files:**
 - Create: `src/components/playlist/SessionAtField.tsx`
@@ -2006,7 +2251,7 @@ git commit -m "feat(accueil): carte de séance, rails de pochettes, accueil visi
 - Test: `tests/e2e/playlists.spec.ts`
 
 **Interfaces:**
-- Consumes : `setSessionAtAction(playlistId, iso)` (tâche 8), `SessionWhenLabel` (tâche 9), `CoverBackdrop` (tâche 3).
+- Consumes : `setSessionAtAction(playlistId, iso)` (tâche 9), `SessionWhenLabel` (tâche 10), `CoverBackdrop` (tâche 4).
 
 - [ ] **Step 1 : Textes**
 
@@ -2120,7 +2365,7 @@ git commit -m "feat(playlists): l'animateur date la séance ; en-tête de playli
 
 ---
 
-### Task 11 : Recherche en direct
+### Task 12 : Recherche en direct
 
 **Files:**
 - Create: `src/components/search/LiveSearchField.tsx`, `src/components/search/RecentSearches.tsx`
@@ -2316,7 +2561,7 @@ git commit -m "feat(recherche): résultats pendant la frappe, recherches récent
 
 ---
 
-### Task 12 : Page chanson
+### Task 13 : Page chanson
 
 **Files:**
 - Create: `src/components/song/SongHero.tsx`, `src/components/song/StickySongBar.tsx`, `src/components/song/ShareButton.tsx`
@@ -2420,7 +2665,7 @@ git commit -m "feat(chanson): en-tête en pochette, barre compacte, partage"
 
 ---
 
-### Task 13 : Lecteur de séance
+### Task 14 : Lecteur de séance
 
 **Files:**
 - Create: `src/components/reader/ReaderProgress.tsx`, `src/components/reader/UpNext.tsx`
@@ -2430,7 +2675,7 @@ git commit -m "feat(chanson): en-tête en pochette, barre compacte, partage"
 - Test: `tests/unit/reader/progress.test.ts`, `tests/e2e/playlists.spec.ts`
 
 **Interfaces:**
-- Consumes : tokens `--reader-glow`, `--reader-on-accent`, `bg-reader-accent`, `text-reader-on-accent` (tâches 1 et 4).
+- Consumes : tokens `--reader-glow`, `--reader-on-accent`, `bg-reader-accent`, `text-reader-on-accent` (tâches 1 et 5).
 - Produces : `progressSegments(total: number): "segments" | "bar"` (`SEGMENTS_MAX = 20`).
 
 - [ ] **Step 1 : Test**
@@ -2539,7 +2784,7 @@ git commit -m "feat(lecteur): couleurs d'ambiance, progression, chanson suivante
 
 ---
 
-### Task 14 : Écrans restants et écran large
+### Task 15 : Écrans restants et écran large
 
 **Files:**
 - Modify: `src/app/clubs/[slug]/layout.tsx`, `src/app/clubs/[slug]/page.tsx` (en-tête en pochette, membres, séances en rail)
@@ -2557,7 +2802,7 @@ Rien de neuf en logique : chaque écran garde ses parcours, ses textes et ses te
 - [ ] **Step 3 : Moi** — `MenuList` rend chaque groupe dans une carte `rounded-lg bg-card` avec des séparateurs `border-line-subtle` ; l'en-tête du profil montre l'`Avatar` (dégradé de `Cover` avec l'initiale en Readex Pro 600, pas en Reem Kufi), le nom en `text-xl font-bold` et le club en `text-ink-2`.
 - [ ] **Step 4 : Connexion et erreurs** — `SignInLayout` : « غناية » en `font-graphic text-gradient text-6xl` au-dessus du titre. 404 : `EmptyState` avec `glyph="؟"`. Erreur : `glyph="عذرًا"` (« désolé »).
 - [ ] **Step 5 : Modération** — boutons et pastilles en `rounded-full`, cartes en `rounded-lg bg-card`. Les marques d'ajout et de suppression de `DiffView` gardent leur barré et leurs libellés ; vérifier leurs couleurs sur `bg-card` dans les 4 combinaisons (ajouter les couples au test de contrastes si `DiffView` utilise des tokens qui n'y sont pas).
-- [ ] **Step 6 : Écran large** — à 1280 px, vérifier chaque écran : colonne centrale, rails en grille, barre d'onglets en haut avec le wordmark. Corriger ce qui déborde.
+- [ ] **Step 6 : Écran large** — à 1280 px, vérifier chaque écran : colonne centrale, rails en grille, barre d'onglets en haut avec le logo. Corriger ce qui déborde.
 - [ ] **Step 7 : Vérifier et commiter**
 
 Run: `pnpm typecheck && pnpm lint && pnpm test && pnpm test:integration && pnpm test:e2e`
@@ -2570,7 +2815,7 @@ git commit -m "feat(design): clubs, listes, Moi, connexion, modération et erreu
 
 ---
 
-### Task 15 : Revue de design, captures et documentation
+### Task 16 : Revue de design, captures et documentation
 
 **Files:**
 - Create: `scripts/screenshots-scene.ts` (captures scriptées)
