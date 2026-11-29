@@ -71,7 +71,7 @@ Les rôles sémantiques actuels sont conservés (`--color-bg-primary`, `--color-
 | Page | `#0E0D12` | `#FAF7F2` |
 | Cartes, champs | `#1A1920` | `#EFEAE3` |
 | Texte | `#F4F1EA` (17,2:1) | `#17151C` (16,9:1) |
-| Texte secondaire | `#9C98A6` (6,9:1 ; 6,2:1 sur carte) | `#625E6B` (5,9:1 ; 5,3:1 sur carte) |
+| Texte secondaire | `#C2BECB` (10,6:1) | `#48444F` (8,9:1) |
 | Séparateurs | `#2A2830` | `#E4DED5` |
 | Action | `#FF6B4A` | `#C93F22` (4,7:1 sur la page) |
 | Texte sur action | `#17151C` (6,4:1) | `#FFFFFF` (5,0:1) |
@@ -85,7 +85,7 @@ Les rôles sémantiques actuels sont conservés (`--color-bg-primary`, `--color-
 | Page | `#0A1024` | `#F6F8FB` |
 | Cartes, champs | `#141C38` | `#E8EDF5` |
 | Texte | `#F4F1EA` (16,7:1) | `#17151C` (17,0:1) |
-| Texte secondaire | `#9C98A6` (6,7:1) | `#625E6B` (5,9:1) |
+| Texte secondaire | `#C3C8DA` (11,3:1) | `#444957` (8,5:1) |
 | Séparateurs | `#222B4A` | `#DCE3EE` |
 | Action | `#4C8DFF` | `#1F5FBF` (5,7:1 sur la page) |
 | Texte sur action | `#0A1024` (5,9:1) | `#FFFFFF` (6,1:1) |
@@ -94,6 +94,8 @@ Les rôles sémantiques actuels sont conservés (`--color-bg-primary`, `--color-
 | Texte en dégradé | `linear-gradient(100deg, #F5D58A, #3FA9D9 45%, #1F5FBF)` | idem |
 
 **Règle découverte en calculant les contrastes :** le blanc sur `#FF6B4A` ne fait que 2,8:1, et sur `#4C8DFF` 3,2:1. En sombre, les boutons d'action portent donc un **texte foncé**. Le blanc n'est utilisé sur l'action qu'en mode clair, où l'action est plus foncée.
+
+Le texte secondaire atteint 7:1 sur la page, car il colore aussi la ligne latine des paroles sur la fiche chanson (exigence « paroles ≥ 7:1 » du test existant). La palette complète, rôle par rôle (fonds tertiaire et sélectionné, texte tertiaire, liens, bords, focus, survol, statuts, voile), est fixée dans le plan d'implémentation et vérifiée par le test de contrastes.
 
 Les couleurs de statut (succès, avertissement, erreur, info) gardent leurs rôles. Leurs valeurs sont revérifiées dans les 4 combinaisons par le test du § 9. Le vert n'apparaît que dans les statuts, jamais comme couleur d'ambiance.
 
@@ -138,9 +140,9 @@ Le sélecteur de langue (`LocaleSwitcher`) quitte l'en-tête. La langue se règl
 
 ### 4.2 Enregistrement
 
-- **Colonnes** ajoutées à `users` : `ambiance` (enum `soleil | sidi_bou_said`, défaut `soleil`) et `color_mode` (enum `system | light | dark`, défaut `system`).
+- **Colonnes** ajoutées à `users`, facultatives : `ambiance` (enum `soleil | sidi_bou_said`) et `color_mode` (enum `system | light | dark`). `NULL` veut dire « jamais choisi ».
 - **Cookie** `ghnaya-apparence` (valeur `<ambiance>.<mode>`, un an, `SameSite=Lax`), lu par `src/app/layout.tsx` côté serveur pour poser `data-ambiance` et, si le mode n'est pas « système », `data-theme` sur `<html>`.
-- **Connecté** : le choix est écrit dans le compte et dans le cookie. À la connexion, la valeur du compte remplace le cookie.
+- **Connecté** : le choix est écrit dans le compte et dans le cookie. À l'affichage, chaque réglage vaut celui du compte s'il est renseigné, sinon celui du cookie, sinon la valeur par défaut. Un choix fait avant la connexion est donc gardé tant que le compte n'en a pas.
 - **Visiteur** : cookie seul.
 - Un cookie absent ou invalide revient aux valeurs par défaut.
 - Les mêmes valeurs servent partout : `soleil` / `sidi_bou_said` pour l'ambiance (enum, cookie, `data-ambiance`) et `system` / `light` / `dark` pour le mode (enum et cookie ; `data-theme` vaut `light` ou `dark`, et il est absent en mode système).
