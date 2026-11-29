@@ -50,6 +50,13 @@
       "when": 1795991210701,
       "tag": "0006_playlists_session_at",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795991813094,
+      "tag": "0007_users_appearance",
+      "breakpoints": true
     }
   ]
 }

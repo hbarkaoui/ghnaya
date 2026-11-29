@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { deleteUserAccount, setUserLocale, updateUserName } from "@/lib/account/write";
+import { deleteUserAccount, setUserAppearance, setUserLocale, updateUserName } from "@/lib/account/write";
 import { db } from "@/lib/db/client";
 import { playlists, sessions, users } from "@/lib/db/schema";
 import { insertClub, insertUser } from "./factories";
@@ -51,5 +51,15 @@ describe("compte", () => {
     const [sami, rim] = [await insertUser({ isAnimator: true }), await insertUser({ isAnimator: true })];
     await insertClub({ name: "C", animatorIds: [sami.id, rim.id] });
     expect(await deleteUserAccount(db, sami.id)).toEqual({ ok: true });
+  });
+
+  it("enregistre l'ambiance et le mode avec le compte", async () => {
+    const leila = await insertUser();
+    expect((await db.select().from(users).where(eq(users.id, leila.id)))[0]).toMatchObject({ ambiance: null, colorMode: null });
+    await setUserAppearance(db, leila.id, { ambiance: "sidi_bou_said", mode: "light" });
+    expect((await db.select().from(users).where(eq(users.id, leila.id)))[0]).toMatchObject({
+      ambiance: "sidi_bou_said",
+      colorMode: "light",
+    });
   });
 });

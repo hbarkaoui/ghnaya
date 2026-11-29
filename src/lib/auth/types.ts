@@ -1,3 +1,4 @@
+import { type Ambiance, type ColorMode, isAmbiance, isColorMode } from "@/lib/appearance/appearance";
 import type { ClubRole } from "@/lib/clubs/membership";
 
 /**
@@ -29,6 +30,9 @@ export interface CurrentUser {
   /** Clubs dans l'ordre d'adhésion (un seul pour un membre). */
   clubs: ClubMembershipRef[];
   clubSlugs: string[];
+  /** Ambiance choisie dans Apparence ; `null` : jamais choisie (le cookie ou le défaut s'applique). */
+  ambiance: Ambiance | null;
+  colorMode: ColorMode | null;
 }
 
 interface SessionUserFields {
@@ -39,6 +43,8 @@ interface SessionUserFields {
   isAnimator?: unknown;
   locale?: unknown;
   emailVerified?: unknown;
+  ambiance?: unknown;
+  colorMode?: unknown;
 }
 
 const isGlobalRole = (value: unknown): value is GlobalRole => GLOBAL_ROLES.includes(value as GlobalRole);
@@ -56,5 +62,7 @@ export function toCurrentUser(user: SessionUserFields, clubs: ClubMembershipRef[
     isModerator: globalRole !== "member",
     clubs,
     clubSlugs: clubs.map((club) => club.slug),
+    ambiance: isAmbiance(user.ambiance) ? user.ambiance : null,
+    colorMode: isColorMode(user.colorMode) ? user.colorMode : null,
   };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
+import type { Appearance } from "@/lib/appearance/appearance";
 import type { ClubRef } from "@/lib/clubs/types";
 import type { Db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
@@ -11,6 +12,11 @@ export async function updateUserName(db: Db, userId: string, name: string): Prom
 /** Langue de l'interface, gardée avec le compte (spec §5). Le cookie `locale` reste la source de l'affichage. */
 export async function setUserLocale(db: Db, userId: string, locale: "fr" | "ar"): Promise<void> {
   await db.update(users).set({ locale, updatedAt: new Date() }).where(eq(users.id, userId));
+}
+
+/** Apparence (spec § 4.2), gardée avec le compte. Le cookie `ghnaya-apparence` est écrit par l'action. */
+export async function setUserAppearance(db: Db, userId: string, { ambiance, mode }: Appearance): Promise<void> {
+  await db.update(users).set({ ambiance, colorMode: mode, updatedAt: new Date() }).where(eq(users.id, userId));
 }
 
 export type DeleteAccountResult = { ok: true } | { ok: false; reason: "last-animator"; clubs: ClubRef[] };

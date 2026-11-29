@@ -1,4 +1,4 @@
-import { CirclePlus, FileClock, Languages, ListMusic, LogOut, Scale, ShieldCheck, UserCog } from "lucide-react";
+import { CirclePlus, FileClock, Languages, ListMusic, LogOut, Palette, Scale, ShieldCheck, UserCog } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -134,6 +134,7 @@ async function SettingsList({ withAccount = false }: { withAccount?: boolean }) 
 
   return (
     <MenuList>
+      <MenuLink href="/moi/apparence" Icon={Palette} label={t("appearance")} />
       <MenuControl Icon={Languages} label={t("language")}>
         <LocaleSwitcher />
       </MenuControl>

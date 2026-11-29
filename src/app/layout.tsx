@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/shell/LocaleSwitcher";
 import { TabBar } from "@/components/shell/TabBar";
 import { ToastProvider } from "@/components/ui/Toast";
 import { isRtl } from "@/i18n/locale";
+import { APPEARANCE_COOKIE, appearanceAttributes, resolveAppearance } from "@/lib/appearance/appearance";
 import { getCurrentUser } from "@/lib/session";
 import { throwIfRootErrorPreview } from "@/mocks/demoPreviewsServer";
 import { fontVariables } from "./fonts";
@@ -30,10 +32,11 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await throwIfRootErrorPreview(); // MAQUETTE : aperçu de global-error (/apercu/etats), inactif en production.
-  const [locale, user] = await Promise.all([getLocale(), getCurrentUser()]);
+  const [locale, user, store] = await Promise.all([getLocale(), getCurrentUser(), cookies()]);
+  const appearance = resolveAppearance(user, store.get(APPEARANCE_COOKIE)?.value);
 
   return (
-    <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"} className={fontVariables}>
+    <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"} className={fontVariables} {...appearanceAttributes(appearance)}>
       <body className="flex min-h-dvh flex-col bg-page font-sans text-ink antialiased">
         <NextIntlClientProvider>
           <ToastProvider>

@@ -454,6 +454,11 @@
   --reader-glow: none;
 }
 
+/* Aperçus de l'écran Apparence : un élément peut demander les dégradés de Coucher de soleil dans une page en Sidi Bou Saïd. */
+[data-ambiance="soleil"] {
+  --gradient-hero: radial-gradient(120% 90% at 100% 0%, #FFB547 0%, #FF6B4A 35%, #8A2BE2 75%, #2A1B4D 100%);
+}
+
 [data-reader][data-reader-size="1"] { --reader-font-size: var(--reader-size-1); }
 [data-reader][data-reader-size="2"] { --reader-font-size: var(--reader-size-2); }
 [data-reader][data-reader-size="3"] { --reader-font-size: var(--reader-size-3); }

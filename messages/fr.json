@@ -235,7 +235,12 @@
     "signOut": "Se déconnecter",
     "visitorTitle": "Connectez-vous à Ghnaya",
     "visitorBody": "Retrouvez les playlists de votre club, vos playlists personnelles et vos propositions.",
-    "accountDeleted": "Votre compte a été supprimé. Vos propositions restent dans Ghnaya, sans votre nom."
+    "accountDeleted": "Votre compte a été supprimé. Vos propositions restent dans Ghnaya, sans votre nom.",
+    "appearance": "Apparence",
+    "appearanceDiscoverTitle": "Nouvelle ambiance : Sidi Bou Saïd",
+    "appearanceDiscoverBody": "Des bleus de mer et un or de jasmin, en clair comme en sombre.",
+    "appearanceDiscoverAction": "Voir l'apparence",
+    "appearanceDiscoverDismiss": "Fermer"
   },
   "moderation": {
     "title": "Modération",
@@ -833,5 +838,20 @@
       "fallback": "Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :",
       "ignore": "Vous n'avez rien demandé ? Ignorez cet e-mail : personne ne pourra se connecter sans ce lien."
     }
+  },
+  "appearance": {
+    "title": "Apparence",
+    "ambiance": "Ambiance",
+    "soleil": "Coucher de soleil",
+    "soleilHint": "Festive · par défaut",
+    "sidi_bou_said": "Sidi Bou Saïd",
+    "sidi_bou_saidHint": "Calme · bleus et or",
+    "mode": "Mode",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "systemHint": "« Système » suit le réglage du téléphone.",
+    "reader": "Lecteur de séance",
+    "readerHint": "Le lecteur reste sombre par défaut et garde son propre bouton clair / sombre. Ses accents suivent votre ambiance."
   }
 }

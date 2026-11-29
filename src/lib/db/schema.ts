@@ -15,6 +15,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { AMBIANCES, COLOR_MODES } from "../appearance/appearance";
 import { DIALECTS, SONG_SOURCES, TRANSLIT_STATUSES } from "../../types/catalog";
 import { PROPOSAL_STATUSES, type ProposalPayload } from "../../types/proposal";
 import { REPORT_REASONS, REPORT_STATUSES } from "../../types/report";
@@ -113,6 +114,8 @@ export const rateLimits = pgTable(
 // Plan 2, tâche 1 : comptes (tables imposées par Better Auth, spec §5 adaptée), clubs et playlists (spec §5, §10).
 export const globalRoleEnum = pgEnum("global_role", ["member", "moderator", "admin"]);
 export const localeEnum = pgEnum("locale", ["fr", "ar"]);
+export const ambianceEnum = pgEnum("ambiance", AMBIANCES);
+export const colorModeEnum = pgEnum("color_mode", COLOR_MODES);
 export const clubRoleEnum = pgEnum("club_role", ["animator", "member"]);
 
 export const users = pgTable(
@@ -126,6 +129,9 @@ export const users = pgTable(
     globalRole: globalRoleEnum("global_role").notNull().default("member"),
     isAnimator: boolean("is_animator").notNull().default(false),
     locale: localeEnum("locale").notNull().default("fr"),
+    // Apparence (spec § 4.2) : NULL tant que la personne n'a rien choisi.
+    ambiance: ambianceEnum("ambiance"),
+    colorMode: colorModeEnum("color_mode"),
     ...timestamps,
   },
   (t) => [uniqueIndex("users_email_uq").on(t.email)],
