@@ -4,7 +4,7 @@ import { db } from "@/lib/db/client";
 import { songs } from "@/lib/db/schema";
 import { toCurrentUser } from "@/lib/auth/types";
 import { clubPlaylistsOf, editablePlaylistsOf, getPlaylist, personalPlaylistsOf } from "@/lib/playlist/queries";
-import { appendSong, copyPlaylist, createPlaylist, deletePlaylist, editItems, renamePlaylist } from "@/lib/playlist/write";
+import { appendSong, copyPlaylist, createPlaylist, deletePlaylist, editItems, renamePlaylist, setPlaylistSessionAt } from "@/lib/playlist/write";
 import { moveItem, removeItem, setItemNote } from "@/lib/playlist/edit";
 import { eq } from "drizzle-orm";
 import { insertClub, insertSong, insertUser } from "./factories";
@@ -12,6 +12,19 @@ import { resetDb } from "./helpers";
 
 describe("playlists en base", () => {
   beforeEach(resetDb);
+
+  it("enregistre, relit et efface la date de séance d'une playlist de club", async () => {
+    const sami = await insertUser({ name: "Sami" });
+    const club = await insertClub({ name: "Les Jasmins", animatorIds: [sami.id] });
+    const id = await createPlaylist(db, { name: "Séance du jeudi", owner: { clubId: club.id }, createdBy: sami.id });
+    expect(await getPlaylist(id)).toMatchObject({ sessionAt: null, createdByName: "Sami" });
+
+    await setPlaylistSessionAt(db, id, new Date("2026-12-04T19:30:00Z"));
+    expect((await getPlaylist(id))?.sessionAt).toBe("2026-12-04T19:30:00.000Z");
+
+    await setPlaylistSessionAt(db, id, null);
+    expect((await getPlaylist(id))?.sessionAt).toBeNull();
+  });
 
   it("crée une playlist personnelle avec sa première chanson", async () => {
     const leila = await insertUser({ name: "Leïla" });

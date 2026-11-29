@@ -218,6 +218,8 @@ export const playlists = pgTable(
     ownerUserId: uuid("owner_user_id").references(() => users.id, { onDelete: "cascade" }),
     clubId: uuid("club_id").references(() => clubs.id, { onDelete: "cascade" }),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    // Date de séance facultative (spec § 5.5) : playlists de club seulement.
+    sessionAt: timestamp("session_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
