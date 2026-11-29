@@ -4,10 +4,10 @@ import { coverStyle } from "./cover";
 type Size = "xs" | "sm" | "md" | "lg";
 
 const SIZES: Record<Size, string> = {
-  xs: "size-8 rounded-sm text-sm",
-  sm: "size-10 rounded-[10px] text-lg",
-  md: "size-12 rounded-xl text-xl",
-  lg: "size-24 rounded-2xl text-3xl",
+  xs: "size-8 rounded-[10px] text-sm",
+  sm: "size-10 rounded-[12px] text-lg",
+  md: "size-12 rounded-[16px] text-xl",
+  lg: "size-24 rounded-[18px] text-3xl",
 };
 
 const background = (name: string): CSSProperties => ({ backgroundImage: `var(--cover-${coverStyle(name).gradient})` });

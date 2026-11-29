@@ -1,36 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** Provisoire (tâche 4, 2e commit) : encore utilisé par SignInInvite, à supprimer ensuite. Motif zellige décoratif : trois étoiles khatam, celle du centre en safran (touche « choisie » du brief). */
-export function ZelligeMotif({ className = "" }: { className?: string }) {
-  const star = (cx: number, size: number, accent: boolean) => {
-    const half = size / 2;
-    const props = {
-      x: cx - half,
-      y: 40 - half,
-      width: size,
-      height: size,
-      fill: "none",
-      strokeWidth: 2.5,
-      strokeLinejoin: "round" as const,
-      className: accent ? "stroke-ornament" : "stroke-line",
-    };
-    return (
-      <g key={cx}>
-        <rect {...props} />
-        <rect {...props} transform={`rotate(45 ${cx} 40)`} />
-      </g>
-    );
-  };
-  return (
-    <svg viewBox="0 0 160 80" className={className} aria-hidden="true" focusable="false">
-      {star(34, 26, false)}
-      {star(80, 40, true)}
-      {star(126, 26, false)}
-    </svg>
-  );
-}
-
 type Action = { label: string; href: string; icon?: ReactNode };
 
 /**

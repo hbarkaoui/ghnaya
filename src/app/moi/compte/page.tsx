@@ -2,7 +2,7 @@ import { TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ClubCover } from "@/components/club/ClubCover";
+import { Cover } from "@/components/ui/CoverArt";
 import { NameForm } from "@/components/me/NameForm";
 import { DeleteAccount } from "@/components/me/DeleteAccount";
 import { SignInInvite } from "@/components/me/SignInInvite";
@@ -102,7 +102,7 @@ async function LastAnimatorNotice({ clubs }: { clubs: ClubRef[] }) {
         {clubs.map((club) => (
           <li key={club.slug} className="flex flex-col gap-2">
             <span className="flex items-center gap-2.5 font-medium">
-              <ClubCover name={club.name} size="sm" />
+              <Cover name={club.name} size="sm" />
               <Bidi>{club.name}</Bidi>
             </span>
             <span className="flex flex-wrap gap-2">

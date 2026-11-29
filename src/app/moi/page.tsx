@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { signOut } from "@/app/actions/account";
-import { ClubCover } from "@/components/club/ClubCover";
+import { Cover } from "@/components/ui/CoverArt";
 import { MenuAction, MenuControl, MenuLink, MenuList } from "@/components/me/MenuList";
 import { SignInInvite } from "@/components/me/SignInInvite";
 import { LocaleSwitcher } from "@/components/shell/LocaleSwitcher";
@@ -118,7 +118,7 @@ async function ClubPills({ user, clubs }: { user: CurrentUser; clubs: ClubRef[] 
               href={`/clubs/${club.slug}`}
               className="inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-line-subtle bg-card p-0.5 pe-4 transition-colors duration-(--duration-fast) hover:bg-well"
             >
-              <ClubCover name={club.name} size="sm" />
+              <Cover name={club.name} size="sm" />
               <Bidi className="text-sm font-medium">{club.name}</Bidi>
             </Link>
           </li>
