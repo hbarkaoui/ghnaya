@@ -1,4 +1,4 @@
-import { InlineLink, LegalPage, List, Section, SupportEmail, ToValidate } from "@/components/legal/LegalParts";
+import { InlineLink, LegalPage, List, Section, SupportEmail } from "@/components/legal/LegalParts";
 
 /** Titre et description de la page, en français (la version qui fait foi). */
 export const PRIVACY_META_FR = {
@@ -9,14 +9,13 @@ export const PRIVACY_META_FR = {
 /**
  * Politique de confidentialité, tirée de ce que fait le code (schéma `lib/db/schema`, Better Auth,
  * limites de requêtes, suppression de compte) et du guide de mise en production, puis relue par une
- * juriste le 27/11/2026. Restent « À valider » les faits que seul l'éditeur peut donner (identité,
- * régions des prestataires) et les durées que le code n'applique pas encore.
+ * juriste le 27/11/2026. Points « À valider » réglés et version arabe relue le 29/11/2026 : version définitive.
  */
 export function PrivacyFr() {
   return (
     <LegalPage
       title="Politique de confidentialité"
-      updated="Version provisoire du 27 novembre 2026."
+      updated="Version du 29 novembre 2026."
       lead={
         <p>
           Ghnaya aide les clubs de chant à lire des paroles en séance. Cette page dit quelles données le site
@@ -37,11 +36,7 @@ export function PrivacyFr() {
           Écart assumé (décision de l'éditeur, 27/11/2026) : le RGPD (art. 13, 1, a) demande le nom du
           responsable du traitement ; l'éditeur, particulier, garde l'anonymat que permet la LCEN (art. 6, III, 2).
         */}
-        <ToValidate>
-          l&rsquo;adresse de contact est un groupe Google : vérifier que ses archives ne sont lisibles que par
-          ses gestionnaires (les demandes contiendront des données personnelles), ou la remplacer par une boîte
-          privée.
-        </ToValidate>
+        {/* Groupe Google vérifié par l'éditeur le 29/11/2026 : archives lisibles par ses seuls gestionnaires. */}
       </Section>
 
       <Section id="conf-donnees" title="Les données enregistrées">
@@ -147,12 +142,12 @@ export function PrivacyFr() {
             Francfort ;
           </li>
           <li>
-            <strong className="font-medium">Neon</strong> héberge la base de données et en garde des
-            sauvegardes ;
+            <strong className="font-medium">Neon</strong> héberge la base de données à Francfort et en garde
+            des sauvegardes ;
           </li>
           <li>
-            un <strong className="font-medium">fournisseur d&rsquo;e-mails</strong> envoie les liens de
-            connexion : il reçoit votre adresse e-mail et le lien ;
+            <strong className="font-medium">Resend</strong> envoie les e-mails du site depuis l&rsquo;Irlande :
+            il reçoit votre adresse e-mail et le message (lien de connexion ou avertissement) ;
           </li>
           <li>
             <strong className="font-medium">Anthropic</strong> génère la translittération automatique : il
@@ -164,7 +159,8 @@ export function PrivacyFr() {
           </li>
           <li>
             <strong className="font-medium">GitHub</strong> lance chaque nuit une copie de sauvegarde de la
-            base, déposée chez un stockage objet.
+            base, déposée chez <strong className="font-medium">Cloudflare</strong>, dans un espace de stockage
+            situé en Europe de l&rsquo;Ouest.
           </li>
         </List>
         <p>
@@ -173,12 +169,14 @@ export function PrivacyFr() {
           auquel la société adhère, ou à défaut par les clauses contractuelles types de la Commission
           européenne.
         </p>
-        <ToValidate>
-          nom et région du fournisseur d&rsquo;e-mails (Resend, Brevo, Mailjet ou Postmark) ; région du projet
-          Neon ; prestataire et pays du stockage des sauvegardes nocturnes. Pour chaque société américaine,
-          vérifier son adhésion au Data Privacy Framework (dataprivacyframework.gov) ou les clauses types de son
-          accord de traitement, avant de garder le paragraphe ci-dessus.
-        </ToValidate>
+        {/*
+          Relevés du 29/11/2026. Régions : Resend eu-west-1 (Irlande), Neon AWS eu-central-1 (Francfort),
+          bucket R2 « ghnaya-backups » en WEUR (emplacement indicatif, sans la juridiction UE de R2).
+          Liste officielle dataprivacyframework.gov, EU-U.S. DPF : Vercel Inc., Cloudflare, Inc., Google LLC,
+          GitHub et Databricks, Inc. (entité couverte : Neon, LLC) actifs ; Resend actif, recertification en
+          cours d'examen. Anthropic n'y figure pas : elle ne reçoit aucune donnée personnelle (paroles et
+          dialecte seulement). À revérifier chaque année ou en cas de changement de prestataire.
+        */}
       </Section>
 
       <Section id="conf-duree" title="Combien de temps">
@@ -201,13 +199,13 @@ export function PrivacyFr() {
             lien avec vous ;
           </li>
           <li>les copies de sauvegarde de la base : 30 jours ;</li>
+          <li>l&rsquo;historique de la base chez Neon, qui permet de la restaurer à un instant passé : 6 heures ;</li>
           <li>les journaux de l&rsquo;hébergeur (adresse IP, page demandée) : 1 heure.</li>
         </List>
-        {/* 1 heure : offre Hobby de Vercel (relevé du 28/11/2026). À revoir en cas de passage à une offre payante. */}
-        <ToValidate>
-          ajouter la durée de l&rsquo;historique de Neon (restauration à un instant donné), telle que
-          l&rsquo;offre du projet l&rsquo;indique.
-        </ToValidate>
+        {/*
+          1 heure : offre Hobby de Vercel (relevé du 28/11/2026). 6 heures : offre gratuite de Neon (relevé du
+          29/11/2026). À revoir en cas de passage à une offre payante chez l'un ou l'autre.
+        */}
       </Section>
 
       <Section id="conf-suppression" title="Supprimer votre compte">
