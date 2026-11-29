@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { BRAND_GRADIENT, linesFor, MUTED_OPACITY } from "./logo-geometry";
 
 type MarkProps = {
@@ -10,11 +11,15 @@ type MarkProps = {
 
 /**
  * Signe « La ligne qu'on chante » (spec § 3.6). En dessous de 28 px, la version à trois lignes.
- * Identifiants de dégradé fixes : plusieurs logos sur une page partagent la même définition, identique.
+ * Identifiants de dégradé uniques par instance (useId) : un logo masqué (display: none) qui porterait le même id
+ * ferait résoudre url(#…) vers un dégradé non peint, et le signe visible disparaîtrait.
  */
 export function LogoMark({ size = 32, variant = "gradient", title, className }: MarkProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const markId = `ghnaya-mark-${uid}`;
+  const tileId = `ghnaya-tile-${uid}`;
   const lines = linesFor(size);
-  const fill = variant === "mono" ? "currentColor" : variant === "tile" ? "#FFFFFF" : "url(#ghnaya-mark)";
+  const fill = variant === "mono" ? "currentColor" : variant === "tile" ? "#FFFFFF" : `url(#${markId})`;
   return (
     <svg
       viewBox={variant === "tile" ? "0 0 100 100" : "12 12 76 76"}
@@ -28,18 +33,18 @@ export function LogoMark({ size = 32, variant = "gradient", title, className }: 
     >
       <defs>
         {/* Dégradé continu d'une ligne à l'autre (unités de la grille), sans l'extrémité nuit, invisible sur fond sombre. */}
-        <linearGradient id="ghnaya-mark" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="82" y2="0">
+        <linearGradient id={markId} gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="82" y2="0">
           {BRAND_GRADIENT.slice(0, 3).map((s, i) => (
             <stop key={s.color} offset={i / 2} stopColor={s.color} />
           ))}
         </linearGradient>
-        <radialGradient id="ghnaya-tile" cx="1" cy="0" r="1.35">
+        <radialGradient id={tileId} cx="1" cy="0" r="1.35">
           {BRAND_GRADIENT.map((s) => (
             <stop key={s.color} offset={s.offset} stopColor={s.color} />
           ))}
         </radialGradient>
       </defs>
-      {variant === "tile" ? <rect width="100" height="100" rx="22" fill="url(#ghnaya-tile)" /> : null}
+      {variant === "tile" ? <rect width="100" height="100" rx="22" fill={`url(#${tileId})`} /> : null}
       {lines.map((l) => (
         <rect key={l.y} x={50 - l.w / 2} y={l.y} width={l.w} height={l.h} rx={l.h / 2} fill={fill} opacity={l.sung ? 1 : MUTED_OPACITY} />
       ))}
