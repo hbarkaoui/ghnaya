@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Certificats du serveur de développement en https (pnpm dev:https)
 /certificates
+
+# maquettes du brainstorming (compagnon visuel)
+/.superpowers/
