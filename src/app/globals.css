@@ -50,6 +50,9 @@
   --color-reader-control-ink: var(--reader-control-text);
   --color-reader-divider: var(--reader-divider);
   --color-reader-focus: var(--reader-focus);
+  --color-reader-on-accent: var(--reader-on-accent);
+  --font-graphic: var(--font-family-graphic);
+  --radius-full: var(--border-radius-full);
 
   --color-brand-indigo: var(--brand-indigo);
   --color-brand-blue: var(--brand-blue);
@@ -132,15 +135,23 @@
    reste détachée d'une carte de même couleur (indigo sur carte sombre, jasmin sur carte claire). */
 :root,
 [data-theme="light"] {
-  --cover-ring: rgba(27, 37, 80, 0.1);
+  --cover-ring: rgba(23, 21, 28, 0.08);
 }
 [data-theme="dark"] {
-  --cover-ring: rgba(251, 248, 241, 0.16);
+  --cover-ring: rgba(255, 255, 255, 0.10);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --cover-ring: rgba(251, 248, 241, 0.16);
+    --cover-ring: rgba(255, 255, 255, 0.10);
   }
+}
+
+/* Texte en dégradé de l'ambiance (Reem Kufi, décoratif) : spec § 3.2. */
+@utility text-gradient {
+  background-image: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Token de composant : contour de l'étoile du logo.

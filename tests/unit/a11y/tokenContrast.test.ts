@@ -66,6 +66,7 @@ const READER_PAIRS: Pair[] = [
   ["--reader-control-text", "--reader-control-bg", TEXT, "boutons du lecteur, note, pastilles"],
   ["--reader-control-text", "--reader-control-bg-pressed", TEXT, "bouton enfoncé ou ouvert"],
   ["--reader-bg", "--reader-control-text", TEXT, "bouton plein, mode d'affichage choisi"],
+  ["--reader-on-accent", "--reader-accent", TEXT, "bouton « suivant » plein (bg-reader-accent)"],
   ["--reader-focus", "--reader-bg", GRAPHIC, "anneau de focus"],
   ["--reader-focus", "--reader-control-bg", GRAPHIC, "anneau de focus autour d'un bouton"],
 ];
@@ -95,5 +96,15 @@ describe("cohérence des tokens", () => {
     // garde l'anneau global : il doit être safran sur le fond indigo, bleu sur le fond jasmin.
     expect(scopes.reader["--color-border-focus"]).toBe(scopes.reader["--reader-focus"]);
     expect(scopes.readerLight["--color-border-focus"]).toBe(scopes.readerLight["--reader-focus"]);
+  });
+});
+
+describe("contrastes des tokens : texte blanc sur l'extrémité sombre des dégradés", () => {
+  // La carte de séance et les en-têtes en pochette posent leur texte blanc dans le coin bas, côté sombre.
+  it.each([
+    ["#8A2BE2", "violet, B1"],
+    ["#2A1B4D", "nuit, B1"],
+  ])("blanc sur %s (%s) ≥ 4,5:1", (bg) => {
+    expect(contrastRatio("#FFFFFF", bg)).toBeGreaterThanOrEqual(TEXT);
   });
 });
