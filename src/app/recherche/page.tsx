@@ -16,11 +16,12 @@ import { PageMain } from "@/components/shell/PageMain";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { clientIp } from "@/lib/ratelimit/clientIp";
-import { hitRateLimit, SEARCH_RATE_LIMIT } from "@/lib/ratelimit/fixedWindow";
+import { allowSearch } from "@/lib/ratelimit/searchLimit";
 import { MIN_SIGNIFICANT, prepareQuery } from "@/lib/search/query";
 import { parseSearchParams, searchHref, type SearchParams } from "@/lib/search/searchParams";
 import { searchSongs } from "@/lib/search/searchSongs";
 import { PAGE_SIZE } from "@/lib/search/types";
+import { getCurrentUser } from "@/lib/session";
 import { PREVIEW_PAGE_SIZE, searchPreviewFrom, searchWithSmallPages, type SearchPreview } from "@/mocks/searchPreview";
 
 /** Requêtes d'exemple, quand la barre est vide : la recherche accepte l'arabe comme l'arabizi. */
@@ -107,9 +108,9 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
 
   // Requête trop courte : aucune recherche, donc rien à compter.
   if (prepareQuery(q).significant >= MIN_SIGNIFICANT) {
-    // Plan 1, tâche 9 : 60 recherches par minute et par adresse IP. `?apercu=limite` simule l'état en développement.
-    const { limit, windowSeconds } = SEARCH_RATE_LIMIT;
-    const { allowed } = await hitRateLimit(`search:${clientIp(await headers())}`, limit, windowSeconds);
+    // Limite par personne connectée, sinon par adresse IP (voir `searchLimit.ts`). `?apercu=limite` simule l'état en développement.
+    const user = await getCurrentUser();
+    const allowed = await allowSearch({ userId: user?.id ?? null, ip: clientIp(await headers()) });
     if (!allowed || preview === "limite") return <RateLimited />;
   }
 
@@ -152,7 +153,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
           <div className="mt-5 flex justify-end">{filter}</div>
           <div className="mt-3">
             <EmptyState
-            glyph="؟"
+              glyph="؟"
               title={t("search.noResultsDialectTitle")}
               body={t("search.noResultsDialectBody", { query: isolate(q.trim()), dialect: t(`dialects.${dialect}`) })}
               action={{ label: t("search.allDialects"), href: searchHref({ q, preview }) }}
@@ -165,7 +166,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
     return (
       <div className="mt-6">
         <EmptyState
-            glyph="؟"
+          glyph="؟"
           title={t("search.noResultsTitle")}
           body={t("search.noResultsBody", { query: isolate(q.trim()) })}
           action={proposeAction}
