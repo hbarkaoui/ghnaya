@@ -190,6 +190,7 @@
       "qrHint": "Vos membres l'ouvrent avec l'appareil photo de leur téléphone.",
       "qrLabel": "QR code du lien d'invitation",
       "count": "{count, plural, one {{n} membre} other {{n} membres}}",
+      "seeAll": "{count, plural, one {Voir le membre} other {Voir les {n} membres}}",
       "promote": "Donner le rôle d'animateur",
       "promoteNamed": "Donner le rôle d'animateur à {name}",
       "promoteConfirm": "<person>{name}</person> pourra gérer les playlists, les membres et les réglages de <club>{clubName}</club>.",

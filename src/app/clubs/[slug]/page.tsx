@@ -54,7 +54,7 @@ export default async function ClubPlaylistsPage({ params, searchParams }: PagePr
 
       <Link
         href={clubHref(club.slug, "membres")}
-        aria-label={t("tabs.members")}
+        aria-label={t("members.seeAll", { count: members.length, n: String(members.length) })}
         className="inline-flex min-h-11 items-center self-start rounded-full pe-1"
       >
         <span aria-hidden="true" className="flex -space-x-2">
@@ -81,6 +81,7 @@ export default async function ClubPlaylistsPage({ params, searchParams }: PagePr
           counts={counts}
           max={VISIBLE}
           className="mt-2"
+          showClub={false}
           leading={animator ? <NewPlaylistTile className={RAIL_TILE} /> : undefined}
         />
       ) : null}

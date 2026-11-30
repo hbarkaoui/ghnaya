@@ -27,6 +27,16 @@ test("un animateur modifie la séance mise en avant et peut en créer une", asyn
   await expect(page.getByRole("link", { name: "Nouvelle séance" })).toHaveAttribute("href", "/clubs/les-jasmins#nouvelle-playlist");
 });
 
+test("la tuile « + Nouvelle séance » ouvre le formulaire de création sur la page du club, sans rechargement", async ({ page }) => {
+  await signIn(page, "sami@example.com", "/");
+  // Une marque posée sur la fenêtre disparaîtrait avec un rechargement complet : elle prouve la navigation côté client.
+  await page.evaluate(() => Object.assign(window, { __sansRechargement: true }));
+  await page.getByRole("link", { name: "Nouvelle séance" }).click();
+  await page.waitForURL("**/clubs/les-jasmins#nouvelle-playlist");
+  await expect(page.getByLabel("Nom de la playlist")).toBeVisible();
+  expect(await page.evaluate(() => (window as { __sansRechargement?: boolean }).__sansRechargement)).toBe(true);
+});
+
 test("un visiteur voit la recherche et l'invitation à se connecter", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Les paroles pour chanter ensemble" })).toBeVisible();

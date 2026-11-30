@@ -190,6 +190,7 @@
       "qrHint": "يفتحه أعضاؤكم بكاميرا هواتفهم.",
       "qrLabel": "رمز QR لرابط الدعوة",
       "count": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {{n} أعضاء} many {{n} عضوًا} other {{n} عضو}}",
+      "seeAll": "{count, plural, zero {عرض الأعضاء} one {عرض العضو} two {عرض العضوين} other {عرض الأعضاء ({n})}}",
       "promote": "منح دور المنشّط",
       "promoteNamed": "منح دور المنشّط إلى {name}",
       "promoteConfirm": "سيتمكّن <person>{name}</person> من إدارة قوائم <club>{clubName}</club> وأعضائه وإعداداته.",

@@ -26,6 +26,7 @@ export async function PlaylistRail({
   leading,
   max = MAX,
   className = "mt-8",
+  showClub = true,
 }: {
   id: string;
   title: string;
@@ -35,6 +36,8 @@ export async function PlaylistRail({
   leading?: ReactNode;
   max?: number;
   className?: string;
+  /** false sur la page d'un club : le nom du club y serait répété sous chaque tuile. */
+  showClub?: boolean;
 }) {
   const t = await getTranslations();
   return (
@@ -65,9 +68,17 @@ export async function PlaylistRail({
                   <Bidi>{p.name}</Bidi>
                 </span>
                 <span className="block text-xs text-ink-2">
-                  {p.club ? <Bidi>{p.club.name}</Bidi> : t("playlists.personal")}
-                  <span aria-hidden="true"> · </span>
-                  {t("playlists.songCount", { count, n: String(count) })}
+                  {showClub ? (
+                    <>
+                      {p.club ? <Bidi>{p.club.name}</Bidi> : t("playlists.personal")}{" "}
+                      {/* Le séparateur reste collé au nombre : la ligne se coupe avant « · », jamais après. */}
+                      <span className="whitespace-nowrap">
+                        <span aria-hidden="true">·</span> {t("playlists.songCount", { count, n: String(count) })}
+                      </span>
+                    </>
+                  ) : (
+                    t("playlists.songCount", { count, n: String(count) })
+                  )}
                 </span>
                 {p.sessionAt ? (
                   <span className="block text-xs text-ink-2">

@@ -36,7 +36,8 @@ test("la page du club : en-tête en pochette, membres, séances en rail et « No
   await signIn(page, "sami@example.com", "/clubs/les-jasmins");
   await expect(page.getByRole("heading", { level: 1, name: "Les Jasmins" })).toBeVisible();
   await expect(page.getByText(/^Club · \d+\smembres$/)).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: "Membres", exact: true }).first()).toHaveAttribute("href", "/clubs/les-jasmins/membres");
+  await expect(page.getByRole("main").getByRole("link", { name: "Membres", exact: true })).toHaveAttribute("href", "/clubs/les-jasmins/membres");
+  await expect(page.getByRole("link", { name: /^Voir les \d+ membres$/ })).toHaveAttribute("href", "/clubs/les-jasmins/membres");
 
   const rail = page.getByRole("region", { name: "Vos séances" });
   await expect(rail.getByRole("link", { name: /Séance du jeudi/ })).toBeVisible();

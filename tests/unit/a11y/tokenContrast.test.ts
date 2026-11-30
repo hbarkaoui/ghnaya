@@ -55,7 +55,7 @@ const APP_PAIRS: Pair[] = [
   ["--color-status-warning", "--color-status-warning-bg", TEXT, "pastille En attente"],
   ["--color-status-error", "--color-status-error-bg", TEXT, "pastille Refusée, résumé d'erreurs"],
   ["--color-status-info", "--color-status-info-bg", TEXT, "pastille automatique"],
-  // DiffView (modération) : lignes ajoutées et retirées, posées dans une carte (bg-card), barrées ou signées « + » « − ».
+  // DiffView (modération) : lignes ajoutées et retirées, posées dans une carte (bg-card), signées « + » ou « − » et nommées par un libellé (pas seulement la couleur).
   ["--color-text-primary", "--color-status-success-bg", TEXT, "ligne ajoutée du diff (bg-success-soft text-ink)"],
   ["--color-text-primary", "--color-status-error-bg", TEXT, "ligne retirée du diff (bg-error-soft text-ink)"],
   ["--color-text-secondary", "--color-status-success-bg", TEXT, "« ligne vide » ajoutée (text-ink-2)"],
