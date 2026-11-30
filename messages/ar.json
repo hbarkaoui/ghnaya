@@ -119,6 +119,7 @@
   "clubs": {
     "title": "نواديكم",
     "create": "إنشاء نادٍ",
+    "kind": "نادٍ",
     "memberCount": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {{n} أعضاء} many {{n} عضوًا} other {{n} عضو}}",
     "roles": {
       "animator": "منشّط",

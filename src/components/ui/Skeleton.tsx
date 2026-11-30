@@ -25,7 +25,7 @@ export function LoadingStatus({ label, children, className }: { label: string; c
 
 /**
  * Ce qui ouvre chaque ligne :
- *  - cover  : couverture de club ou tuile de playlist (64 px), pour les PlaylistCard et la liste des clubs ;
+ *  - cover  : pochette de club ou de playlist (48 px, `Cover size="md"`), pour les PlaylistCard et la liste des clubs ;
  *  - avatar : initiales rondes (44 px), pour les membres ;
  *  - number : numéro de position, pour les chansons d'une playlist ;
  *  - none   : rien, pour un résultat de recherche ou un élément de la file de modération.
@@ -33,7 +33,7 @@ export function LoadingStatus({ label, children, className }: { label: string; c
 export type SkeletonLeading = "cover" | "avatar" | "number" | "none";
 
 const LEADING: Record<Exclude<SkeletonLeading, "none">, string> = {
-  cover: "size-16 rounded-lg",
+  cover: "size-12 rounded-[16px]",
   avatar: "size-11 rounded-full",
   number: "size-7 rounded-full",
 };
@@ -59,7 +59,7 @@ export function SkeletonRows({ rows = 4, leading = "none", lines = 2, trailing =
   return (
     <ul className="flex flex-col gap-3">
       {Array.from({ length: rows }, (_, row) => (
-        <li key={row} className="flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle bg-card p-3">
+        <li key={row} className="flex flex-wrap items-center gap-3 rounded-lg bg-card p-3">
           {leading === "none" ? null : <SkeletonBar className={`shrink-0 ${LEADING[leading]}`} />}
           <div className={`flex min-w-0 grow basis-32 flex-col gap-2.5 ${leading === "none" ? "py-1" : ""}`}>
             {Array.from({ length: lines }, (_, line) => (

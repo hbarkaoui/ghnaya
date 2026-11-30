@@ -12,6 +12,7 @@ type Exit = "home" | "search";
  * Page introuvable (IA, pages système), commune à la 404 générale et aux 404 d'une chanson, d'une
  * playlist et d'un club : l'en-tête, puis un état vide dont le titre est le h1 de la page, une phrase
  * qui dit pourquoi sans rien révéler (club privé, playlist d'un autre), et une ou deux sorties.
+ * La grande lettre de l'état vide est « ؟ » (spec § 8).
  * Next.js répond en 404 et ajoute `noindex`.
  */
 export async function NotFoundView({
@@ -40,6 +41,7 @@ export async function NotFoundView({
       <PageMain>
         <EmptyState
           titleAs="h1"
+          glyph="؟"
           title={title}
           body={body}
           action={exits[primary]}

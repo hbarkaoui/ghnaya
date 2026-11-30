@@ -36,7 +36,7 @@ export function ReportForm({ reportId, songPublished }: { reportId: string; song
   ];
 
   return (
-    <section aria-labelledby="traitement" className="rounded-lg border border-line-subtle bg-card p-4">
+    <section aria-labelledby="traitement" className="rounded-lg bg-card p-4">
       <h2 id="traitement" className="text-lg font-medium">
         {t("title")}
       </h2>

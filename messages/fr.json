@@ -119,6 +119,7 @@
   "clubs": {
     "title": "Vos clubs",
     "create": "Créer un club",
+    "kind": "Club",
     "memberCount": "{count, plural, one {{n} membre} other {{n} membres}}",
     "roles": {
       "animator": "Animateur",

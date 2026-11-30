@@ -69,7 +69,7 @@ export default async function ClubsPage({ searchParams }: PageProps<"/clubs">) {
               {clubs.map((club) => (
                 <li
                   key={club.slug}
-                  className="relative flex items-center gap-3 rounded-lg border border-line-subtle bg-card p-3 transition-colors duration-(--duration-fast) hover:bg-well"
+                  className="relative flex items-center gap-3 rounded-lg bg-card p-3 transition-colors duration-(--duration-fast) hover:bg-well"
                 >
                   <Cover name={club.name} size="md" />
                   <div className="min-w-0 flex-1">

@@ -11,15 +11,18 @@ const BACK_CLASS = "inline-flex size-11 shrink-0 items-center justify-center rou
  * Mise en page de la connexion, hors de la coque de l'app (IA : ni en-tête d'onglet ni barre d'onglets).
  * En haut : retour et bascule de langue (on arrive souvent ici par un lien partagé, avant d'avoir vu l'accueil).
  * Le contenu est une colonne étroite, centrée, sans la marge réservée à la barre d'onglets.
+ * `wordmark` : « غناية » en Reem Kufi dégradé en tête de la colonne (spec § 8, connexion), décoratif.
  */
 export async function SignInLayout({
   backHref,
   backToHistory = false,
+  wordmark = false,
   children,
 }: {
   backHref: string;
   /** Revenir à la page précédente quand il y en a une, `backHref` sinon. */
   backToHistory?: boolean;
+  wordmark?: boolean;
   children: ReactNode;
 }) {
   const t = await getTranslations("nav");
@@ -42,6 +45,11 @@ export async function SignInLayout({
         id="contenu"
         className="mx-auto w-full max-w-sm flex-1 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)]"
       >
+        {wordmark ? (
+          <p aria-hidden="true" className="text-center font-graphic text-6xl leading-[1.3] text-gradient">
+            غناية
+          </p>
+        ) : null}
         {children}
       </main>
     </>

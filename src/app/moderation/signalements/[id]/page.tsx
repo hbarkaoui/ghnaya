@@ -63,7 +63,7 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/m
                 <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
               </Link>
             ) : (
-              <p className="mt-3 rounded-md bg-warning-soft px-3 py-2 text-warning">{t("report.songRemoved")}</p>
+              <p className="mt-3 rounded-lg bg-warning-soft px-3 py-2 text-warning">{t("report.songRemoved")}</p>
             )}
           </header>
 

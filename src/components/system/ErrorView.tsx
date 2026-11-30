@@ -18,6 +18,7 @@ const TITLE_ID = "erreur-titre";
  * l'impasse. Une erreur venue du serveur porte une référence (`digest`), affichée pour le support : en
  * production, c'est le seul lien entre ce que voit la personne et les journaux du serveur.
  * Le focus passe sur le titre, pour que l'erreur soit annoncée à la place de la page disparue.
+ * Le mot de l'état vide est « عذرًا » (« désolé », spec § 8), décoratif.
  */
 export function ErrorView({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations();
@@ -36,7 +37,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
       <title>{`${t("system.error.metaTitle")} · ${t("app.name")}`}</title>
       <RootHeaderBar homeLabel={t("app.name")} />
       <PageMain>
-        <EmptyState titleAs="h1" titleId={TITLE_ID} title={t("system.error.title")} body={t("system.error.body")}>
+        <EmptyState glyph="عذرًا" titleAs="h1" titleId={TITLE_ID} title={t("system.error.title")} body={t("system.error.body")}>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={() => retry()} className={BUTTON_PRIMARY}>
               <RotateCw aria-hidden="true" className="size-4" />

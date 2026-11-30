@@ -38,12 +38,12 @@ export function ReviewForm({ proposalId, canApprove }: { proposalId: string; can
   }, [state]);
 
   return (
-    <section aria-labelledby="decision" className="rounded-lg border border-line-subtle bg-card p-4">
+    <section aria-labelledby="decision" className="rounded-lg bg-card p-4">
       <h2 id="decision" className="text-lg font-medium">
         {t("title")}
       </h2>
       {canApprove ? null : (
-        <p className="mt-3 flex items-start gap-2 rounded-md bg-warning-soft px-3 py-2 text-warning">
+        <p className="mt-3 flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-warning">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>{t("ownNotice")}</span>
         </p>
