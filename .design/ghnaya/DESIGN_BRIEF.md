@@ -1,5 +1,7 @@
 # Design Brief : Ghnaya (غناية) — l'application
 
+> **Remplacé le 29/11/2026 par `docs/superpowers/specs/2026-11-29-refonte-design-scene-design.md`. Conservé comme historique.**
+
 > Sources :
 > - la spec produit `docs/superpowers/specs/2026-11-18-plateforme-paroles-design.md` ;
 > - le plan 1 `docs/superpowers/plans/2026-11-18-plan-1-catalogue-recherche.md` ;
