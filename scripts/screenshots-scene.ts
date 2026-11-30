@@ -2,14 +2,26 @@
 // Chaque écran clé, en français et en arabe, à 375 et 1280 px, dans les 4 combinaisons (2 ambiances × clair/sombre),
 // rangé dans .design/ghnaya/screenshots/scene-<écran>-<fr|ar>-<ambiance>-<mode>-<largeur>.png.
 //
-// Prérequis : un serveur local (build de production ou `pnpm dev`) sur SCENE_BASE_URL (défaut http://localhost:3000),
-// avec MAIL_TRANSPORT=outbox (connexion par l'aperçu « Ouvrir le lien reçu ») et la base remplie par `pnpm seed:demo`.
-// Lancer avec : tsx scripts/screenshots-scene.ts   (SCENE_ONLY=chanson,lecteur pour ne refaire que certains écrans)
+// Préparation (base locale, ici celle du plan 6) :
+//   export DATABASE_URL=postgres://ghanni:ghanni@localhost:5433/ghanni_test_plan6
+//   pnpm db:migrate && pnpm seed:demo
+//   pnpm build
+//   BETTER_AUTH_SECRET=secret-de-bout-en-bout-0123456789abcdef BETTER_AUTH_URL=http://localhost:3000 \
+//     MAIL_TRANSPORT=outbox TRANSLIT_PROVIDER=fake pnpm start -p 3000
+// Puis, dans un autre terminal, avec le même DATABASE_URL :
+//   tsx scripts/screenshots-scene.ts          (SCENE_ONLY=chanson,lecteur pour ne refaire que certains écrans)
+//
+// - Le script date lui-même « Séance du jeudi » (Les Jasmins) à ce soir 20 h 30, heure de Tunis, si DATABASE_URL vise
+//   localhost : l'accueil membre montre alors « Ce soir · 20 h 30 ». Sans DATABASE_URL, il continue sans dater.
+// - Il se connecte par lien magique avec les comptes de scripts/demo/demoData.ts (4 liens). Si la limite des liens est
+//   atteinte (table rate_limits : 5 par adresse en 15 min, 20 par IP en une heure), il s'arrête avec un message ; pour
+//   repartir aussitôt, videz-la à la main (jamais automatiquement) :
+//     psql "$DATABASE_URL" -c "delete from rate_limits where key like 'magic-link%'"
+// - SCENE_BASE_URL change l'adresse du serveur (défaut http://localhost:3000).
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
-
-const BASE = process.env.SCENE_BASE_URL ?? "http://localhost:3000";
+import { BASE, dateFeaturedSession, signInAll, type Account as DemoAccount, type SessionState } from "./scene/support";
 const OUT = join(process.cwd(), ".design/ghnaya/screenshots");
 const ONLY = process.env.SCENE_ONLY?.split(",").filter(Boolean);
 
@@ -21,13 +33,7 @@ const WIDTHS = [
   { width: 1280, height: 800 },
 ] as const;
 
-type Account = "membre" | "animateur" | "sansClub" | "moderatrice" | null;
-const EMAILS: Record<Exclude<Account, null>, string> = {
-  membre: "leila@example.com",
-  animateur: "sami@example.com",
-  sansClub: "nour@example.com",
-  moderatrice: "rania@example.com",
-};
+type Account = DemoAccount | null;
 
 /** Adresses découvertes une fois (identifiants de la base) avant les captures. */
 interface Ids {
@@ -71,23 +77,7 @@ const SCREENS: Screen[] = [
   { name: "connexion", account: null, path: () => "/connexion" },
 ];
 
-/** Connexion par lien magique, comme tests/e2e/support/signIn.ts ; renvoie l'état (cookies) de la session. */
-async function signIn(browser: Browser, email: string) {
-  const context = await browser.newContext({ baseURL: BASE });
-  await context.addCookies([{ name: "locale", value: "fr", url: BASE }]);
-  const page = await context.newPage();
-  await page.goto("/connexion?retour=%2F");
-  await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByRole("button", { name: "Recevoir un lien de connexion" }).click();
-  await page.getByRole("heading", { name: "Vérifiez vos e-mails" }).waitFor();
-  await page.getByRole("link", { name: "Ouvrir le lien reçu" }).click();
-  await page.waitForURL((url) => url.pathname === "/");
-  const state = await context.storageState();
-  await context.close();
-  return state;
-}
-
-async function discoverIds(browser: Browser, states: Map<Account, Awaited<ReturnType<typeof signIn>>>): Promise<Ids> {
+async function discoverIds(browser: Browser, states: Map<DemoAccount, SessionState>): Promise<Ids> {
   const member = await browser.newContext({ baseURL: BASE, storageState: states.get("membre") });
   const page = await member.newPage();
   await page.goto("/");
@@ -136,10 +126,8 @@ async function capture(context: BrowserContext, screen: Screen, ids: Ids, file: 
 async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
-  const states = new Map<Account, Awaited<ReturnType<typeof signIn>>>();
-  for (const account of Object.keys(EMAILS) as Exclude<Account, null>[]) {
-    states.set(account, await signIn(browser, EMAILS[account]));
-  }
+  await dateFeaturedSession();
+  const states = await signInAll(browser);
   const ids = await discoverIds(browser, states);
   const screens = ONLY ? SCREENS.filter((s) => ONLY.includes(s.name)) : SCREENS;
 
