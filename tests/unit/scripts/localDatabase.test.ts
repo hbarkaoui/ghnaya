@@ -30,6 +30,17 @@ describe("isLocalDatabaseUrl (scripts de revue Scène)", () => {
     expect(isLocalDatabaseUrl("/var/run/postgresql ghanni")).toBe(false);
   });
 
+  it("refuse une adresse entourée d'espaces ou qui contient des caractères de contrôle", () => {
+    // `new URL` les retire en silence (espaces et contrôles en bord, tabulations et retours à la ligne partout) :
+    // l'hôte qu'il lit pourrait alors différer de celui que pg lirait dans la chaîne brute.
+    const local = "postgres://ghanni:ghanni@localhost:5433/ghanni";
+    expect(isLocalDatabaseUrl(` ${local}`)).toBe(false);
+    expect(isLocalDatabaseUrl(`${local}\n`)).toBe(false);
+    expect(isLocalDatabaseUrl("postgres://ghanni:ghanni@local\thost:5433/ghanni")).toBe(false);
+    expect(isLocalDatabaseUrl(`${local}\u0000`)).toBe(false);
+    expect(isLocalDatabaseUrl(`${local}\u007F`)).toBe(false);
+  });
+
   it("refuse une adresse vide ou illisible", () => {
     expect(isLocalDatabaseUrl("")).toBe(false);
     expect(isLocalDatabaseUrl("pas une adresse")).toBe(false);
