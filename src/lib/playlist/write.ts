@@ -81,6 +81,11 @@ export async function renamePlaylist(db: Db, playlistId: string, name: string): 
   await db.update(playlists).set({ name, updatedAt: new Date() }).where(eq(playlists.id, playlistId));
 }
 
+/** Date de séance (spec § 5.5) ; `null` l'efface. Compte comme une modification (« modifiée hier »). */
+export async function setPlaylistSessionAt(db: Db, playlistId: string, sessionAt: Date | null): Promise<void> {
+  await db.update(playlists).set({ sessionAt, updatedAt: new Date() }).where(eq(playlists.id, playlistId));
+}
+
 /** Copie personnelle d'une playlist (« Copier dans mes playlists ») : mêmes chansons, même ordre, mêmes notes. */
 export function copyPlaylist(db: Db, sourceId: string, ownerId: string): Promise<string | null> {
   return db.transaction(async (tx) => {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { Cover } from "@/components/ui/CoverArt";
 import { ArtistNames } from "@/components/song/ArtistNames";
 import { artistsExcept } from "@/components/song/artistName";
 import { highlightSnippet } from "@/lib/search/highlight";
@@ -32,7 +33,8 @@ export async function SongResultItem({
   const artists = omitArtistId ? artistsExcept(hit.artists, omitArtistId) : hit.artists;
 
   return (
-    <li className="relative flex items-start gap-3 rounded-lg border border-line-subtle bg-card p-4 transition-colors duration-(--duration-fast) hover:bg-well">
+    <li className="relative flex items-start gap-3 rounded-lg bg-card p-4 transition-colors duration-(--duration-fast) hover:bg-well">
+      <Cover name={hit.titleAr ?? hit.titleLatin ?? ""} size="md" />
       <div className="min-w-0 flex-1">
         <Link href={`/chanson/${hit.id}`} className="block after:absolute after:inset-0 after:rounded-lg">
           {hit.titleAr ? (

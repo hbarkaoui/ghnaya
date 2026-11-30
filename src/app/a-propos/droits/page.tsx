@@ -84,7 +84,7 @@ export default async function RightsPage() {
 
         <Link
           href="/recherche"
-          className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-line px-5 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
+          className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line px-5 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
         >
           <Search aria-hidden="true" className="size-5" />
           {t("searchAction")}

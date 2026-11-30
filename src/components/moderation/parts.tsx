@@ -128,7 +128,7 @@ export async function NextLink({ href }: { href: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-11 items-center gap-1 rounded-md border border-line px-4 font-medium text-ink hover:bg-well"
+      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line px-4 font-medium text-ink hover:bg-well"
     >
       {t("next")}
       <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />

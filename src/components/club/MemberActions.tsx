@@ -45,7 +45,7 @@ export function MemberActions({
         onClick={() => setConfirming(true)}
         aria-label={t("promoteNamed", { name: member.name })}
         // Bouton discret : il se répète sur chaque ligne, il ne doit pas concurrencer les noms.
-        className="-ms-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-link transition-colors duration-(--duration-fast) hover:bg-well"
+        className="-ms-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-medium text-link transition-colors duration-(--duration-fast) hover:bg-well"
       >
         {t("promote")}
       </button>

@@ -1,12 +1,14 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { Avatar } from "@/components/ui/Avatar";
+import { getCurrentUser } from "@/lib/session";
 import { BackLink } from "./BackLink";
-import { LocaleSwitcher } from "./LocaleSwitcher";
 import { RootHeaderBar, SUB_HEADER_CLASS } from "./RootHeaderBar";
+import { SignInLink } from "./SignInLink";
 
 type Props =
-  | { variant: "root"; withLocaleSwitcher?: boolean }
+  | { variant: "root" }
   | {
       variant: "sub";
       /** Titre de la page (son h1). Absent quand la page porte elle-même un grand titre (fiche chanson). */
@@ -17,19 +19,29 @@ type Props =
     };
 
 const BACK_CLASS =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink hover:bg-well";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-well";
 
 /**
  * En-tête de page.
- *  - root : pages de premier niveau (onglets) — logo, et bascule de langue sur l'Accueil.
+ *  - root : pages de premier niveau (onglets) — logo, et l'avatar (lien vers Moi) ou « Se connecter »
+ *    (qui ramène à la page courante).
  *  - sub  : pages de second niveau — bouton retour et titre (le h1 de la page).
  */
 export async function PageHeader(props: Props) {
   const t = await getTranslations();
 
   if (props.variant === "root") {
+    const user = await getCurrentUser();
     return (
-      <RootHeaderBar homeLabel={t("app.name")}>{props.withLocaleSwitcher ? <LocaleSwitcher /> : null}</RootHeaderBar>
+      <RootHeaderBar homeLabel={t("app.name")}>
+        {user ? (
+          <Link href="/moi" aria-label={t("nav.me")} className="-me-1.5 inline-flex size-11 items-center justify-center rounded-full">
+            <Avatar name={user.name} size="sm" />
+          </Link>
+        ) : (
+          <SignInLink label={t("home.signIn")} />
+        )}
+      </RootHeaderBar>
     );
   }
 

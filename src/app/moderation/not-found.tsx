@@ -13,7 +13,7 @@ export default async function ModerationNotFound() {
     <>
       <PageHeader variant="sub" backHref="/moi" />
       <PageMain>
-        <EmptyState titleAs="h1" title={t("title")} body={t("body")} action={{ label: t("action"), href: "/" }} />
+        <EmptyState glyph="؟" titleAs="h1" title={t("title")} body={t("body")} action={{ label: t("action"), href: "/" }} />
       </PageMain>
     </>
   );

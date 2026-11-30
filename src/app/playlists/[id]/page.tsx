@@ -1,18 +1,20 @@
-import { ListMusic, MessageSquareText, PencilLine, Play, Plus } from "lucide-react";
+import { MessageSquareText, PencilLine, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { ClubCover } from "@/components/club/ClubCover";
+import { SessionWhenLabel } from "@/components/home/SessionWhenLabel";
 import { CopyPlaylistButton } from "@/components/playlist/CopyPlaylistButton";
 import { PlaylistEditor, type EditorRow } from "@/components/playlist/PlaylistEditor";
+import { ShareButton } from "@/components/song/ShareButton";
 import { PlaylistRow } from "@/components/playlist/PlaylistRow";
 import { PlaylistSongLabel } from "@/components/playlist/PlaylistSongLabel";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { songDisplayTitle } from "@/components/song/songTitle";
 import { Bidi } from "@/components/ui/Bidi";
+import { Cover, CoverBackdrop } from "@/components/ui/CoverArt";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { canCopyPlaylist, canEditPlaylist, canViewPlaylist } from "@/lib/auth/permissions";
 import { signInHref } from "@/lib/auth/returnPath";
@@ -41,7 +43,7 @@ export async function generateMetadata({ params }: PageProps<"/playlists/[id]">)
 }
 
 const SECONDARY =
-  "inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-4 font-medium text-ink hover:bg-well";
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-medium text-ink hover:bg-well";
 
 /**
  * Playlist, personnelle ou de club (IA, « Playlist ») : le nom, le club ou « Personnelle », le nombre de
@@ -91,6 +93,8 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
             labels={labels}
             addSongsHref={addSongsHref}
             viewHref={viewHref}
+            isClub={playlist.club !== null}
+            sessionAt={playlist.sessionAt}
           />
         </PageMain>
       </>
@@ -105,48 +109,48 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader variant="sub" backHref={backHref} backToHistory />
       <PageMain>
-        {/* flex-wrap + basis-40 : texte agrandi, le titre passe sous la couverture au lieu de déborder de l'écran. */}
-        <header className="flex flex-wrap items-center gap-4">
-          {playlist.club ? (
-            <ClubCover name={playlist.club.name} size="md" />
-          ) : (
-            <span aria-hidden="true" className="inline-flex size-16 shrink-0 items-center justify-center rounded-lg bg-well text-ink-2">
-              <ListMusic className="size-7 rtl:-scale-x-100" />
-            </span>
-          )}
-          <div className="min-w-0 grow basis-40">
-            {/* Le sens d'écriture est sur le fragment : le titre reste aligné sur l'interface (à droite en arabe). */}
-            <h1 className="font-display text-2xl leading-snug font-semibold text-balance break-words">
-              <Bidi>{playlist.name}</Bidi>
-            </h1>
-            <p className="mt-0.5 text-ink-2">
-              <Bidi>{playlist.club ? playlist.club.name : t("playlists.personal")}</Bidi>
-              <span aria-hidden="true"> · </span>
-              {t("playlists.songCount", { count, n: String(count) })}
-            </p>
+        {/* Le voile uniforme --hero-scrim tient le contraste du texte blanc sur tous les dégradés ; la hauteur est sur ce bloc, pas sur la pochette. */}
+        <CoverBackdrop name={playlist.name} className="rounded-xl">
+          <div className="flex min-h-40 w-full min-w-0 items-end p-4" style={{ backgroundImage: "var(--hero-scrim)" }}>
+            <div className="min-w-0">
+              {/* Le sens d'écriture est sur le fragment : le titre reste aligné sur l'interface (à droite en arabe). */}
+              <h1 className="font-display text-2xl leading-snug font-bold text-balance break-words">
+                <Bidi>{playlist.name}</Bidi>
+              </h1>
+              <p className="mt-1 text-sm font-medium">
+                <Bidi>{playlist.club ? playlist.club.name : t("playlists.personal")}</Bidi>
+                {/* Date après l'hydratation seulement (fuseau du téléphone), séparateur compris. */}
+                {playlist.club && playlist.sessionAt ? (
+                  <SessionWhenLabel iso={playlist.sessionAt} fallback="" before={<span aria-hidden="true"> · </span>} />
+                ) : null}
+                <span aria-hidden="true"> · </span>
+                {t("playlists.songCount", { count, n: String(count) })}
+              </p>
+            </div>
           </div>
-        </header>
+        </CoverBackdrop>
 
         {count > 0 || canEdit || canCopy ? (
           <div className="mt-5 flex flex-col gap-3">
             {count > 0 ? (
               <Link
                 href={`/lecture/${playlist.id}/1`}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
               >
-                <Play aria-hidden="true" className="size-5 rtl:-scale-x-100" />
-                {t("playlistPage.readFromStart")}
+                {t("home.sing")}
               </Link>
             ) : null}
-            {canEdit ? (
-              <div>
+            {/* Actions secondaires sur une même ligne : le bouton rond « Partager » ne reste pas seul sur la sienne. */}
+            <div className="flex flex-wrap items-start gap-3">
+              {canEdit ? (
                 <Link href={`${viewHref}?edition=1`} replace scroll={false} className={SECONDARY}>
                   <PencilLine aria-hidden="true" className="size-4" />
                   {t("playlistPage.edit")}
                 </Link>
-              </div>
-            ) : null}
-            {canCopy ? <CopyPlaylistButton playlistId={playlist.id} /> : null}
+              ) : null}
+              {canCopy ? <CopyPlaylistButton playlistId={playlist.id} /> : null}
+              <ShareButton title={playlist.name} />
+            </div>
           </div>
         ) : null}
 
@@ -171,10 +175,17 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
                   key={songId}
                   number={number}
                   href={number === null ? undefined : `/lecture/${playlist.id}/${number}`}
-                  label={<PlaylistSongLabel song={song} removed={number === null} />}
+                  label={
+                    <span className="flex items-center gap-3">
+                      {song ? <Cover name={songDisplayTitle(song, locale) || songId} size="sm" className={number === null ? "opacity-50" : ""} /> : null}
+                      <span className="block min-w-0">
+                        <PlaylistSongLabel song={song} removed={number === null} />
+                      </span>
+                    </span>
+                  }
                   note={
                     note && number !== null ? (
-                      <p className="flex items-start gap-1.5 text-sm text-ink-2">
+                      <p className="flex items-start gap-1.5 text-sm font-medium text-link">
                         <MessageSquareText aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                         <span>
                           <span className="sr-only">{t("playlistPage.noteLabel")} </span>

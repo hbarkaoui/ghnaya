@@ -4,8 +4,7 @@ import { House, Search, UserRound, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
-import { LogoLockup } from "@/components/brand/Logo";
+import { Logo } from "@/components/brand/Logo";
 
 type Tab = {
   href: string;
@@ -52,31 +51,23 @@ export type TabBarRole = "animator" | "member" | "visitor";
  * Barre de 4 onglets (IA, modèle de navigation).
  *  - En dessous de 768 px : fixée en bas de l'écran, au-dessus de la zone de sécurité.
  *  - À partir de 768 px : une barre en haut de l'écran, collante, dans la colonne de 640 px : le logo
- *    (lien vers l'accueil), puis les onglets, et sur l'Accueil la bascule de langue FR · ع au bout de la
- *    ligne. L'en-tête des pages de premier niveau (`RootHeaderBar`), qui porte le logo et la bascule en
- *    mobile, est alors masqué ; celui des pages de second niveau (retour, titre) se place dessous.
+ *    (lien vers l'accueil), puis les onglets. L'en-tête des pages de premier niveau (`RootHeaderBar`),
+ *    qui porte le logo en mobile, est alors masqué ; celui des pages de second niveau (retour, titre) se place dessous.
  * Une seule navigation dans la page, placée avant le contenu : l'ordre de lecture et de tabulation suit
  * la barre du haut, et la même navigation descend en bas de l'écran sur mobile.
- * L'onglet actif est marqué par le losange safran et un libellé en graisse 500 ; l'ordre suit le sens de
+ * L'onglet actif est marqué par le point d'accent et un libellé en graisse 500 ; l'ordre suit le sens de
  * l'interface (en arabe, Accueil et le logo sont à droite).
  * Le 3e onglet s'appelle « Clubs » pour un animateur (il en a plusieurs) et « Mon club » pour un membre
  * (il n'en a qu'un) ; un visiteur voit « Clubs ».
  */
-export function TabBar({
-  role,
-  localeSwitcher,
-}: {
-  role: TabBarRole;
-  /** Bascule de langue FR · ع, montrée dans la barre du haut sur l'Accueil (à partir de 768 px). */
-  localeSwitcher?: ReactNode;
-}) {
+export function TabBar({ role }: { role: TabBarRole }) {
   const pathname = usePathname();
   const t = useTranslations();
   if (isTabBarHidden(pathname)) return null;
 
   return (
     // En mobile, ce bloc n'a pas de hauteur : la navigation est fixée en bas et le reste est masqué.
-    <div className="md:sticky md:top-0 md:z-(--z-tabbar) md:border-b md:border-line-subtle md:bg-page md:pt-[env(safe-area-inset-top)]">
+    <div className="md:sticky md:top-0 md:z-(--z-tabbar) md:border-b md:border-line-subtle md:bg-page/90 md:backdrop-blur md:pt-[env(safe-area-inset-top)]">
       {/* Lien d'évitement (WCAG 2.4.1) : la navigation précède le contenu dans le DOM ; au clavier, le premier
           Tab le fait apparaître et Entrée saute au <main id="contenu"> de PageMain. Il n'existe qu'avec la barre. */}
       <a
@@ -91,7 +82,7 @@ export function TabBar({
           className="fixed inset-x-0 bottom-0 z-(--z-tabbar) border-t border-line-subtle bg-card pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:flex md:min-w-0 md:flex-1 md:items-center md:gap-6 md:border-t-0 md:bg-transparent md:pb-0"
         >
           <Link href="/" aria-label={t("app.name")} className="hidden min-h-11 shrink-0 items-center rounded-md md:inline-flex">
-            <LogoLockup />
+            <Logo />
           </Link>
           <ul className="mx-auto grid max-w-content grid-cols-4 md:mx-0 md:flex md:gap-1">
             {TABS.map(({ href, key, Icon, matches }) => {
@@ -105,7 +96,7 @@ export function TabBar({
                   >
                     <span
                       aria-hidden="true"
-                      className={`block size-1.5 rotate-45 ${active ? "bg-ornament" : "bg-transparent"}`}
+                      className={`block size-1.5 rounded-full ${active ? "bg-accent" : "bg-transparent"}`}
                     />
                     {/* Icône en 24 px fixes (attributs de lucide), libellé en rem : quand le système agrandit le
                         texte, la barre (--size-tabbar, en rem) grandit pour le libellé, sur deux lignes au besoin. */}
@@ -125,7 +116,6 @@ export function TabBar({
             })}
           </ul>
         </nav>
-        {localeSwitcher && pathname === "/" ? <div className="hidden shrink-0 md:block">{localeSwitcher}</div> : null}
       </div>
     </div>
   );

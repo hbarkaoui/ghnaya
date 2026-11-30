@@ -36,7 +36,7 @@ export function CopyPlaylistButton({ playlistId }: { playlistId: string }) {
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-4 font-medium text-ink hover:bg-well disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-medium text-ink hover:bg-well disabled:opacity-60"
           >
             <Copy aria-hidden="true" className="size-4" />
             {pending ? t("copying") : t("copy")}
@@ -46,7 +46,7 @@ export function CopyPlaylistButton({ playlistId }: { playlistId: string }) {
       {/* Toujours présent dans le DOM, pour que les lecteurs d'écran annoncent le message qui y apparaît. */}
       <p role="status" className="text-sm">
         {result?.ok ? (
-          <span className="inline-flex flex-wrap items-center gap-x-2 rounded-md bg-success-soft px-3 py-1.5 text-success">
+          <span className="inline-flex flex-wrap items-center gap-x-2 rounded-lg bg-success-soft px-3 py-1.5 text-success">
             {t("copied")}{" "}
             <Link
               ref={openRef}

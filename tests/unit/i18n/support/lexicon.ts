@@ -39,7 +39,7 @@ export const LEXICON: LexiconEntry[] = [
     avoid: { fr: [], ar: [/حصّ?ة/] },
     witnesses: [
       { key: "home.sessions", fr: "séances", ar: "جلسات" },
-      { key: "song.sessionMode", fr: "séance", ar: "الجلسة" },
+      { key: "home.newSession", fr: "séance", ar: "جلسة" },
     ],
   },
   {

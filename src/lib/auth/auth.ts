@@ -47,6 +47,8 @@ const createAuth = () =>
         globalRole: { type: ["member", "moderator", "admin"], required: false, defaultValue: "member", input: false },
         isAnimator: { type: "boolean", required: false, defaultValue: false, input: false },
         locale: { type: ["fr", "ar"], required: false, defaultValue: "fr", input: false },
+        ambiance: { type: ["soleil", "sidi_bou_said"], required: false, input: false },
+        colorMode: { type: ["system", "light", "dark"], required: false, input: false },
       },
     },
     socialProviders: isGoogleEnabled()

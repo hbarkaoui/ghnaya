@@ -1,26 +1,28 @@
-import {
-  BRAND,
-  LYRIC_LINES,
-  SMALL_LYRIC_LINES,
-  SMALL_SIZE_THRESHOLD,
-  STAR_POINTS,
-} from "./logo-geometry";
+import { useId } from "react";
+import { BRAND_GRADIENT, linesFor, MUTED_OPACITY } from "./logo-geometry";
+
+type MarkProps = {
+  size?: number;
+  /** gradient : lignes en dégradé (en-têtes) ; tile : tuile en dégradé, lignes blanches (illustrations) ; mono : currentColor. */
+  variant?: "gradient" | "tile" | "mono";
+  title?: string;
+  className?: string;
+};
 
 /**
- * Logo Ghnaya, piste « Bulle zellige ».
- * Les couleurs de marque sont fixes. Seul le contour de l'étoile suit le thème (--logo-outline) :
- * bleu sur fond clair (il ne fait qu'arrondir les coins), jasmin sur fond sombre (il détache l'étoile
- * de l'indigo). En dessous de 28 px, la version simplifiée à deux lignes s'affiche automatiquement.
+ * Signe « La ligne qu'on chante » (spec § 3.6). En dessous de 28 px, la version à trois lignes.
+ * Identifiants de dégradé uniques par instance (useId) : un logo masqué (display: none) qui porterait le même id
+ * ferait résoudre url(#…) vers un dégradé non peint, et le signe visible disparaîtrait.
  */
-type SymbolProps = { size?: number; title?: string; className?: string };
-
-export function LogoSymbol({ size = 32, title, className }: SymbolProps) {
-  const small = size < SMALL_SIZE_THRESHOLD;
-  const lines = small ? SMALL_LYRIC_LINES : LYRIC_LINES;
-
+export function LogoMark({ size = 32, variant = "gradient", title, className }: MarkProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const markId = `ghnaya-mark-${uid}`;
+  const tileId = `ghnaya-tile-${uid}`;
+  const lines = linesFor(size);
+  const fill = variant === "mono" ? "currentColor" : variant === "tile" ? "#FFFFFF" : `url(#${markId})`;
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox={variant === "tile" ? "0 0 100 100" : "12 12 76 76"}
       width={size}
       height={size}
       className={className}
@@ -29,43 +31,41 @@ export function LogoSymbol({ size = 32, title, className }: SymbolProps) {
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <polygon
-        points={STAR_POINTS}
-        style={{ fill: BRAND.blue, stroke: "var(--logo-outline)" }}
-        strokeWidth={small ? 7 : 3.5}
-        strokeLinejoin="round"
-      />
-      {lines.map((line) => (
-        <rect
-          key={`${line.x}-${line.y}`}
-          x={line.x}
-          y={line.y}
-          width={line.w}
-          height={line.h}
-          rx={line.h / 2}
-          style={{ fill: BRAND[line.color] }}
-        />
+      <defs>
+        {/* Dégradé continu d'une ligne à l'autre (unités de la grille), sans l'extrémité nuit, invisible sur fond sombre. */}
+        <linearGradient id={markId} gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="82" y2="0">
+          {BRAND_GRADIENT.slice(0, 3).map((s, i) => (
+            <stop key={s.color} offset={i / 2} stopColor={s.color} />
+          ))}
+        </linearGradient>
+        <radialGradient id={tileId} cx="1" cy="0" r="1.35">
+          {BRAND_GRADIENT.map((s) => (
+            <stop key={s.color} offset={s.offset} stopColor={s.color} />
+          ))}
+        </radialGradient>
+      </defs>
+      {variant === "tile" ? <rect width="100" height="100" rx="22" fill={`url(#${tileId})`} /> : null}
+      {lines.map((l) => (
+        <rect key={l.y} x={50 - l.w / 2} y={l.y} width={l.w} height={l.h} rx={l.h / 2} fill={fill} opacity={l.sung ? 1 : MUTED_OPACITY} />
       ))}
     </svg>
   );
 }
 
 /**
- * Logo complet : symbole + « غناية » + « Ghnaya ».
- * L'ordre suit le sens de lecture : symbole à gauche en français, à droite en arabe.
- * Décoratif : le lien parent porte le nom accessible.
+ * Logo complet : le signe, puis le nom dans la langue de l'interface (spec § 3.6) : « ghnaya » en français,
+ * « غناية » en arabe. Les deux noms sont dans le DOM ; le sens de <html> choisit lequel s'affiche, ce qui marche
+ * aussi dans la page d'erreur globale (composant client, sans next-intl). Décoratif : le lien parent porte le nom.
  */
-export function LogoLockup({ size = 32 }: { size?: number }) {
+export function Logo({ size = 28 }: { size?: number }) {
   return (
-    <span className="inline-flex items-center gap-2 text-ink" aria-hidden="true">
-      <LogoSymbol size={size} />
-      <span className="flex flex-col items-start">
-        <span lang="ar" dir="rtl" className="font-display text-xl leading-none font-semibold">
-          غناية
-        </span>
-        <span lang="fr" dir="ltr" className="font-display text-[0.6875rem] leading-tight tracking-[0.12em] text-ink-2">
-          Ghnaya
-        </span>
+    <span aria-hidden="true" className="inline-flex items-center gap-2 text-ink">
+      <LogoMark size={size} />
+      <span lang="fr" dir="ltr" className="text-xl font-bold tracking-tight rtl:hidden">
+        ghnaya
+      </span>
+      <span lang="ar" dir="rtl" className="font-graphic text-2xl leading-[1.3] ltr:hidden">
+        غناية
       </span>
     </span>
   );

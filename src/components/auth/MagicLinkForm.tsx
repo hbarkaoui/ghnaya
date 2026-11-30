@@ -51,7 +51,7 @@ export function MagicLinkForm({ retour }: { retour: string }) {
           placeholder={t("emailPlaceholder")}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${ERROR_ID} ${HINT_ID}` : HINT_ID}
-          className="h-12 w-full rounded-md border border-line bg-card px-3 text-base text-ink placeholder:text-ink-3 read-only:text-ink-2 aria-invalid:border-error"
+          className="h-12 w-full rounded-md border border-line bg-card px-4 text-base text-ink placeholder:text-ink-3 read-only:text-ink-2 aria-invalid:border-error"
         />
         <div aria-live="polite">
           {error ? (
@@ -69,7 +69,7 @@ export function MagicLinkForm({ retour }: { retour: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover active:bg-accent-active disabled:cursor-wait"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover active:bg-accent-active disabled:cursor-wait"
       >
         {pending ? (
           <LoaderCircle aria-hidden="true" className="size-5 motion-safe:animate-spin" />

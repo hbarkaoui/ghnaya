@@ -13,6 +13,8 @@ type Row = {
   updated_at: Date | string;
   club_slug: string | null;
   club_name: string | null;
+  session_at: Date | string | null;
+  created_by_name: string | null;
   items: PlaylistItem[];
 };
 
@@ -23,17 +25,21 @@ const toPlaylist = (r: Row): Playlist => ({
   ownerId: r.owner_user_id,
   items: r.items,
   updatedAt: new Date(r.updated_at).toISOString(),
+  sessionAt: r.session_at ? new Date(r.session_at).toISOString() : null,
+  createdByName: r.created_by_name,
 });
 
 /** Playlists qui répondent à `where`, avec leurs chansons dans l'ordre, de la plus récemment modifiée à la plus ancienne. */
 async function playlistsWhere(where: SQL): Promise<Playlist[]> {
   const res = await db.execute<Row>(sql`
     SELECT p.id, p.name, p.owner_user_id, p.updated_at, c.slug AS club_slug, c.name AS club_name,
+      p.session_at, u.name AS created_by_name,
       COALESCE((
         SELECT json_agg(json_build_object('position', i.position, 'songId', i.song_id, 'note', i.note) ORDER BY i.position)
         FROM playlist_items i WHERE i.playlist_id = p.id
       ), '[]'::json) AS items
     FROM playlists p LEFT JOIN clubs c ON c.id = p.club_id
+    LEFT JOIN users u ON u.id = p.created_by
     WHERE ${where}
     ORDER BY p.updated_at DESC, p.id`);
   return res.rows.map(toPlaylist);

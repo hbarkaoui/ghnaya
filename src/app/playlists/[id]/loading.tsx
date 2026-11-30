@@ -21,7 +21,7 @@ export default async function PlaylistLoading() {
               <SkeletonBar className="h-4 w-2/5" />
             </div>
           </div>
-          <SkeletonBar className="mt-5 h-12 w-full rounded-md" />
+          <SkeletonBar className="mt-5 h-12 w-full rounded-full" />
           <div className="mt-6">
             <SkeletonRows rows={5} leading="number" />
           </div>

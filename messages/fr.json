@@ -62,7 +62,25 @@
     "joinClub": "Rejoindre avec un lien",
     "visitorInviteTitle": "Votre club utilise Ghnaya ?",
     "visitorInviteBody": "Connectez-vous pour retrouver ses playlists et les lire en séance.",
-    "signIn": "Se connecter"
+    "signIn": "Se connecter",
+      "otherSessions": "Autres séances",
+      "sing": "Chanter",
+      "program": "Voir la playlist",
+      "edit": "Modifier",
+      "newSession": "Nouvelle séance",
+      "preparedBy": "préparée par {name}",
+      "updatedAgo": "modifiée {when}",
+      "live": "En cours",
+      "today": "Aujourd'hui · {time}",
+      "tonight": "Ce soir · {time}",
+      "tomorrow": "Demain · {time}",
+      "weekday": "{day} · {time}",
+      "haveInvite": "J'ai un lien d'invitation",
+      "visitorTitle": "Les paroles pour chanter ensemble",
+      "visitorSearch": "Cherchez en arabe ou en arabizi",
+      "promise1": "Trouvez une chanson, même écrite en arabizi ou sans voyelles.",
+      "promise2": "Votre club prépare la séance, vous l'ouvrez en un toucher.",
+      "promise3": "Les paroles en grand, avec le latin si vous ne lisez pas l'arabe."
   },
   "search": {
     "title": "Chercher une chanson",
@@ -76,12 +94,12 @@
     "results": "{count, plural, =0 {Aucun résultat} one {{n} résultat} other {{n} résultats}}",
     "loading": "Recherche en cours…",
     "snippetLabel": "Dans les paroles :",
-    "noResultsTitle": "Aucune chanson trouvée",
-    "noResultsBody": "« {query} » n'est pas encore dans Ghnaya. Proposez-la : un modérateur la relira avant de la publier.",
+    "noResultsTitle": "Pas encore dans Ghnaya",
+    "noResultsBody": "« {query} » n'est pas encore dans Ghnaya. Essayez une autre écriture, en arabe ou en arabizi, ou proposez cette chanson : un modérateur la relira avant de la publier.",
     "propose": "Proposer cette chanson",
     "noResultsDialectTitle": "Aucune chanson dans ce dialecte",
     "noResultsDialectBody": "Aucun résultat pour « {query} » avec le filtre « {dialect} ».",
-    "allDialects": "Chercher dans tous les dialectes",
+    "allDialects": "Effacer le filtre",
     "emptyPageTitle": "Plus de résultats sur cette page",
     "emptyPageBody": "Les résultats de cette recherche tiennent sur moins de pages.",
     "firstPage": "Revenir à la première page",
@@ -92,11 +110,15 @@
       "current": "Filtre de dialecte :",
       "all": "Tous les dialectes",
       "clear": "Retirer le filtre « {dialect} »"
-    }
+    },
+      "hint": "Arabe ou arabizi, avec ou sans voyelles : écrivez comme vous voulez.",
+      "recent": "Récentes",
+      "removeRecent": "Retirer « {query} » des recherches récentes"
   },
   "clubs": {
     "title": "Vos clubs",
     "create": "Créer un club",
+    "kind": "Club",
     "memberCount": "{count, plural, one {{n} membre} other {{n} membres}}",
     "roles": {
       "animator": "Animateur",
@@ -167,6 +189,7 @@
       "qrHint": "Vos membres l'ouvrent avec l'appareil photo de leur téléphone.",
       "qrLabel": "QR code du lien d'invitation",
       "count": "{count, plural, one {{n} membre} other {{n} membres}}",
+      "seeAll": "{count, plural, one {Voir le membre} other {Voir les {n} membres}}",
       "promote": "Donner le rôle d'animateur",
       "promoteNamed": "Donner le rôle d'animateur à {name}",
       "promoteConfirm": "<person>{name}</person> pourra gérer les playlists, les membres et les réglages de <club>{clubName}</club>.",
@@ -237,7 +260,12 @@
     "signOut": "Se déconnecter",
     "visitorTitle": "Connectez-vous à Ghnaya",
     "visitorBody": "Retrouvez les playlists de votre club, vos playlists personnelles et vos propositions.",
-    "accountDeleted": "Votre compte a été supprimé. Vos propositions restent dans Ghnaya, sans votre nom."
+    "accountDeleted": "Votre compte a été supprimé. Vos propositions restent dans Ghnaya, sans votre nom.",
+    "appearance": "Apparence",
+    "appearanceDiscoverTitle": "Nouvelle ambiance : Sidi Bou Saïd",
+    "appearanceDiscoverBody": "Des bleus de mer et un or de jasmin, en clair comme en sombre.",
+    "appearanceDiscoverAction": "Voir l'apparence",
+    "appearanceDiscoverDismiss": "Fermer"
   },
   "moderation": {
     "title": "Modération",
@@ -540,7 +568,9 @@
     "restart": "Reprendre au début",
     "wakeHint": "Votre navigateur ne peut pas garder l'écran allumé. Pendant la séance, désactivez la mise en veille automatique dans les réglages du téléphone.",
     "wakeHintDismiss": "Compris",
-    "controls": "Contrôles du lecteur"
+    "controls": "Contrôles du lecteur",
+      "upNext": "À suivre · {position} / {total}",
+      "endWord": "يعيشك"
   },
   "lyrics": {
     "modeLabel": "Affichage des paroles",
@@ -610,13 +640,19 @@
       "deleteBody": "Ses chansons et ses notes seront perdues. Les copies faites par les membres restent.",
       "deleteStart": "Supprimer la playlist",
       "deleteConfirm": "Supprimer définitivement",
-      "deleteCancel": "Annuler"
+      "deleteCancel": "Annuler",
+        "sessionAt": "Date de la séance",
+        "sessionAtOptional": "(facultatif)",
+        "sessionAtHint": "Elle s'affiche sur l'accueil des membres : « Ce soir », « Demain », « Jeudi ».",
+        "sessionAtClear": "Effacer la date",
+        "sessionAtSaved": "Date de la séance enregistrée.",
+        "sessionAtCleared": "Date de la séance effacée.",
+        "sessionAtInvalid": "Cette date n'est pas valide."
     }
   },
   "song": {
     "with": "avec",
     "dialectLabel": "Dialecte :",
-    "sessionMode": "Mode séance",
     "sourceLabel": "Source :",
     "sources": {
       "lrclib": "LRCLIB",
@@ -628,7 +664,11 @@
     "notFoundTitle": "Cette chanson est introuvable ou a été retirée",
     "notFoundBody": "Le lien est peut-être incorrect, ou la chanson a été retirée de Ghnaya, par exemple à la demande de ses ayants droit.",
     "notFoundAction": "Chercher une chanson",
-    "notFoundMeta": "Chanson introuvable"
+    "notFoundMeta": "Chanson introuvable",
+      "share": "Partager",
+      "linkCopied": "Lien copié.",
+      "sing": "Chanter",
+      "more": "Plus d'actions"
   },
   "artist": {
     "metaNotFound": "Artiste introuvable",
@@ -869,5 +909,20 @@
         "body": "La chanson « {title} », que vous avez proposée sur Ghnaya, a été retirée du site par un modérateur. Elle est masquée, pas effacée : elle peut être rétablie."
       }
     }
+  },
+  "appearance": {
+    "title": "Apparence",
+    "ambiance": "Ambiance",
+    "soleil": "Coucher de soleil",
+    "soleilHint": "Festive · par défaut",
+    "sidi_bou_said": "Sidi Bou Saïd",
+    "sidi_bou_saidHint": "Calme · bleus et or",
+    "mode": "Mode",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre",
+    "systemHint": "« Système » suit le réglage du téléphone.",
+    "reader": "Lecteur de séance",
+    "readerHint": "Le lecteur reste sombre par défaut et garde son propre bouton clair / sombre. Ses accents suivent votre ambiance."
   }
 }

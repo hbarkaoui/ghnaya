@@ -10,7 +10,7 @@ import { GoogleLogo } from "./GoogleLogo";
 /**
  * « Continuer avec Google », selon les règles de la marque Google : logo « G » en couleurs à gauche
  * du libellé (à droite en arabe), fond clair et contour neutre. Le fond et le texte restent ceux des
- * tokens (`bg-card`, `text-ink`) : blanc en clair, indigo en sombre.
+ * tokens (`bg-card`, `text-ink`) : clair en clair, sombre en sombre.
  */
 export function GoogleSignInButton({ retour }: { retour: string }) {
   return (
@@ -36,7 +36,7 @@ function GoogleSubmit() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-line bg-card px-4 font-medium text-ink hover:bg-well disabled:cursor-wait"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-card px-4 font-medium text-ink hover:bg-well disabled:cursor-wait"
       >
         {pending ? (
           <LoaderCircle aria-hidden="true" className="size-5 text-ink-2 motion-safe:animate-spin" />

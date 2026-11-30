@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { addSongToPlaylist, createPlaylistWithSong } from "@/app/actions/addToPlaylist";
-import { ClubCover } from "@/components/club/ClubCover";
+import { Cover } from "@/components/ui/CoverArt";
 import { Badge } from "@/components/ui/Badge";
 import { ACTION_FAILED, useActionGuard } from "@/components/system/useActionGuard";
 import { Bidi } from "@/components/ui/Bidi";
@@ -147,7 +147,7 @@ function SheetBody({
         >
           <span
             aria-hidden="true"
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-dashed border-line"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-dashed border-line"
           >
             <Plus className="size-5" />
           </span>
@@ -172,11 +172,11 @@ function SheetBody({
                   className="flex min-h-14 w-full items-center gap-3 rounded-md px-2 py-2 text-start transition-colors duration-(--duration-fast) hover:bg-well aria-disabled:cursor-wait"
                 >
                   {target.club ? (
-                    <ClubCover name={target.club.name} size="sm" />
+                    <Cover name={target.club.name} size="sm" />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-well text-ink-2"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-well text-ink-2"
                     >
                       <ListMusic className="size-5 rtl:-scale-x-100" />
                     </span>
@@ -283,7 +283,7 @@ function QuickCreate({
   }
 
   const field =
-    "mt-1.5 h-11 w-full rounded-md border border-line bg-card px-3 text-base text-ink placeholder:text-ink-3";
+    "mt-1.5 h-11 w-full rounded-md border border-line bg-card px-4 text-base text-ink placeholder:text-ink-3";
 
   return (
     <form onSubmit={submit} noValidate className="rounded-lg border border-line-subtle bg-page p-3">
@@ -340,7 +340,7 @@ function QuickCreate({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex min-h-11 items-center rounded-md px-4 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
+            className="inline-flex min-h-11 items-center rounded-full px-4 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
           >
             {t("cancel")}
           </button>
@@ -348,7 +348,7 @@ function QuickCreate({
         <button
           type="submit"
           aria-disabled={pending}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover aria-disabled:cursor-wait"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover aria-disabled:cursor-wait"
         >
           {pending ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" /> : null}
           {pending ? t("creating") : t("create")}

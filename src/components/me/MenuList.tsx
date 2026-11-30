@@ -11,10 +11,10 @@ function RowIcon({ Icon, flip = false }: { Icon: LucideIcon; flip?: boolean }) {
   return <Icon aria-hidden="true" className={`size-5 shrink-0 text-ink-2 ${flip ? "rtl:-scale-x-100" : ""}`} />;
 }
 
-/** Groupe de lignes de menu, dans une carte. */
+/** Groupe de lignes de menu, dans une carte sans bord (spec § 8), les lignes séparées par un filet. */
 export function MenuList({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <ul className={`divide-y divide-line-subtle overflow-hidden rounded-lg border border-line-subtle bg-card ${className}`}>
+    <ul className={`divide-y divide-line-subtle overflow-hidden rounded-lg bg-card ${className}`}>
       {children}
     </ul>
   );
@@ -60,7 +60,7 @@ export function MenuControl({ Icon, label, children }: { Icon: LucideIcon; label
   );
 }
 
-/** Ligne-bouton d'un formulaire (une action serveur), dans sa propre carte. */
+/** Ligne-bouton d'un formulaire (une action serveur), dans une `MenuList` comme les autres lignes. */
 export function MenuAction({
   action,
   Icon,
@@ -73,11 +73,13 @@ export function MenuAction({
   flipIcon?: boolean;
 }) {
   return (
-    <form action={action} className="overflow-hidden rounded-lg border border-line-subtle bg-card">
-      <button type="submit" className={`${ROW} ${INTERACTIVE}`}>
-        <RowIcon Icon={Icon} flip={flipIcon} />
-        <span className="min-w-0 flex-1">{label}</span>
-      </button>
-    </form>
+    <li>
+      <form action={action}>
+        <button type="submit" className={`${ROW} ${INTERACTIVE}`}>
+          <RowIcon Icon={Icon} flip={flipIcon} />
+          <span className="min-w-0 flex-1">{label}</span>
+        </button>
+      </form>
+    </li>
   );
 }

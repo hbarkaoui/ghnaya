@@ -15,7 +15,7 @@ export async function LocaleSwitcher() {
     <form
       action={setLocale}
       aria-label={t("label")}
-      className="flex items-center rounded-md border border-line p-0.5"
+      className="flex items-center rounded-full border border-line p-0.5"
     >
       {OPTIONS.map((option) => {
         const current = option.value === locale;
@@ -29,7 +29,7 @@ export async function LocaleSwitcher() {
             aria-label={t(option.value)}
             lang={option.lang}
             dir={option.dir}
-            className={`min-h-11 min-w-11 rounded-sm px-2 text-sm font-medium transition-colors duration-(--duration-fast) ${
+            className={`min-h-11 min-w-11 rounded-full px-2 text-sm font-medium transition-colors duration-(--duration-fast) ${
               current ? "bg-inverse text-ink-inverse" : "text-ink-2 hover:text-ink"
             }`}
           >

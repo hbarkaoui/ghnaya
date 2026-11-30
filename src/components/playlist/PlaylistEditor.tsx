@@ -25,6 +25,7 @@ import {
   type Direction,
 } from "@/lib/playlist/edit";
 import { DeletePlaylistForm } from "./DeletePlaylistForm";
+import { SessionAtField } from "./SessionAtField";
 import { PlaylistRow } from "./PlaylistRow";
 
 /** Une ligne de l'éditeur : la chanson, sa position, sa note, et son titre en texte simple (libellés des boutons). */
@@ -54,11 +55,11 @@ type Control = "up" | "down" | "remove";
 const isolate = (text: string) => `⁨${text}⁩`;
 
 const ICON_BUTTON =
-  "inline-flex size-11 items-center justify-center rounded-md text-ink-2 transition-colors duration-(--duration-fast) hover:bg-well hover:text-ink disabled:pointer-events-none disabled:opacity-30";
+  "inline-flex size-11 items-center justify-center rounded-full text-ink-2 transition-colors duration-(--duration-fast) hover:bg-well hover:text-ink disabled:pointer-events-none disabled:opacity-30";
 // unicode-bidi: plaintext : le sens suit le texte saisi (arabe ou latin), et un champ vide garde celui
 // de l'interface (avec dir="auto", un champ vide passerait de gauche à droite, texte indicatif compris).
 const FIELD =
-  "h-11 w-full rounded-md border border-line bg-well px-3 text-base text-ink [unicode-bidi:plaintext] placeholder:text-ink-3 aria-invalid:border-error";
+  "h-11 w-full rounded-md border border-line bg-well px-4 text-base text-ink [unicode-bidi:plaintext] placeholder:text-ink-3 aria-invalid:border-error";
 
 /**
  * Mode édition d'une playlist (IA, parcours 3) : renommage, ↑ / ↓, note écrite dans la ligne, retrait
@@ -80,6 +81,8 @@ export function PlaylistEditor({
   labels,
   addSongsHref,
   viewHref,
+  isClub,
+  sessionAt,
 }: {
   playlistId: string;
   name: string;
@@ -88,6 +91,9 @@ export function PlaylistEditor({
   labels: Record<string, ReactNode>;
   addSongsHref: string;
   viewHref: string;
+  /** La date de séance n'a de sens que pour une playlist de club. */
+  isClub: boolean;
+  sessionAt: string | null;
 }) {
   const t = useTranslations("playlistPage");
   const tEditor = useTranslations("playlistPage.editor");
@@ -227,7 +233,7 @@ export function PlaylistEditor({
       type="button"
       onClick={finish}
       disabled={finishing}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60 ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-60 ${className}`}
     >
       <Check aria-hidden="true" className="size-4" />
       {tEditor("done")}
@@ -249,7 +255,7 @@ export function PlaylistEditor({
         ref={undoRef}
         type="button"
         onClick={undo}
-        className="min-h-11 shrink-0 rounded-md px-3 font-medium text-link underline-offset-4 hover:underline"
+        className="min-h-11 shrink-0 rounded-full px-3 font-medium text-link underline-offset-4 hover:underline"
       >
         {tEditor("undo")}
       </button>
@@ -289,12 +295,17 @@ export function PlaylistEditor({
           </p>
         ) : null}
       </form>
+      {isClub ? (
+        <div className="mt-4">
+          <SessionAtField playlistId={playlistId} sessionAt={sessionAt} onAnnounce={setAnnouncement} />
+        </div>
+      ) : null}
       <p className="mt-3 text-sm text-ink-2">{tEditor("hint")}</p>
 
       <div className="mt-4 flex flex-wrap gap-3">
         <Link
           href={addSongsHref}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-line px-4 text-center font-medium text-ink hover:bg-well"
+          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line px-4 text-center font-medium text-ink hover:bg-well"
         >
           <Plus aria-hidden="true" className="size-4" />
           {t("addSongs")}

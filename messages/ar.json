@@ -62,7 +62,25 @@
     "joinClub": "الانضمام برابط",
     "visitorInviteTitle": "ناديكم يستعمل غناية؟",
     "visitorInviteBody": "سجّلوا الدخول لتجدوا قوائمه وتقرؤوها في الجلسة.",
-    "signIn": "تسجيل الدخول"
+    "signIn": "تسجيل الدخول",
+      "otherSessions": "جلسات أخرى",
+      "sing": "غنّوا",
+      "program": "عرض القائمة",
+      "edit": "تعديل",
+      "newSession": "جلسة جديدة",
+      "preparedBy": "أعدّها {name}",
+      "updatedAgo": "عُدّلت {when}",
+      "live": "جارية الآن",
+      "today": "اليوم · {time}",
+      "tonight": "الليلة · {time}",
+      "tomorrow": "غدًا · {time}",
+      "weekday": "{day} · {time}",
+      "haveInvite": "عندي رابط دعوة",
+      "visitorTitle": "الكلمات لنغنّي معًا",
+      "visitorSearch": "ابحثوا بالعربية أو بالعربيزي",
+      "promise1": "اعثروا على أغنية، حتى لو كتبتموها بالعربيزي أو بلا تشكيل.",
+      "promise2": "ناديكم يحضّر الجلسة، وأنتم تفتحونها بلمسة واحدة.",
+      "promise3": "الكلمات بخط كبير، مع الحروف اللاتينية إن كنتم لا تقرؤون العربية."
   },
   "search": {
     "title": "ابحثوا عن أغنية",
@@ -76,12 +94,12 @@
     "results": "{count, plural, =0 {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {{n} نتائج} many {{n} نتيجة} other {{n} نتيجة}}",
     "loading": "جارٍ البحث…",
     "snippetLabel": "في الكلمات:",
-    "noResultsTitle": "لم نجد أي أغنية",
-    "noResultsBody": "«{query}» غير موجودة بعد في غناية. اقترحوها وسيراجعها مشرف قبل نشرها.",
+    "noResultsTitle": "ليست في غناية بعد",
+    "noResultsBody": "«{query}» غير موجودة بعد في غناية. جرّبوا كتابة أخرى، بالعربية أو بالعربيزي، أو اقترحوا هذه الأغنية وسيراجعها مشرف قبل نشرها.",
     "propose": "اقتراح هذه الأغنية",
     "noResultsDialectTitle": "لا توجد أغنية بهذه اللهجة",
     "noResultsDialectBody": "لا نتائج لـ«{query}» مع تصفية «{dialect}».",
-    "allDialects": "البحث في كل اللهجات",
+    "allDialects": "مسح التصفية",
     "emptyPageTitle": "لا نتائج في هذه الصفحة",
     "emptyPageBody": "نتائج هذا البحث موزّعة على صفحات أقل.",
     "firstPage": "العودة إلى الصفحة الأولى",
@@ -92,11 +110,15 @@
       "current": "تصفية اللهجة:",
       "all": "كل اللهجات",
       "clear": "إزالة تصفية «{dialect}»"
-    }
+    },
+      "hint": "بالعربية أو بالعربيزي، بالتشكيل أو بدونه: اكتبوا كما تريدون.",
+      "recent": "عمليات البحث الأخيرة",
+      "removeRecent": "إزالة «{query}» من عمليات البحث الأخيرة"
   },
   "clubs": {
     "title": "نواديكم",
     "create": "إنشاء نادٍ",
+    "kind": "نادٍ",
     "memberCount": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {{n} أعضاء} many {{n} عضوًا} other {{n} عضو}}",
     "roles": {
       "animator": "منشّط",
@@ -167,6 +189,7 @@
       "qrHint": "يفتحه أعضاؤكم بكاميرا هواتفهم.",
       "qrLabel": "رمز QR لرابط الدعوة",
       "count": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {{n} أعضاء} many {{n} عضوًا} other {{n} عضو}}",
+      "seeAll": "{count, plural, zero {عرض الأعضاء} one {عرض العضو} two {عرض العضوين} other {عرض الأعضاء ({n})}}",
       "promote": "منح دور المنشّط",
       "promoteNamed": "منح دور المنشّط إلى {name}",
       "promoteConfirm": "سيتمكّن <person>{name}</person> من إدارة قوائم <club>{clubName}</club> وأعضائه وإعداداته.",
@@ -237,7 +260,12 @@
     "signOut": "تسجيل الخروج",
     "visitorTitle": "سجّلوا الدخول إلى غناية",
     "visitorBody": "تجدون قوائم ناديكم وقوائمكم الشخصية واقتراحاتكم.",
-    "accountDeleted": "تمّ حذف حسابكم. تبقى اقتراحاتكم في غناية، دون اسمكم."
+    "accountDeleted": "تمّ حذف حسابكم. تبقى اقتراحاتكم في غناية، دون اسمكم.",
+    "appearance": "المظهر",
+    "appearanceDiscoverTitle": "أجواء جديدة: سيدي بو سعيد",
+    "appearanceDiscoverBody": "زُرقة البحر وذهب الياسمين، في الوضع الفاتح والداكن.",
+    "appearanceDiscoverAction": "عرض المظهر",
+    "appearanceDiscoverDismiss": "إغلاق"
   },
   "moderation": {
     "title": "الإشراف",
@@ -540,7 +568,9 @@
     "restart": "العودة إلى البداية",
     "wakeHint": "لا يستطيع متصفحكم إبقاء الشاشة مضاءة. خلال الجلسة، أوقفوا القفل التلقائي من إعدادات الهاتف.",
     "wakeHintDismiss": "فهمت",
-    "controls": "أزرار القارئ"
+    "controls": "أزرار القارئ",
+      "upNext": "التالية · {position} / {total}",
+      "endWord": "يعيشك"
   },
   "lyrics": {
     "modeLabel": "عرض الكلمات",
@@ -610,13 +640,19 @@
       "deleteBody": "ستُحذف أغانيها وملاحظاتها. تبقى النسخ التي صنعها الأعضاء.",
       "deleteStart": "حذف القائمة",
       "deleteConfirm": "حذف نهائي",
-      "deleteCancel": "إلغاء"
+      "deleteCancel": "إلغاء",
+        "sessionAt": "تاريخ الجلسة",
+        "sessionAtOptional": "(اختياري)",
+        "sessionAtHint": "يظهر في الصفحة الرئيسية للأعضاء: «الليلة»، «غدًا»، «الخميس».",
+        "sessionAtClear": "مسح التاريخ",
+        "sessionAtSaved": "حُفظ تاريخ الجلسة.",
+        "sessionAtCleared": "مُسح تاريخ الجلسة.",
+        "sessionAtInvalid": "هذا التاريخ غير صالح."
     }
   },
   "song": {
     "with": "مع",
     "dialectLabel": "اللهجة:",
-    "sessionMode": "وضع الجلسة",
     "sourceLabel": "المصدر:",
     "sources": {
       "lrclib": "LRCLIB",
@@ -628,7 +664,11 @@
     "notFoundTitle": "هذه الأغنية غير موجودة أو تمّ سحبها",
     "notFoundBody": "ربما الرابط غير صحيح، أو سُحبت الأغنية من غناية، مثلًا بطلب من أصحاب حقوقها.",
     "notFoundAction": "ابحثوا عن أغنية",
-    "notFoundMeta": "أغنية غير موجودة"
+    "notFoundMeta": "أغنية غير موجودة",
+      "share": "مشاركة",
+      "linkCopied": "نُسخ الرابط.",
+      "sing": "غنّوا",
+      "more": "إجراءات أخرى"
   },
   "artist": {
     "metaNotFound": "فنان غير موجود",
@@ -869,5 +909,20 @@
         "body": "سحب مشرفٌ أغنية «{title}» التي اقترحتموها على غناية. وهي مخفيّة لا ممحوّة: يمكن إعادة نشرها."
       }
     }
+  },
+  "appearance": {
+    "title": "المظهر",
+    "ambiance": "الأجواء",
+    "soleil": "غروب الشمس",
+    "soleilHint": "احتفالية · الافتراضية",
+    "sidi_bou_said": "سيدي بو سعيد",
+    "sidi_bou_saidHint": "هادئة · أزرق وذهبي",
+    "mode": "الوضع",
+    "system": "النظام",
+    "light": "فاتح",
+    "dark": "داكن",
+    "systemHint": "«النظام» يتبع إعداد الهاتف.",
+    "reader": "قارئ الجلسة",
+    "readerHint": "يبقى القارئ داكنًا افتراضيًا ويحتفظ بزرّه الخاص للفاتح والداكن. ألوانه تتبع أجواءكم."
   }
 }

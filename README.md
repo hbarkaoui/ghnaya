@@ -5,6 +5,7 @@ Paroles de chansons arabes et tunisiennes pour les clubs de chant : recherche en
 - Spec : `docs/superpowers/specs/2026-11-18-plateforme-paroles-design.md`
 - Plan du back-end en cours : `docs/superpowers/plans/2026-11-18-plan-1-catalogue-recherche.md`
 - Design et tâches d'interface : `.design/ghnaya/`
+- Design « Scène » (ambiances Coucher de soleil et Sidi Bou Saïd) : spec `docs/superpowers/specs/2026-11-29-refonte-design-scene-design.md`, revue `.design/ghnaya/DESIGN_REVIEW_SCENE.md`, captures `tsx scripts/screenshots-scene.ts` et audit clavier / texte à 200 % `tsx scripts/a11y-scene.ts` (serveur local et `pnpm seed:demo`, préparation en tête des scripts)
 
 ## Démarrer
 

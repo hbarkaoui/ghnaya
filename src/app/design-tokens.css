@@ -1,19 +1,17 @@
 /*
  * Ghnaya (غناية) — design tokens
  * ================================
- * Philosophie : « médina contemporaine », dérivée de deux philosophies du skill frontend-design :
- *   - Scandinave : chaleur, retenue, accessibilité, coins arrondis, ombres douces ;
- *   - Art déco géométrique : géométrie, accents or sur bleu profond, mais utilisés avec parcimonie
- *     (touches choisies, jamais derrière les paroles).
- * Sources : .design/ghnaya/DESIGN_BRIEF.md et INFORMATION_ARCHITECTURE.md.
+ * Philosophie « Scène » : deux ambiances (clair chaud, sombre profond) autour d'un dégradé
+ * coucher de soleil (safran, corail, violet), réservé aux grandes surfaces et au texte graphique.
+ * Source : docs/superpowers/specs/2026-11-29-refonte-design-scene-design.md.
  *
  * Choix et écarts par rapport au modèle du skill :
  *  - Aucun easing « bounce » : le ton est posé, sans rebond.
  *  - letter-spacing forcé à 0 en arabe, car l'espacement casse la liaison des lettres.
  *  - Le lecteur de séance a ses propres tokens ([data-reader]) et est SOMBRE PAR DÉFAUT, quel que
  *    soit le thème du téléphone (décision grill-me n° 3). Le reste de l'app suit le système.
- *  - Polices chargées avec next/font/google, qui exposent --font-reem-kufi, --font-plex-sans,
- *    --font-plex-sans-arabic, --font-noto-naskh et --font-plex-mono. Les noms Google Fonts servent
+ *  - Polices chargées avec next/font/google, qui exposent --font-reem-kufi, --font-readex-pro,
+ *    --font-plex-sans, --font-noto-naskh et --font-plex-mono. Les noms Google Fonts servent
  *    de repli.
  *  - Tous les couples texte/fond ont été vérifiés (WCAG 2.2 AA) : texte ≥ 4,5:1,
  *    composants et éléments graphiques ≥ 3:1, paroles ≥ 7:1. Ratios en commentaire.
@@ -23,53 +21,55 @@
 
 :root,
 [data-theme="light"] {
-  /* ---------- Couleurs de marque, valeurs brutes (ne pas utiliser directement dans les composants) ---------- */
-  --brand-indigo: #1B2550;        /* Indigo nuit */
-  --brand-indigo-deep: #111733;
-  --brand-blue: #1F6FB2;          /* Bleu Sidi Bou Saïd */
-  --brand-saffron: #D9A441;       /* Safran : sur fond sombre uniquement */
-  --brand-saffron-deep: #B07A1F;  /* Safran foncé : éléments graphiques sur fond clair, jamais du texte */
-  --brand-jasmine: #FBF8F1;       /* Blanc jasmin */
-
   /* ---------- Couleurs sémantiques, mode CLAIR ---------- */
-  --color-bg-primary: #FBF8F1;          /* page */
-  --color-bg-secondary: #FFFFFF;        /* cartes, feuilles */
-  --color-bg-tertiary: #F3EEE2;         /* champs, zones en retrait */
-  --color-bg-selected: #EAE4D4;         /* ligne sélectionnée */
-  --color-bg-inverse: #1B2550;
+  --color-bg-primary: #FAF7F2;
+  --color-bg-secondary: #EFEAE3;
+  --color-bg-tertiary: #E8E2D8;
+  --color-bg-selected: #E0D8CB;
+  --color-bg-inverse: #17151C;
 
-  --color-text-primary: #1B2550;        /* 13,9:1 sur la page */
-  --color-text-secondary: #4E536E;      /* 7,1:1 sur la page · 6,5:1 sur bg-tertiary */
-  --color-text-tertiary: #62657A;       /* 5,4:1 sur la page · 4,95:1 sur bg-tertiary (placeholder) */
-  --color-text-inverse: #FBF8F1;
-  --color-text-link: #1F6FB2;           /* 5,0:1 sur la page · 4,6:1 sur bg-tertiary */
+  --color-text-primary: #17151C;
+  --color-text-secondary: #48444F;
+  --color-text-tertiary: #5A5662;
+  --color-text-inverse: #FAF7F2;
+  --color-text-link: #A8361B;
 
-  --color-border-primary: #8C8777;      /* bords des champs, contraste non textuel : 3,4:1 sur la page · 3,6:1 sur bg-secondary · 3,1:1 sur bg-tertiary (#8F8A7A n'y faisait que 2,98:1) */
-  --color-border-secondary: #E6E1D4;    /* séparateurs décoratifs */
-  --color-border-focus: #1F6FB2;        /* 5,0:1 */
+  --color-border-primary: #857E70;
+  --color-border-secondary: #E4DED5;
+  --color-border-focus: #A8361B;
 
-  --color-accent-primary: #1F6FB2;      /* bouton primaire : texte blanc 5,3:1 */
-  --color-accent-primary-hover: #185C94;  /* texte blanc 7,0:1 */
-  --color-accent-primary-active: #134B79;
+  --color-accent-primary: #C93F22;
+  --color-accent-primary-hover: #B13519;
+  --color-accent-primary-active: #9A2D14;
   --color-on-accent: #FFFFFF;
-  --color-accent-secondary: #B07A1F;    /* losange, puces, marque de sélection : graphique seulement, 3,5:1 */
+  --color-accent-secondary: #C93F22;
 
-  --color-status-success: #276B42;
-  --color-status-success-bg: #E3F1E8;
-  --color-status-warning: #8A5A00;      /* 5,2:1 sur son fond */
-  --color-status-warning-bg: #FBF0D9;
-  --color-status-error: #B3261E;        /* 5,4:1 sur son fond */
+  --color-status-success: #1A5E40;
+  --color-status-success-bg: #DDF1E6;
+  --color-status-warning: #7A4F00;
+  --color-status-warning-bg: #FBEFD6;
+  --color-status-error: #A3221B;
   --color-status-error-bg: #FBE4E2;
-  --color-status-info: #185C94;         /* plus foncé que le lien : 4,49:1 sinon sur son fond */
-  --color-status-info-bg: #E3EEF8;
+  --color-status-info: #1A54A8;
+  --color-status-info-bg: #E3ECFA;
 
-  --color-surface-overlay: rgba(17, 23, 51, 0.48);
+  --color-surface-overlay: rgba(23, 21, 28, 0.48);
 
-  /* Couvertures de club générées : 4 combinaisons, choisies par un hachage du nom du club */
-  --cover-1-bg: #1B2550; --cover-1-fg: #D9A441;
-  --cover-2-bg: #1F6FB2; --cover-2-fg: #FBF8F1;   /* 5,0:1 */
-  --cover-3-bg: #D9A441; --cover-3-fg: #1B2550;   /* 6,5:1 */
-  --cover-4-bg: #F3EEE2; --cover-4-fg: #1F6FB2;
+  /* ---------- Dégradés de l'ambiance (identiques en clair et en sombre) ---------- */
+  --gradient-hero: radial-gradient(120% 90% at 100% 0%, #FFB547 0%, #FF6B4A 35%, #8A2BE2 75%, #2A1B4D 100%);
+  --gradient-text: linear-gradient(100deg, #FFB547, #FF6B4A 45%, #8A2BE2);
+  --gradient-glow: radial-gradient(90% 40% at 100% 0%, rgba(255, 107, 74, 0.22), transparent 70%);
+  --cover-1: linear-gradient(135deg, #FF6B4A, #8A2BE2);
+  --cover-2: linear-gradient(135deg, #FFB547, #C8452D);
+  --cover-3: linear-gradient(135deg, #B57BFF, #5B2BB8);
+  --cover-4: linear-gradient(135deg, #FF8A66, #6B2BD9);
+  --cover-5: linear-gradient(135deg, #FFC266, #E0453A);
+  /* Voile sous le texte blanc des en-têtes en pochette : opaque jusqu'à 45 % de la hauteur, côté bas. */
+  --cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.46) 45%, transparent 100%);
+
+  /* Voile uniforme sous un texte blanc posé sur un dégradé d'ambiance (--gradient-hero) : encart de découverte, carte de séance de l'accueil, en-têtes en pochette, avatars.
+     Le dégradé est clair en haut à droite : sans voile, le blanc y tombe sous 4,5:1. Identique dans les deux ambiances (testé). */
+  --hero-scrim: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5));
 
   /* ---------- Espacements : base 4 px (philosophie équilibrée) ---------- */
   --space-0: 0;
@@ -87,12 +87,15 @@
   --space-12: 256px;
 
   /* ---------- Typographie ---------- */
-  --font-family-display: var(--font-reem-kufi, 'Reem Kufi'), var(--font-plex-sans-arabic, 'IBM Plex Sans Arabic'), sans-serif;
-  /* Interface : IBM Plex Sans Arabic seule, chargée avec ses jeux arabe ET latin (son latin est celui
-     d'IBM Plex Sans). Ne jamais mettre deux polices web l'une après l'autre ici : la police de secours
-     ajoutée par next/font (Arial) intercepterait les lettres arabes. */
-  --font-family-body: var(--font-plex-sans-arabic, 'IBM Plex Sans Arabic'), system-ui, sans-serif;
-  --font-family-lyrics: var(--font-noto-naskh, 'Noto Naskh Arabic'), var(--font-plex-sans-arabic, 'IBM Plex Sans Arabic'), serif;
+  /* Police graphique : Reem Kufi 700, en grand et décorative seulement (spec § 3.1). */
+  --font-family-graphic: var(--font-reem-kufi, 'Reem Kufi'), sans-serif;
+  /* Interface : Readex Pro seule, chargée avec ses jeux arabe ET latin. Ne jamais mettre deux polices web
+     l'une après l'autre ici : la police de secours ajoutée par next/font (Arial) intercepterait les
+     lettres arabes. */
+  --font-family-body: var(--font-readex-pro, 'Readex Pro'), system-ui, sans-serif;
+  /* Titres : même police que l'interface, en 700. Reem Kufi n'est plus une police de titre (voir --font-family-graphic). */
+  --font-family-display: var(--font-family-body);
+  --font-family-lyrics: var(--font-noto-naskh, 'Noto Naskh Arabic'), var(--font-readex-pro, 'Readex Pro'), serif;
   --font-family-translit: var(--font-plex-sans, 'IBM Plex Sans'), system-ui, sans-serif;
   --font-family-mono: var(--font-plex-mono, 'IBM Plex Mono'), ui-monospace, monospace;
 
@@ -108,8 +111,8 @@
 
   --font-weight-normal: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 600;  /* Reem Kufi : titres et logo */
-  --font-weight-bold: 700;      /* réservé, à éviter dans l'interface */
+  --font-weight-semibold: 600;  /* titres de section */
+  --font-weight-bold: 700;      /* titres de page, carte de séance */
 
   --line-height-tight: 1.25;    /* titres */
   --line-height-normal: 1.5;    /* corps latin */
@@ -126,15 +129,15 @@
   --max-width-wide: 1024px;     /* vue des différences de la modération en 2 colonnes */
   --max-width-page: 1280px;
 
-  --border-radius-sm: 6px;      /* pastilles, petites cibles */
-  --border-radius-md: 10px;     /* boutons, champs */
-  --border-radius-lg: 16px;     /* cartes, feuilles */
-  --border-radius-xl: 24px;     /* couvertures de club, icône d'app */
-  --border-radius-full: 9999px;
+  --border-radius-sm: 8px;      /* petites cibles */
+  --border-radius-md: 16px;     /* champs */
+  --border-radius-lg: 20px;     /* cartes de liste */
+  --border-radius-xl: 24px;     /* carte de séance, en-têtes en pochette */
+  --border-radius-full: 9999px; /* boutons, pastilles */
 
-  --shadow-sm: 0 1px 2px rgba(27, 37, 80, 0.06);
-  --shadow-md: 0 4px 16px rgba(27, 37, 80, 0.08);
-  --shadow-lg: 0 12px 40px rgba(27, 37, 80, 0.12);   /* feuilles qui montent du bas, toasts */
+  --shadow-sm: 0 1px 2px rgba(23, 21, 28, 0.06);
+  --shadow-md: 0 4px 16px rgba(23, 21, 28, 0.08);
+  --shadow-lg: 0 12px 40px rgba(23, 21, 28, 0.12);   /* feuilles qui montent du bas, toasts */
   --shadow-focus: 0 0 0 3px var(--color-border-focus);
 
   --size-touch: 44px;           /* cible tactile minimale de l'interface */
@@ -167,44 +170,44 @@
   color-scheme: light;
 }
 
-/* ---------- Couleurs sémantiques, mode SOMBRE : indigo froid profond, jamais noir pur ---------- */
+/* ---------- Couleurs sémantiques, mode SOMBRE : presque noir teinté de violet, jamais noir pur ---------- */
 [data-theme="dark"] {
-  --color-bg-primary: #111733;
-  --color-bg-secondary: #1B2550;
-  --color-bg-tertiary: #243063;
-  --color-bg-selected: #2C3A74;
-  --color-bg-inverse: #FBF8F1;
+  --color-bg-primary: #0E0D12;
+  --color-bg-secondary: #1A1920;
+  --color-bg-tertiary: #221F2A;
+  --color-bg-selected: #2C2836;
+  --color-bg-inverse: #F4F1EA;
 
-  --color-text-primary: #EEE9DC;        /* jasmin adouci : 14,5:1, moins dur qu'un blanc pur */
-  --color-text-secondary: #B4B8CF;      /* 9,0:1 · 6,4:1 sur bg-tertiary */
-  --color-text-tertiary: #9A9EB8;       /* 6,7:1 · 4,7:1 sur bg-tertiary */
-  --color-text-inverse: #1B2550;
-  --color-text-link: #8DBBEA;           /* 8,7:1 ; le bleu de marque sur indigo ne fait que 2,8:1 */
+  --color-text-primary: #F4F1EA;
+  --color-text-secondary: #C2BECB;
+  --color-text-tertiary: #A7A3B1;
+  --color-text-inverse: #0E0D12;
+  --color-text-link: #FF8A66;
 
-  --color-border-primary: #737CAB;      /* 4,35:1 sur la page · 3,6:1 sur bg-secondary (feuilles, cartes) · 3,1:1 sur bg-tertiary ; #5D6694 tombait à 2,66:1 sur les feuilles */
-  --color-border-secondary: #2A3466;
-  --color-border-focus: #D9A441;        /* anneau de focus safran : 7,8:1 */
+  --color-border-primary: #77727F;
+  --color-border-secondary: #2A2830;
+  --color-border-focus: #FFB547;
 
-  --color-accent-primary: #D9A441;      /* en sombre, le bouton primaire passe en safran, texte indigo 7,8:1 */
-  --color-accent-primary-hover: #E4B65E;
-  --color-accent-primary-active: #C99332;
-  --color-on-accent: #111733;
-  --color-accent-secondary: #D9A441;
+  --color-accent-primary: #FF6B4A;
+  --color-accent-primary-hover: #FF8566;
+  --color-accent-primary-active: #F25E3E;
+  --color-on-accent: #17151C;
+  --color-accent-secondary: #FFB547;
 
-  --color-status-success: #6CC79A;
-  --color-status-success-bg: #173826;
-  --color-status-warning: #E3B65A;
-  --color-status-warning-bg: #3A2C0E;
-  --color-status-error: #F2938C;
-  --color-status-error-bg: #3E1A1A;
-  --color-status-info: #8DBBEA;
-  --color-status-info-bg: #16294A;
+  --color-status-success: #6CD3A8;
+  --color-status-success-bg: #13281F;
+  --color-status-warning: #FFC266;
+  --color-status-warning-bg: #33240F;
+  --color-status-error: #FF9A8F;
+  --color-status-error-bg: #3A1714;
+  --color-status-info: #9BB8FF;
+  --color-status-info-bg: #18203D;
 
-  --color-surface-overlay: rgba(5, 8, 20, 0.64);
+  --color-surface-overlay: rgba(0, 0, 0, 0.64);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.40);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.48);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
   color-scheme: dark;
 }
@@ -212,56 +215,169 @@
 /* Le système demande le sombre, sauf si l'utilisateur a explicitement choisi le clair */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg-primary: #111733;
-    --color-bg-secondary: #1B2550;
-    --color-bg-tertiary: #243063;
-    --color-bg-selected: #2C3A74;
-    --color-bg-inverse: #FBF8F1;
-    --color-text-primary: #EEE9DC;
-    --color-text-secondary: #B4B8CF;
-    --color-text-tertiary: #9A9EB8;
-    --color-text-inverse: #1B2550;
-    --color-text-link: #8DBBEA;
-    --color-border-primary: #737CAB;
-    --color-border-secondary: #2A3466;
-    --color-border-focus: #D9A441;
-    --color-accent-primary: #D9A441;
-    --color-accent-primary-hover: #E4B65E;
-    --color-accent-primary-active: #C99332;
-    --color-on-accent: #111733;
-    --color-accent-secondary: #D9A441;
-    --color-status-success: #6CC79A;
-    --color-status-success-bg: #173826;
-    --color-status-warning: #E3B65A;
-    --color-status-warning-bg: #3A2C0E;
-    --color-status-error: #F2938C;
-    --color-status-error-bg: #3E1A1A;
-    --color-status-info: #8DBBEA;
-    --color-status-info-bg: #16294A;
-    --color-surface-overlay: rgba(5, 8, 20, 0.64);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.40);
-    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.48);
+    --color-bg-primary: #0E0D12;
+    --color-bg-secondary: #1A1920;
+    --color-bg-tertiary: #221F2A;
+    --color-bg-selected: #2C2836;
+    --color-bg-inverse: #F4F1EA;
+    --color-text-primary: #F4F1EA;
+    --color-text-secondary: #C2BECB;
+    --color-text-tertiary: #A7A3B1;
+    --color-text-inverse: #0E0D12;
+    --color-text-link: #FF8A66;
+    --color-border-primary: #77727F;
+    --color-border-secondary: #2A2830;
+    --color-border-focus: #FFB547;
+    --color-accent-primary: #FF6B4A;
+    --color-accent-primary-hover: #FF8566;
+    --color-accent-primary-active: #F25E3E;
+    --color-on-accent: #17151C;
+    --color-accent-secondary: #FFB547;
+    --color-status-success: #6CD3A8;
+    --color-status-success-bg: #13281F;
+    --color-status-warning: #FFC266;
+    --color-status-warning-bg: #33240F;
+    --color-status-error: #FF9A8F;
+    --color-status-error-bg: #3A1714;
+    --color-status-info: #9BB8FF;
+    --color-status-info-bg: #18203D;
+    --color-surface-overlay: rgba(0, 0, 0, 0.64);
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    color-scheme: dark;
+  }
+
+  :root[data-ambiance="sidi_bou_said"]:not([data-theme="light"]) {
+    --color-bg-primary: #0A1024;
+    --color-bg-secondary: #141C38;
+    --color-bg-tertiary: #1B2445;
+    --color-bg-selected: #24305A;
+    --color-bg-inverse: #F4F1EA;
+    --color-text-primary: #F4F1EA;
+    --color-text-secondary: #C3C8DA;
+    --color-text-tertiary: #A6ADC4;
+    --color-text-inverse: #0A1024;
+    --color-text-link: #8DB8FF;
+    --color-border-primary: #6F7AA3;
+    --color-border-secondary: #222B4A;
+    --color-border-focus: #F5D58A;
+    --color-accent-primary: #4C8DFF;
+    --color-accent-primary-hover: #6AA0FF;
+    --color-accent-primary-active: #3F80F5;
+    --color-on-accent: #0A1024;
+    --color-accent-secondary: #F5D58A;
+    --color-status-success: #6CD3A8;
+    --color-status-success-bg: #11291F;
+    --color-status-warning: #F5D58A;
+    --color-status-warning-bg: #2E2610;
+    --color-status-error: #FF9A8F;
+    --color-status-error-bg: #3A1820;
+    --color-status-info: #8DB8FF;
+    --color-status-info-bg: #16244A;
+    --color-surface-overlay: rgba(2, 6, 20, 0.64);
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
     color-scheme: dark;
   }
 }
 
+/* ---------- Ambiance Sidi Bou Saïd (spec § 3.3) ----------
+ * Même cascade que Coucher de soleil, un cran plus précise : [data-ambiance] (clair), puis
+ * [data-ambiance][data-theme="dark"] et le bloc système ci-dessus (sombre). Le sombre redéfinit TOUTES les
+ * couleurs, sinon le clair B2 (même précision que [data-theme="dark"], plus bas dans le fichier) l'emporterait. */
+[data-ambiance="sidi_bou_said"] {
+  --color-bg-primary: #F6F8FB;
+  --color-bg-secondary: #E8EDF5;
+  --color-bg-tertiary: #DFE6F0;
+  --color-bg-selected: #D3DCEA;
+  --color-bg-inverse: #17151C;
+  --color-text-primary: #17151C;
+  --color-text-secondary: #444957;
+  --color-text-tertiary: #565C6B;
+  --color-text-inverse: #F6F8FB;
+  --color-text-link: #1A54A8;
+  --color-border-primary: #7A8396;
+  --color-border-secondary: #DCE3EE;
+  --color-border-focus: #1A54A8;
+  --color-accent-primary: #1F5FBF;
+  --color-accent-primary-hover: #1A51A3;
+  --color-accent-primary-active: #154487;
+  --color-on-accent: #FFFFFF;
+  --color-accent-secondary: #1F5FBF;
+  --color-status-success: #1A5E40;
+  --color-status-success-bg: #DDF1E6;
+  --color-status-warning: #7A4F00;
+  --color-status-warning-bg: #FBEFD6;
+  --color-status-error: #A3221B;
+  --color-status-error-bg: #FBE4E2;
+  --color-status-info: #1A54A8;
+  --color-status-info-bg: #E3ECFA;
+  --color-surface-overlay: rgba(10, 16, 36, 0.44);
+
+  --gradient-hero: radial-gradient(120% 90% at 100% 0%, #F5D58A 0%, #3FA9D9 30%, #1F5FBF 62%, #0B1E4D 100%);
+  --gradient-text: linear-gradient(100deg, #F5D58A, #3FA9D9 45%, #1F5FBF);
+  --gradient-glow: radial-gradient(90% 40% at 100% 0%, rgba(63, 169, 217, 0.22), transparent 70%);
+  --cover-1: linear-gradient(135deg, #3FA9D9, #0B1E4D);
+  --cover-2: linear-gradient(135deg, #F5D58A, #1F5FBF);
+  --cover-3: linear-gradient(135deg, #8FD3E8, #2F6BFF);
+  --cover-4: linear-gradient(135deg, #5EC2E6, #163A8C);
+  --cover-5: linear-gradient(135deg, #E9C46A, #2A4FA8);
+}
+
+[data-ambiance="sidi_bou_said"][data-theme="dark"] {
+  --color-bg-primary: #0A1024;
+  --color-bg-secondary: #141C38;
+  --color-bg-tertiary: #1B2445;
+  --color-bg-selected: #24305A;
+  --color-bg-inverse: #F4F1EA;
+  --color-text-primary: #F4F1EA;
+  --color-text-secondary: #C3C8DA;
+  --color-text-tertiary: #A6ADC4;
+  --color-text-inverse: #0A1024;
+  --color-text-link: #8DB8FF;
+  --color-border-primary: #6F7AA3;
+  --color-border-secondary: #222B4A;
+  --color-border-focus: #F5D58A;
+  --color-accent-primary: #4C8DFF;
+  --color-accent-primary-hover: #6AA0FF;
+  --color-accent-primary-active: #3F80F5;
+  --color-on-accent: #0A1024;
+  --color-accent-secondary: #F5D58A;
+  --color-status-success: #6CD3A8;
+  --color-status-success-bg: #11291F;
+  --color-status-warning: #F5D58A;
+  --color-status-warning-bg: #2E2610;
+  --color-status-error: #FF9A8F;
+  --color-status-error-bg: #3A1820;
+  --color-status-info: #8DB8FF;
+  --color-status-info-bg: #16244A;
+  --color-surface-overlay: rgba(2, 6, 20, 0.64);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  color-scheme: dark;
+}
+
 /* ---------- Lecteur de séance : sombre PAR DÉFAUT, indépendamment du thème de l'app ---------- */
 [data-reader] {
-  --reader-bg: #1B2550;
-  --reader-text: #F1ECE0;               /* paroles : 12,5:1, objectif ≥ 7:1 */
-  --reader-text-secondary: #B4B8CF;     /* titre, position : 7,5:1 */
-  --reader-translit: #C9CCDD;           /* ligne latine sous la ligne arabe : 9,2:1 */
-  --reader-accent: #D9A441;             /* losange et éléments graphiques : 6,5:1 */
-  --reader-accent-text: #D9A441;        /* position « 3 / 12 » en texte : 6,5:1 */
-  --reader-control-bg: #243063;
-  --reader-control-bg-pressed: #2C3A74;
-  --reader-control-text: #EEE9DC;
-  --reader-divider: #2A3466;
-  --reader-focus: #D9A441;
-  /* L'anneau de focus global (:focus-visible) prend la couleur du lecteur : safran sur l'indigo (6,5:1),
-     bleu sur le jasmin du thème clair (5,0:1). Sans cela, la zone des paroles (qui défile, donc atteignable
-     au clavier) gardait le bleu de l'app en clair : 2,8:1 sur l'indigo. */
+  --reader-bg: #120F18;
+  --reader-text: #F3EFE6;               /* 16,5:1 */
+  --reader-text-secondary: #B9B5C4;
+  --reader-translit: #CBC7D4;
+  --reader-accent: #FF8A66;
+  --reader-accent-text: #FF8A66;
+  --reader-on-accent: #17151C;
+  --reader-control-bg: #24202D;
+  --reader-control-bg-pressed: #302A3B;
+  --reader-control-text: #F3EFE6;
+  --reader-divider: #2A2533;
+  --reader-focus: #FFB547;
+  --reader-glow: var(--gradient-glow);
+  /* L'anneau de focus global (:focus-visible) prend la couleur du lecteur (zone des paroles, qui défile,
+     atteignable au clavier). */
   --color-border-focus: var(--reader-focus);
 
   /* Taille des paroles : 6 crans (A− / A+), cran 3 par défaut = 28 px */
@@ -280,18 +396,59 @@
 }
 
 [data-reader][data-reader-theme="light"] {
-  --reader-bg: #FBF8F1;
-  --reader-text: #1B2550;               /* 13,9:1 */
-  --reader-text-secondary: #4E536E;     /* 7,1:1 */
-  --reader-translit: #4E536E;
-  --reader-accent: #B07A1F;
-  --reader-accent-text: #8A5A00;        /* ocre : 5,6:1 ; le safran foncé (3,5:1) ne sert jamais de texte */
-  --reader-control-bg: #F3EEE2;
-  --reader-control-bg-pressed: #EAE4D4;
-  --reader-control-text: #1B2550;
-  --reader-divider: #E6E1D4;
-  --reader-focus: #1F6FB2;
+  --reader-bg: #FAF7F2;
+  --reader-text: #17151C;
+  --reader-text-secondary: #48444F;
+  --reader-translit: #48444F;
+  --reader-accent: #C93F22;
+  --reader-accent-text: #A8361B;
+  --reader-on-accent: #FFFFFF;
+  --reader-control-bg: #EFEAE3;
+  --reader-control-bg-pressed: #E0D8CB;
+  --reader-control-text: #17151C;
+  --reader-divider: #E4DED5;
+  --reader-focus: #A8361B;
+  --reader-glow: none;
   color-scheme: light;
+}
+
+/* ---------- Lecteur Sidi Bou Saïd : après les blocs [data-reader] de Coucher de soleil, plus précis ---------- */
+[data-ambiance="sidi_bou_said"] [data-reader] {
+  --reader-bg: #0A1633;
+  --reader-text: #F3EFE6;               /* 15,6:1 */
+  --reader-text-secondary: #B7BDD3;
+  --reader-translit: #C9CEDF;
+  --reader-accent: #F5D58A;             /* or pâle */
+  --reader-accent-text: #F5D58A;
+  --reader-on-accent: #0A1633;
+  --reader-control-bg: #1A2650;
+  --reader-control-bg-pressed: #233164;
+  --reader-control-text: #F3EFE6;
+  --reader-divider: #1E2A52;
+  --reader-focus: #F5D58A;
+  --reader-glow: var(--gradient-glow);
+}
+
+/* Redéfinit tout ce que le bloc précédent définit : à précision égale, il passerait sinon devant le thème clair. */
+[data-ambiance="sidi_bou_said"] [data-reader][data-reader-theme="light"] {
+  --reader-bg: #F6F8FB;
+  --reader-text: #17151C;
+  --reader-text-secondary: #444957;
+  --reader-translit: #444957;
+  --reader-accent: #1F5FBF;
+  --reader-accent-text: #1A54A8;
+  --reader-on-accent: #FFFFFF;
+  --reader-control-bg: #E8EDF5;
+  --reader-control-bg-pressed: #D3DCEA;
+  --reader-control-text: #17151C;
+  --reader-divider: #DCE3EE;
+  --reader-focus: #1A54A8;
+  --reader-glow: none;
+}
+
+/* Aperçus de l'écran Apparence : un élément peut demander les dégradés de Coucher de soleil dans une page en Sidi Bou Saïd. */
+[data-ambiance="soleil"] {
+  --gradient-hero: radial-gradient(120% 90% at 100% 0%, #FFB547 0%, #FF6B4A 35%, #8A2BE2 75%, #2A1B4D 100%);
 }
 
 [data-reader][data-reader-size="1"] { --reader-font-size: var(--reader-size-1); }

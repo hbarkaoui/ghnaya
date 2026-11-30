@@ -21,6 +21,8 @@ const playlist = (
   ownerId,
   items: songIds.map((songId, i) => ({ position: i + 1, songId, note: null })),
   updatedAt,
+  sessionAt: null,
+  createdByName: null,
 });
 
 

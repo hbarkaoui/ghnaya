@@ -37,7 +37,7 @@ const {
   regenerateInviteAction,
   renameClubAction,
 } = await import("@/app/actions/clubs");
-const { copyPlaylistToMine, deletePlaylistAction, movePlaylistSong, renamePlaylistAction } = await import(
+const { copyPlaylistToMine, deletePlaylistAction, movePlaylistSong, renamePlaylistAction, setSessionAtAction } = await import(
   "@/app/actions/playlist"
 );
 const { deleteAccount, renameUserAction } = await import("@/app/actions/account");
@@ -246,6 +246,25 @@ describe("modifier une playlist de club", () => {
     expect(await itemsOf(playlistId)).toEqual([songs[1], songs[0]]);
     await expect(deletePlaylistAction(playlistId, null, form())).rejects.toThrow("REDIRECT /clubs/jasmins");
     expect(await getPlaylist(playlistId)).toBeNull();
+  });
+});
+
+describe("date de séance", () => {
+  it("permise à l'animateur, refusée à un membre et sur une playlist personnelle", async () => {
+    const { sami, leila, nour, playlistId } = await jasmins();
+    const personal = await createPlaylist(db, { name: "À moi", owner: { userId: sami.id }, createdBy: sami.id });
+
+    await signIn(leila.id);
+    expect(await setSessionAtAction(playlistId, "2026-12-04T19:30:00.000Z")).toEqual({ ok: false, error: "forbidden" });
+
+    await signIn(sami.id);
+    expect(await setSessionAtAction(personal, "2026-12-04T19:30:00.000Z")).toEqual({ ok: false, error: "forbidden" });
+    expect(await setSessionAtAction(playlistId, "pas une date")).toEqual({ ok: false, error: "invalid" });
+    expect(await setSessionAtAction(playlistId, "2026-12-04T19:30:00.000Z")).toEqual({ ok: true });
+    expect((await getPlaylist(playlistId))?.sessionAt).toBe("2026-12-04T19:30:00.000Z");
+    expect(await setSessionAtAction(playlistId, "")).toEqual({ ok: true });
+    expect((await getPlaylist(playlistId))?.sessionAt).toBeNull();
+    void nour;
   });
 });
 

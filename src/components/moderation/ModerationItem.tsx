@@ -24,7 +24,7 @@ export function ModerationItem({
     <li>
       <Link
         href={href}
-        className="flex items-start gap-3 rounded-lg border border-line-subtle bg-card p-4 transition-colors duration-(--duration-fast) hover:bg-well"
+        className="flex items-start gap-3 rounded-lg bg-card p-4 transition-colors duration-(--duration-fast) hover:bg-well"
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">{badges}</div>

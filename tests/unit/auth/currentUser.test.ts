@@ -14,6 +14,19 @@ describe("toCurrentUser", () => {
       isModerator: false,
       clubs: [],
       clubSlugs: [],
+      ambiance: null,
+      colorMode: null,
+    });
+  });
+
+  it("lit l'ambiance et le mode quand ils sont valides, null sinon", () => {
+    expect(toCurrentUser({ ...base, ambiance: "sidi_bou_said", colorMode: "dark" }, [])).toMatchObject({
+      ambiance: "sidi_bou_said",
+      colorMode: "dark",
+    });
+    expect(toCurrentUser({ ...base, ambiance: "violet", colorMode: 3 }, [])).toMatchObject({
+      ambiance: null,
+      colorMode: null,
     });
   });
 

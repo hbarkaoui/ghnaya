@@ -167,7 +167,7 @@ export function ReportForm({ songId, memberName }: { songId: string; memberName:
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
         >
           <Send aria-hidden="true" className="size-5 rtl:-scale-x-100" />
           {pending ? t("submitting") : t("submit")}
@@ -223,7 +223,7 @@ function ReportSent({ songId, sentTo }: { songId: string; sentTo: string | null 
       </Link>
       <Link
         href={`/chanson/${songId}`}
-        className="inline-flex min-h-12 items-center justify-center rounded-md border border-line px-5 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
+        className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
       >
         {t("backToSong")}
       </Link>

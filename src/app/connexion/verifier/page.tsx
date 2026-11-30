@@ -54,7 +54,7 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/conn
         <p className="mt-1 text-ink-2 text-pretty">{t("notReceivedBody")}</p>
         <Link
           href={formHref}
-          className="mt-4 inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium text-ink hover:bg-well"
+          className="mt-4 inline-flex min-h-11 items-center rounded-full border border-line px-5 font-medium text-ink hover:bg-well"
         >
           {t("changeEmail")}
         </Link>
@@ -75,7 +75,7 @@ async function OutboxLink({ email }: { email: string }) {
       <p className="mt-1 text-sm text-ink-2">{t("devBody")}</p>
       <a
         href={entry.link}
-        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-4 font-medium text-ink hover:bg-well"
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-medium text-ink hover:bg-well"
       >
         <MailOpen aria-hidden="true" className="size-4" />
         {t("devOpen")}

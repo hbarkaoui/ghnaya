@@ -1,14 +1,27 @@
-import { CirclePlus, FileClock, FileText, Languages, ListMusic, Lock, LogOut, Scale, ShieldCheck, UserCog } from "lucide-react";
+import {
+  CirclePlus,
+  FileClock,
+  FileText,
+  Languages,
+  ListMusic,
+  Lock,
+  LogOut,
+  Palette,
+  Scale,
+  ShieldCheck,
+  UserCog,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { signOut } from "@/app/actions/account";
-import { ClubCover } from "@/components/club/ClubCover";
+import { AppearanceDiscover } from "@/components/me/AppearanceDiscover";
 import { MenuAction, MenuControl, MenuLink, MenuList } from "@/components/me/MenuList";
 import { SignInInvite } from "@/components/me/SignInInvite";
 import { LocaleSwitcher } from "@/components/shell/LocaleSwitcher";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
 import type { CurrentUser } from "@/lib/auth/types";
@@ -23,8 +36,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Moi (IA, hiérarchie du contenu) : le nom et les pastilles de club ; Mes playlists, Mes contributions,
- * Proposer une chanson ; Modération (modérateurs) ; Langue, Compte, pages juridiques ; Se déconnecter.
+ * Moi (IA, hiérarchie du contenu, spec § 8) : l'avatar, le nom et le club ; puis le menu en cartes : Mes playlists,
+ * Mes contributions, Proposer une chanson ; Modération (modérateurs) ; Apparence, Langue, Compte ; Vos droits,
+ * Confidentialité, Conditions d'utilisation, Se déconnecter.
  */
 export default async function MePage({ searchParams }: PageProps<"/moi">) {
   const t = await getTranslations("me");
@@ -39,15 +53,19 @@ export default async function MePage({ searchParams }: PageProps<"/moi">) {
     <>
       <PageHeader variant="root" />
       <PageMain>
-        <section aria-labelledby="me-name">
-          {/* Le sens du nom est isolé dans le texte ; le titre garde l'alignement de l'interface. */}
-          <h1 id="me-name" className="text-2xl font-medium">
-            <Bidi>{user.name}</Bidi>
-          </h1>
-          <ClubPills user={user} clubs={user.clubs} />
+        <section aria-labelledby="me-name" className="flex items-center gap-4">
+          <Avatar name={user.name} size="lg" />
+          <div className="min-w-0">
+            {/* Le sens du nom est isolé dans le texte ; le titre garde l'alignement de l'interface. */}
+            <h1 id="me-name" className="text-xl font-bold break-words">
+              <Bidi>{user.name}</Bidi>
+            </h1>
+            <UserClubs user={user} clubs={user.clubs} />
+          </div>
         </section>
 
         <div className="mt-8 flex flex-col gap-6">
+          <AppearanceDiscover />
           <MenuList>
             <MenuLink href="/playlists" Icon={ListMusic} label={t("myPlaylists")} flipIcon />
             <MenuLink
@@ -80,7 +98,10 @@ export default async function MePage({ searchParams }: PageProps<"/moi">) {
 
           <SettingsList withAccount />
 
-          <MenuAction action={signOut} Icon={LogOut} label={t("signOut")} flipIcon />
+          <MenuList>
+            <LegalLinks />
+            <MenuAction action={signOut} Icon={LogOut} label={t("signOut")} flipIcon />
+          </MenuList>
         </div>
       </PageMain>
     </>
@@ -88,15 +109,15 @@ export default async function MePage({ searchParams }: PageProps<"/moi">) {
 }
 
 /**
- * Pastilles de club : le club d'un membre, les clubs d'un animateur (règle des clubs).
- * Sans club : un membre rejoint par un lien d'invitation ; seul un animateur peut créer un club.
+ * Le club d'un membre, les clubs d'un animateur (règle des clubs), en texte secondaire sous le nom : chacun mène
+ * à sa page. Sans club : un membre rejoint par un lien d'invitation ; seul un animateur peut créer un club.
  */
-async function ClubPills({ user, clubs }: { user: CurrentUser; clubs: ClubRef[] }) {
+async function UserClubs({ user, clubs }: { user: CurrentUser; clubs: ClubRef[] }) {
   const t = await getTranslations("me");
 
   if (clubs.length === 0) {
     return (
-      <p className="mt-2 text-ink-2">
+      <p className="mt-1 text-ink-2">
         {t("noClub")}{" "}
         <Link
           href={user.isAnimator ? "/clubs/nouveau" : "/clubs"}
@@ -109,42 +130,48 @@ async function ClubPills({ user, clubs }: { user: CurrentUser; clubs: ClubRef[] 
   }
 
   return (
-    <>
-      <h2 className="mt-3 text-sm text-ink-2">{t("clubsLabel", { count: clubs.length })}</h2>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {clubs.map((club) => (
-          <li key={club.slug}>
-            <Link
-              href={`/clubs/${club.slug}`}
-              className="inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-line-subtle bg-card p-0.5 pe-4 transition-colors duration-(--duration-fast) hover:bg-well"
-            >
-              <ClubCover name={club.name} size="sm" />
-              <Bidi className="text-sm font-medium">{club.name}</Bidi>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
+    <p className="mt-0.5 text-ink-2">
+      <span className="sr-only">{t("clubsLabel", { count: clubs.length })} </span>
+      {clubs.map((club, i) => (
+        <span key={club.slug}>
+          {i > 0 ? <span aria-hidden="true"> · </span> : null}
+          {/* Cible de 44 px sans agrandir la ligne (marges négatives). */}
+          <Link href={`/clubs/${club.slug}`} className="-my-3 inline-block py-3 underline-offset-4 hover:underline">
+            <Bidi>{club.name}</Bidi>
+          </Link>
+        </span>
+      ))}
+    </p>
   );
 }
 
-/**
- * Langue, Compte (membres), Droits d'auteur et retrait de contenus, la politique de confidentialité et les
- * conditions d'utilisation (pour tous, visiteurs compris).
- */
+/** Apparence, Langue et Compte (membres). */
 async function SettingsList({ withAccount = false }: { withAccount?: boolean }) {
   const t = await getTranslations("me");
 
   return (
     <MenuList>
+      <MenuLink href="/moi/apparence" Icon={Palette} label={t("appearance")} />
       <MenuControl Icon={Languages} label={t("language")}>
         <LocaleSwitcher />
       </MenuControl>
       {withAccount ? <MenuLink href="/moi/compte" Icon={UserCog} label={t("account")} /> : null}
+    </MenuList>
+  );
+}
+
+/**
+ * Droits d'auteur et retrait de contenus, politique de confidentialité et conditions d'utilisation (pour tous,
+ * visiteurs compris) ; regroupés avec « Se déconnecter » pour un membre.
+ */
+async function LegalLinks() {
+  const t = await getTranslations("me");
+  return (
+    <>
       <MenuLink href="/a-propos/droits" Icon={Scale} label={t("rights")} />
       <MenuLink href="/a-propos/confidentialite" Icon={Lock} label={t("privacy")} />
       <MenuLink href="/a-propos/conditions" Icon={FileText} label={t("terms")} />
-    </MenuList>
+    </>
   );
 }
 
@@ -163,8 +190,11 @@ async function VisitorMe({ accountDeleted }: { accountDeleted: boolean }) {
           </p>
         ) : null}
         <SignInInvite title={t("visitorTitle")} body={t("visitorBody")} retour="/moi" />
-        <div className="mt-6">
+        <div className="mt-6 flex flex-col gap-6">
           <SettingsList />
+          <MenuList>
+            <LegalLinks />
+          </MenuList>
         </div>
       </PageMain>
     </>

@@ -1,27 +1,27 @@
 import {
   IBM_Plex_Mono,
   IBM_Plex_Sans,
-  IBM_Plex_Sans_Arabic,
   Noto_Naskh_Arabic,
+  Readex_Pro,
   Reem_Kufi,
 } from "next/font/google";
 
+// Police graphique : grandes lettres des pochettes, filigranes, titres décoratifs (spec § 3.1).
 // Les noms de variables correspondent à ceux attendus par design-tokens.css.
 const reemKufi = Reem_Kufi({
   subsets: ["arabic", "latin"],
-  weight: ["500", "600"],
+  weight: ["700"],
   variable: "--font-reem-kufi",
   display: "swap",
 });
 
-// Interface : IBM Plex Sans Arabic seule, avec ses jeux arabe ET latin (son latin est celui
-// d'IBM Plex Sans). next/font insère toujours après chaque police une police de secours basée sur
-// Arial, qui contient des lettres arabes : avec deux polices (latin puis arabe) dans la pile,
-// l'arabe serait affiché en Arial. Une seule police couvrant les deux écritures évite ce piège.
-const plexSansArabic = IBM_Plex_Sans_Arabic({
+// Interface : Readex Pro seule, avec ses jeux arabe ET latin dans un même dessin. Une seule police web dans
+// la pile : next/font ajoute après chaque police une police de secours basée sur Arial, qui intercepterait
+// les lettres arabes d'une seconde police.
+const readexPro = Readex_Pro({
   subsets: ["arabic", "latin", "latin-ext"],
-  weight: ["400", "500"],
-  variable: "--font-plex-sans-arabic",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-readex-pro",
   display: "swap",
 });
 
@@ -49,6 +49,6 @@ const plexMono = IBM_Plex_Mono({
   preload: false,
 });
 
-export const fontVariables = [reemKufi, plexSans, plexSansArabic, notoNaskh, plexMono]
+export const fontVariables = [reemKufi, readexPro, plexSans, notoNaskh, plexMono]
   .map((font) => font.variable)
   .join(" ");

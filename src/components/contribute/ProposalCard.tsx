@@ -57,7 +57,7 @@ export async function ProposalCard({ proposal }: { proposal: RevisionSummary }) 
       {proposal.songId && proposal.songPublished ? (
         <Link
           href={`/chanson/${proposal.songId}`}
-          className="-mx-2 mt-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium text-link hover:bg-well"
+          className="-mx-2 mt-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-medium text-link hover:bg-well"
         >
           {t("seeSong")}
           <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />

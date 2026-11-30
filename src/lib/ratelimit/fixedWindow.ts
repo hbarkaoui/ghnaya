@@ -3,8 +3,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 
-/** 60 recherches par minute et par adresse IP (contraintes globales du plan 1). */
-export const SEARCH_RATE_LIMIT = { limit: 60, windowSeconds: 60 } as const;
 const PURGE_PROBABILITY = 0.01;
 
 export async function purgeOldRateLimits(): Promise<void> {

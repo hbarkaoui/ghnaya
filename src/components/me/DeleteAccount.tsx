@@ -34,7 +34,7 @@ export function DeleteAccount() {
         ref={trigger}
         type="button"
         onClick={() => toggle(true)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-error px-5 font-medium text-error hover:bg-error-soft"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-error px-5 font-medium text-error hover:bg-error-soft"
       >
         <Trash2 aria-hidden="true" className="size-4" />
         {t("deleteButton")}
@@ -53,7 +53,7 @@ export function DeleteAccount() {
         <button
           type="button"
           onClick={() => toggle(false)}
-          className="inline-flex min-h-11 items-center rounded-md border border-line bg-card px-5 font-medium text-ink hover:bg-well"
+          className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-5 font-medium text-ink hover:bg-well"
         >
           {t("cancel")}
         </button>
@@ -68,7 +68,7 @@ function ConfirmButton({ label, pendingLabel }: { label: string; pendingLabel: s
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-11 items-center gap-2 rounded-md bg-error px-5 font-medium text-page disabled:opacity-70"
+      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-error px-5 font-medium text-page disabled:opacity-70"
     >
       <Trash2 aria-hidden="true" className="size-4" />
       {pending ? pendingLabel : label}

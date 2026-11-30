@@ -50,6 +50,10 @@ export interface Playlist {
   items: PlaylistItem[];
   /** Dernière modification (ISO 8601) : sert à trier « Vos séances ». */
   updatedAt: string;
+  /** Date de séance (ISO 8601), playlists de club seulement ; `null` sans date. */
+  sessionAt: string | null;
+  /** Nom de la personne qui l'a créée (« préparée par »), `null` si le compte a été supprimé. */
+  createdByName: string | null;
 }
 
 /** Ce dont le lecteur de séance a besoin pour une position de la playlist. */

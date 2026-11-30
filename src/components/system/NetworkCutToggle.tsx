@@ -39,7 +39,7 @@ export function NetworkCutToggle() {
         setCut(!cut);
         setCutState(!cut);
       }}
-      className="inline-flex min-h-11 items-center rounded-md border border-line px-5 font-medium hover:bg-well aria-pressed:border-error aria-pressed:text-error"
+      className="inline-flex min-h-11 items-center rounded-full border border-line px-5 font-medium hover:bg-well aria-pressed:border-error aria-pressed:text-error"
     >
       {cut ? "Rétablir le réseau des actions" : "Couper le réseau des actions"}
     </button>

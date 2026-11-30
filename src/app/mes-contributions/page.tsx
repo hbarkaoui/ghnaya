@@ -50,7 +50,7 @@ export default async function MyContributionsPage({ searchParams }: PageProps<"/
           <p className="text-ink-2">{t("intro")}</p>
           <Link
             href="/contribuer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-4 font-medium text-ink hover:bg-well"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 font-medium text-ink hover:bg-well"
           >
             <Plus aria-hidden="true" className="size-4" />
             {t("propose")}

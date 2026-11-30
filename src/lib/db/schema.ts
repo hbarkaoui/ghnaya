@@ -15,6 +15,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { AMBIANCES, COLOR_MODES } from "../appearance/appearance";
 import { DIALECTS, SONG_SOURCES, TRANSLIT_STATUSES } from "../../types/catalog";
 import { PROPOSAL_STATUSES, type ProposalPayload } from "../../types/proposal";
 import { REPORT_REASONS, REPORT_STATUSES } from "../../types/report";
@@ -113,6 +114,8 @@ export const rateLimits = pgTable(
 // Plan 2, tâche 1 : comptes (tables imposées par Better Auth, spec §5 adaptée), clubs et playlists (spec §5, §10).
 export const globalRoleEnum = pgEnum("global_role", ["member", "moderator", "admin"]);
 export const localeEnum = pgEnum("locale", ["fr", "ar"]);
+export const ambianceEnum = pgEnum("ambiance", AMBIANCES);
+export const colorModeEnum = pgEnum("color_mode", COLOR_MODES);
 export const clubRoleEnum = pgEnum("club_role", ["animator", "member"]);
 
 export const users = pgTable(
@@ -126,6 +129,9 @@ export const users = pgTable(
     globalRole: globalRoleEnum("global_role").notNull().default("member"),
     isAnimator: boolean("is_animator").notNull().default(false),
     locale: localeEnum("locale").notNull().default("fr"),
+    // Apparence (spec § 4.2) : NULL tant que la personne n'a rien choisi.
+    ambiance: ambianceEnum("ambiance"),
+    colorMode: colorModeEnum("color_mode"),
     // Durées de conservation (lib/retention) : dernière connexion ou session prolongée, et date de l'e-mail
     // qui prévient de la suppression d'un compte inactif (remis à vide dès que le compte resert).
     lastActiveAt: timestamp("last_active_at", { withTimezone: true }).notNull().defaultNow(),
@@ -226,6 +232,8 @@ export const playlists = pgTable(
     ownerUserId: uuid("owner_user_id").references(() => users.id, { onDelete: "cascade" }),
     clubId: uuid("club_id").references(() => clubs.id, { onDelete: "cascade" }),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    // Date de séance facultative (spec § 5.5) : playlists de club seulement.
+    sessionAt: timestamp("session_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [

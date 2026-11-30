@@ -96,13 +96,13 @@ export default async function ProposalReviewPage({ params, searchParams }: PageP
             {song ? (
               <Link
                 href={`/chanson/${song.id}`}
-                className="-mx-2 mt-1 inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-medium text-link hover:bg-well"
+                className="-mx-2 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-medium text-link hover:bg-well"
               >
                 {t("proposal.seeSong")}
                 <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
               </Link>
             ) : null}
-            {songRemoved ? <p className="mt-2 rounded-md bg-warning-soft px-3 py-2 text-warning">{t("report.songRemoved")}</p> : null}
+            {songRemoved ? <p className="mt-2 rounded-lg bg-warning-soft px-3 py-2 text-warning">{t("report.songRemoved")}</p> : null}
             <p className="mt-3 flex items-start gap-2 text-sm text-ink-2">
               <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               {t("proposal.rights")}
@@ -203,7 +203,7 @@ async function ChangedFields({ proposal, song }: { proposal: Revision; song: Son
           <dl className="mt-3 flex flex-col gap-3">
             {await Promise.all(
               shown.map(async (field) => (
-                <div key={field} className="rounded-lg border border-line-subtle bg-card p-3">
+                <div key={field} className="rounded-lg bg-card p-3">
                   <dt className="font-medium">{t(`fields.${field}`)}</dt>
                   <dd className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
                     <span className="text-sm text-error">

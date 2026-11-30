@@ -16,7 +16,7 @@ import {
   type Direction,
 } from "@/lib/playlist/edit";
 import { getPlaylist } from "@/lib/playlist/queries";
-import { copyPlaylist, deletePlaylist, editItems, renamePlaylist } from "@/lib/playlist/write";
+import { copyPlaylist, deletePlaylist, editItems, renamePlaylist, setPlaylistSessionAt } from "@/lib/playlist/write";
 import { getCurrentUser } from "@/lib/session";
 
 /**
@@ -80,6 +80,26 @@ export async function renamePlaylistAction(playlistId: string, rawName: string):
   await renamePlaylist(db, playlist.id, name);
   refreshPages();
   return { ok: true, name };
+}
+
+export type SessionAtResult = { ok: true } | { ok: false; error: "invalid" | "forbidden" };
+
+/**
+ * Date de séance d'une playlist de club. `iso` : une date ISO 8601 complète (le client convertit la saisie locale
+ * avec son propre fuseau), ou "" pour effacer.
+ */
+export async function setSessionAtAction(playlistId: string, iso: string): Promise<SessionAtResult> {
+  const playlist = await editablePlaylist(playlistId);
+  if (!playlist || !playlist.club || !isText(iso)) return { ok: false, error: "forbidden" };
+  if (iso === "") {
+    await setPlaylistSessionAt(db, playlist.id, null);
+  } else {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return { ok: false, error: "invalid" };
+    await setPlaylistSessionAt(db, playlist.id, date);
+  }
+  refreshPages();
+  return { ok: true };
 }
 
 export type CopyResult = { ok: true; id: string } | { ok: false };

@@ -10,7 +10,7 @@ import { BUTTON_SECONDARY } from "@/components/ui/styles";
 export async function RestoreSongForm({ reportId }: { reportId: string }) {
   const t = await getTranslations("moderation.report.restore");
   return (
-    <section aria-labelledby="retablir" className="rounded-lg border border-line-subtle bg-card p-4">
+    <section aria-labelledby="retablir" className="rounded-lg bg-card p-4">
       <h2 id="retablir" className="text-lg font-medium">
         {t("title")}
       </h2>

@@ -69,10 +69,10 @@ export async function DiffView({
           </span>
         ) : null}
       </p>
-      <div className="mt-3 overflow-hidden rounded-lg border border-line-subtle bg-card py-2 lg:hidden">
+      <div className="mt-3 overflow-hidden rounded-lg bg-card py-2 lg:hidden">
         <Segments segments={segments} showHidden={showHidden} render={(lines) => <Lines lines={lines} script={script} labels={labels} />} />
       </div>
-      <div className="mt-3 hidden overflow-hidden rounded-lg border border-line-subtle bg-card lg:block lg:breakout-wide">
+      <div className="mt-3 hidden overflow-hidden rounded-lg bg-card lg:block lg:breakout-wide">
         {/* Les en-têtes sont visuels : chaque ligne modifiée est déjà annoncée « retirée » ou « ajoutée ». */}
         <div aria-hidden="true" className="grid grid-cols-2 border-b border-line-subtle bg-well text-sm font-medium">
           <p className="border-e border-line-subtle px-3 py-2">
@@ -197,7 +197,7 @@ function LineBody({ line, script, labels }: { line: DiffLine; script: Script; la
 export function LyricsBlock({ text, script = "arabic" }: { text: string; script?: Script }) {
   const { dir, lang, font } = SCRIPTS[script];
   return (
-    <div dir={dir} lang={lang} className={`rounded-lg border border-line-subtle bg-card px-4 py-3 whitespace-pre-line ${font}`}>
+    <div dir={dir} lang={lang} className={`rounded-lg bg-card px-4 py-3 whitespace-pre-line ${font}`}>
       {text}
     </div>
   );

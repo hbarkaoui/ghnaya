@@ -73,17 +73,19 @@ export function AddToPlaylistProvider({ children, ...scope }: Scope & { children
 const STYLES = {
   // Action d'un résultat de recherche : compacte, pour laisser la place au titre et à l'extrait.
   compact:
-    "inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line-subtle bg-card px-3 text-sm font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
+    "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-subtle bg-card px-3 text-sm font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
   // Bouton secondaire de la fiche chanson, à côté de « Mode séance ». Le libellé ne se coupe pas : quand
   // les deux boutons ne tiennent pas sur une ligne (375 px en français), il passe dessous, pleine largeur.
-  full: "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md border border-line bg-card px-5 text-center font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
+  // Rond, icône seule : rangée d'actions de la fiche chanson (Chanter, +, Partager).
+  icon: "inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-line bg-card text-ink transition-colors duration-(--duration-fast) hover:bg-well",
+  full: "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-card px-5 text-center font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
 };
 
 /**
  * « Ajouter à une playlist » : ouvre la feuille ; pour un visiteur, mène à la connexion, qui ramène
  * ensuite à la page courante (`/connexion?retour=`).
  */
-export function AddToPlaylistButton({ song, variant }: { song: SheetSong; variant: "compact" | "full" }) {
+export function AddToPlaylistButton({ song, variant }: { song: SheetSong; variant: "compact" | "full" | "icon" }) {
   const scope = useContext(AddToPlaylistContext);
   if (!scope) throw new Error("AddToPlaylistButton doit être rendu sous AddToPlaylistScope.");
   const t = useTranslations("addToPlaylist");
@@ -93,11 +95,11 @@ export function AddToPlaylistButton({ song, variant }: { song: SheetSong; varian
   // (et commence par le libellé visible).
   const label = variant === "compact" ? t("buttonShort") : t("button");
   const ariaLabel =
-    variant === "compact" ? t("buttonNamed", { title: isolate(songDisplayTitle(song, locale)) }) : undefined;
+    variant !== "full" ? t("buttonNamed", { title: isolate(songDisplayTitle(song, locale)) }) : undefined;
   const content = (
     <>
       <ListPlus aria-hidden="true" className={`${variant === "compact" ? "size-4" : "size-5"} rtl:-scale-x-100`} />
-      {label}
+      {variant === "icon" ? null : label}
     </>
   );
 

@@ -50,12 +50,9 @@
   --color-reader-control-ink: var(--reader-control-text);
   --color-reader-divider: var(--reader-divider);
   --color-reader-focus: var(--reader-focus);
-
-  --color-brand-indigo: var(--brand-indigo);
-  --color-brand-blue: var(--brand-blue);
-  --color-brand-saffron: var(--brand-saffron);
-  --color-brand-saffron-deep: var(--brand-saffron-deep);
-  --color-brand-jasmine: var(--brand-jasmine);
+  --color-reader-on-accent: var(--reader-on-accent);
+  --font-graphic: var(--font-family-graphic);
+  --radius-full: var(--border-radius-full);
 
   --font-display: var(--font-family-display);
   --font-sans: var(--font-family-body);
@@ -128,34 +125,27 @@
   margin-inline: calc((100% - min(100vw - 4rem, var(--max-width-wide))) / 2);
 }
 
-/* Token de composant : filet intérieur des couvertures de club, pour qu'une couverture indigo ou jasmin
-   reste détachée d'une carte de même couleur (indigo sur carte sombre, jasmin sur carte claire). */
+/* Token de composant : filet intérieur des pochettes (Cover), pour qu'une pochette garde un bord net sur la page
+   ou sur une carte, en clair comme en sombre, dans les deux ambiances (Coucher de soleil, Sidi Bou Saïd). */
 :root,
 [data-theme="light"] {
-  --cover-ring: rgba(27, 37, 80, 0.1);
+  --cover-ring: rgba(23, 21, 28, 0.08);
 }
 [data-theme="dark"] {
-  --cover-ring: rgba(251, 248, 241, 0.16);
+  --cover-ring: rgba(255, 255, 255, 0.10);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --cover-ring: rgba(251, 248, 241, 0.16);
+    --cover-ring: rgba(255, 255, 255, 0.10);
   }
 }
 
-/* Token de composant : contour de l'étoile du logo.
-   Clair : bleu, comme l'étoile (il arrondit seulement les coins). Sombre : jasmin (il détache l'étoile). */
-:root,
-[data-theme="light"] {
-  --logo-outline: var(--brand-blue);
-}
-[data-theme="dark"] {
-  --logo-outline: var(--brand-jasmine);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --logo-outline: var(--brand-jasmine);
-  }
+/* Texte en dégradé de l'ambiance (Reem Kufi, décoratif) : spec § 3.2. */
+@utility text-gradient {
+  background-image: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Token de composant : paroles hors du lecteur (fiche chanson). LyricsView lit les variables du

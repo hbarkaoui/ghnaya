@@ -4,7 +4,7 @@ import { searchCatalog, SIMULATED_LATENCY_MS } from "./search";
 
 /**
  * Aperçus de développement de /recherche, par le paramètre `?apercu=` (jamais en production) :
- *  - `limite` : simule la limite de requêtes atteinte (plan 1, tâche 9 : 60 recherches par minute) ;
+ *  - `limite` : simule la limite de requêtes atteinte (`SEARCH_RATE_LIMIT` de `searchLimit.ts`) ;
  *  - `pagination` : pages de 3 résultats, car le jeu fictif compte moins de 20 chansons.
  */
 export const SEARCH_PREVIEWS = ["limite", "pagination"] as const;
