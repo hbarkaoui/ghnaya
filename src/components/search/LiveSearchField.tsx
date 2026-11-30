@@ -102,14 +102,17 @@ export function LiveSearchField({
           remember(value);
         }}
         placeholder={t("placeholder")}
-        dir="auto"
+        // Vide, le champ garde le sens de la page : avec dir="auto", Chrome le passerait en LTR et l'indication
+        // arabe se calerait à gauche, points de suspension en tête. Rempli, il suit le sens de la requête.
+        dir={value ? "auto" : undefined}
         autoComplete="off"
         enterKeyHint="search"
         autoFocus={autoFocus}
         className="min-w-0 flex-1 rounded-md bg-transparent px-3 text-lg text-ink placeholder:text-ink-3 focus-visible:outline-none"
       />
       {dialect ? <input type="hidden" name="dialecte" value={dialect} /> : null}
-      <button type="submit" className="sr-only">
+      {/* Bouton invisible : Entrée dans le champ suffit. Hors de l'ordre de tabulation, sinon le focus s'y perd (1 × 1 px). */}
+      <button type="submit" tabIndex={-1} className="sr-only">
         {t("submit")}
       </button>
     </Form>

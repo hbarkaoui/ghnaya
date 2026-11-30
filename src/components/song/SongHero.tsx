@@ -47,17 +47,15 @@ export async function SongHero({ song, locale }: { song: Song; locale: string })
                 {titleAr}
               </span>
               {titleLatin ? (
-                <span dir="ltr" className="col-start-1 row-start-2 px-4 pt-1 text-2xl font-bold text-ink">
-                  {titleLatin}
+                // Le bloc garde le sens de la page (aligné à droite en arabe) ; seul le titre latin est isolé en LTR.
+                <span className="col-start-1 row-start-2 px-4 pt-1 text-2xl font-bold text-ink">
+                  <bdi dir="ltr">{titleLatin}</bdi>
                 </span>
               ) : null}
             </>
           ) : (
-            <span
-              dir="ltr"
-              className="relative col-start-1 row-start-1 flex min-h-56 items-end px-4 pt-20 pb-20 text-3xl font-bold text-white"
-            >
-              {titleLatin}
+            <span className="relative col-start-1 row-start-1 flex min-h-56 items-end px-4 pt-20 pb-20 text-3xl font-bold text-white">
+              <bdi dir="ltr">{titleLatin}</bdi>
             </span>
           )}
         </h1>
@@ -74,7 +72,8 @@ export async function SongHero({ song, locale }: { song: Song; locale: string })
         </Badge>
       </div>
 
-      <div id={SONG_ACTIONS_ID} className="mt-4 flex items-center gap-3">
+      {/* flex-wrap : avec un texte agrandi à 200 %, les deux boutons ronds passent sous « Chanter » au lieu de déborder. */}
+      <div id={SONG_ACTIONS_ID} className="mt-4 flex flex-wrap items-center gap-3">
         <Link
           href={`/chanson/${song.id}/lecture`}
           className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"

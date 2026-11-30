@@ -140,16 +140,15 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
                 {t("home.sing")}
               </Link>
             ) : null}
-            {canEdit ? (
-              <div>
+            {/* Actions secondaires sur une même ligne : le bouton rond « Partager » ne reste pas seul sur la sienne. */}
+            <div className="flex flex-wrap items-start gap-3">
+              {canEdit ? (
                 <Link href={`${viewHref}?edition=1`} replace scroll={false} className={SECONDARY}>
                   <PencilLine aria-hidden="true" className="size-4" />
                   {t("playlistPage.edit")}
                 </Link>
-              </div>
-            ) : null}
-            {canCopy ? <CopyPlaylistButton playlistId={playlist.id} /> : null}
-            <div>
+              ) : null}
+              {canCopy ? <CopyPlaylistButton playlistId={playlist.id} /> : null}
               <ShareButton title={playlist.name} />
             </div>
           </div>

@@ -36,11 +36,13 @@ export function RecentSearches() {
           <li key={query} className="flex items-center">
             <Link
               href={searchHref({ q: query })}
-              dir="auto"
               className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-1 text-ink hover:bg-well"
             >
               <History aria-hidden="true" className="size-4 shrink-0 text-ink-3" />
-              <span className="truncate">{query}</span>
+              {/* Le sens suit la requête, mais l'icône reste au début de la ligne, comme pour les autres lignes. */}
+              <span dir="auto" className="truncate">
+                {query}
+              </span>
             </Link>
             <button
               type="button"

@@ -52,7 +52,8 @@ export function SessionAtField({
       <label htmlFor={id} className={LABEL}>
         {t("sessionAt")} <span className="font-normal text-ink-2">{t("sessionAtOptional")}</span>
       </label>
-      <div className="mt-1.5 flex gap-2">
+      {/* Le champ date a une largeur minimale propre au navigateur : à 375 px, « Effacer la date » passe dessous. */}
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
         <input
           id={id}
           type="datetime-local"
@@ -60,7 +61,7 @@ export function SessionAtField({
           onChange={(e) => void save(e.target.value)}
           aria-invalid={error || undefined}
           aria-describedby={`${id}-hint`}
-          className={FIELD}
+          className={`${FIELD} min-w-0 flex-1 basis-60`}
         />
         {value || saved ? (
           <button type="button" onClick={() => void save("", true)} className="min-h-11 shrink-0 rounded-full px-4 text-sm font-medium text-link">
