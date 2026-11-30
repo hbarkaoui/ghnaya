@@ -8,7 +8,8 @@ import { AddToPlaylistButton } from "@/components/playlist/AddToPlaylist";
 import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
 import { DialectFilter } from "@/components/search/DialectFilter";
 import { ResultsSkeleton } from "@/components/search/ResultsSkeleton";
-import { SearchBar } from "@/components/search/SearchBar";
+import { LiveSearchField } from "@/components/search/LiveSearchField";
+import { RecentSearches } from "@/components/search/RecentSearches";
 import { SongResultItem } from "@/components/search/SongResultItem";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
@@ -47,7 +48,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
       <PageHeader variant="root" />
       <PageMain>
         <h1 className={hasQuery ? "sr-only" : "mb-4 text-2xl font-medium"}>{t("title")}</h1>
-        <SearchBar defaultValue={params.q} autoFocus={!hasQuery} />
+        <LiveSearchField defaultValue={params.q} autoFocus={!hasQuery} dialect={params.dialect} />
         {preview ? (
           <p lang="fr" dir="ltr" className="mt-2 text-xs text-ink-3">
             Aperçu de développement : {preview === "limite" ? "limite de requêtes simulée" : `pages de ${PREVIEW_PAGE_SIZE} résultats`}.
@@ -74,6 +75,8 @@ async function SearchIntro() {
   return (
     <section className="mt-5">
       <p className="text-ink-2">{t("intro")}</p>
+      <p className="mt-1 text-sm text-ink-3">{t("hint")}</p>
+      <RecentSearches />
       <p className="mt-4 text-sm text-ink-2" id="search-examples">
         {t("examples")}
       </p>
@@ -135,6 +138,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
       return (
         <div className="mt-6">
           <EmptyState
+            glyph="؟"
             title={t("search.emptyPageTitle")}
             body={t("search.emptyPageBody")}
             action={{ label: t("search.firstPage"), href: searchHref({ q, dialect, preview }) }}
@@ -148,6 +152,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
           <div className="mt-5 flex justify-end">{filter}</div>
           <div className="mt-3">
             <EmptyState
+            glyph="؟"
               title={t("search.noResultsDialectTitle")}
               body={t("search.noResultsDialectBody", { query: isolate(q.trim()), dialect: t(`dialects.${dialect}`) })}
               action={{ label: t("search.allDialects"), href: searchHref({ q, preview }) }}
@@ -160,6 +165,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
     return (
       <div className="mt-6">
         <EmptyState
+            glyph="؟"
           title={t("search.noResultsTitle")}
           body={t("search.noResultsBody", { query: isolate(q.trim()) })}
           action={proposeAction}

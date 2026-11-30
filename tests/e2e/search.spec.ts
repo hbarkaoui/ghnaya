@@ -6,8 +6,10 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 test("chercher en arabizi depuis l'accueil, ouvrir la chanson, puis l'artiste", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" }).click();
+  await expect(page).toHaveURL(/\/recherche$/);
   await page.getByRole("searchbox").fill("sidi mansur");
-  await page.getByRole("button", { name: "Chercher", exact: true }).click();
+  await page.getByRole("searchbox").press("Enter");
   await expect(page).toHaveURL(/\/recherche\?q=sidi\+mansur/);
 
   // La chanson vient de la base : son adresse porte un UUID, pas l'identifiant fictif.
@@ -25,6 +27,21 @@ test("chercher en arabizi depuis l'accueil, ouvrir la chanson, puis l'artiste", 
   await expect(page).toHaveURL(new RegExp(`/artiste/${UUID}$`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("صابر الرباعي");
   await expect(page.getByRole("link", { name: "على نار", exact: true })).toBeVisible();
+});
+
+test("les résultats arrivent pendant la frappe, sans valider", async ({ page }) => {
+  await page.goto("/recherche");
+  await page.getByRole("searchbox").pressSequentially("habay", { delay: 50 });
+  await expect(page).toHaveURL(/\?q=habay/);
+  await expect(page.getByRole("link", { name: /Habaytak/ }).first()).toBeVisible();
+});
+
+test("une recherche validée apparaît dans les récentes", async ({ page }) => {
+  await page.goto("/recherche");
+  await page.getByRole("searchbox").fill("3la nar");
+  await page.getByRole("searchbox").press("Enter");
+  await page.goto("/recherche");
+  await expect(page.getByRole("list", { name: "Récentes" }).getByRole("link", { name: "3la nar" })).toBeVisible();
 });
 
 test("chercher un passage des paroles affiche l'extrait, passage surligné", async ({ page }) => {

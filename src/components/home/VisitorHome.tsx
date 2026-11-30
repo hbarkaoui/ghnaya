@@ -35,7 +35,7 @@ export async function VisitorHome() {
           </Link>
         </section>
         <div className="mt-8">
-          <SearchBar />
+          <SearchBar label={t("visitorSearch")} />
         </div>
         <ol className="mt-8 flex flex-col gap-3">
           {PROMISES.map((key, i) => (
