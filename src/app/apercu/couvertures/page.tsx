@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Cover } from "@/components/ui/CoverArt";
+import { Cover, CoverBackdrop } from "@/components/ui/CoverArt";
 import { coverStyle } from "@/components/ui/cover";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
@@ -42,6 +42,11 @@ export default function CoversPreviewPage() {
                     </p>
                   </div>
                 </div>
+                <CoverBackdrop name={name} className="h-24 rounded-3xl p-4">
+                  <p dir="auto" className="text-2xl font-bold">
+                    {name}
+                  </p>
+                </CoverBackdrop>
               </li>
             );
           })}

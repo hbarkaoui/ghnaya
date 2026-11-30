@@ -31,13 +31,14 @@ export function Cover({ name, size = "md", label, className = "" }: { name: stri
   );
 }
 
-/** Fond en dégradé de la pochette, pour les en-têtes de club et de playlist. Le texte posé dessus est blanc. */
+/** Fond en dégradé de la pochette, pour les en-têtes de club et de playlist. Le texte posé dessus est blanc, sur un voile sombre (--cover-scrim) qui tient le contraste. */
 export function CoverBackdrop({ name, className = "", children }: { name: string; className?: string; children: ReactNode }) {
   return (
     <div className={`relative overflow-hidden text-white ${className}`} style={background(name)}>
       <span aria-hidden="true" className="pointer-events-none absolute -bottom-4 end-3 font-graphic text-8xl leading-[1.3] opacity-25">
         {coverStyle(name).initial}
       </span>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: "var(--cover-scrim)" }} />
       <div className="relative flex h-full items-end">{children}</div>
     </div>
   );

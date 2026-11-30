@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { contrastRatio } from "./support/contrast";
+import { contrastRatio, parseColor } from "./support/contrast";
 import { readTokenScopes, type TokenScope } from "./support/tokens";
 
 /**
@@ -112,6 +112,25 @@ describe("contrastes des tokens : texte blanc sur l'extrémité sombre des dégr
     ["#0B1E4D", "nuit, B2"],
   ])("blanc sur %s (%s) ≥ 4,5:1", (bg) => {
     expect(contrastRatio("#FFFFFF", bg)).toBeGreaterThanOrEqual(TEXT);
+  });
+});
+
+describe("contrastes des tokens : texte blanc sur les pochettes, sous le voile", () => {
+  // Chaque couleur de chaque dégradé (la plus claire est le pire cas), assombrie par le voile à l'endroit du titre (opacité pleine).
+  const alpha = (scope: TokenScope) => parseColor(scope["--cover-scrim"].match(/rgba\([^)]*\)/)![0]).a;
+  describe.each([
+    ["Coucher de soleil", "light"],
+    ["Sidi Bou Saïd", "sbsLight"],
+  ] as const)("%s", (_name, key) => {
+    it.each([1, 2, 3, 4, 5])("blanc sur le dégradé %i assombri par le voile ≥ 4,5:1", (n) => {
+      const scope = scopes[key];
+      const a = alpha(scope);
+      for (const [hex] of scope[`--cover-${n}`].matchAll(/#[0-9a-f]{6}/gi)) {
+        const { r, g, b } = parseColor(hex);
+        const ratio = contrastRatio("#FFFFFF", { r: r * (1 - a), g: g * (1 - a), b: b * (1 - a), a: 1 });
+        expect(ratio, `${hex} : ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(TEXT);
+      }
+    });
   });
 });
 

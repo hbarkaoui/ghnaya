@@ -72,6 +72,8 @@
   --cover-3: linear-gradient(135deg, #B57BFF, #5B2BB8);
   --cover-4: linear-gradient(135deg, #FF8A66, #6B2BD9);
   --cover-5: linear-gradient(135deg, #FFC266, #E0453A);
+  /* Voile sous le texte blanc des en-têtes en pochette : opaque jusqu'à 45 % de la hauteur, côté bas. */
+  --cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.46) 45%, transparent 100%);
 
   /* Couvertures de club : les couples --cover-n-bg / --cover-n-fg restent jusqu'à la tâche 4 (ClubCover). */
   --cover-1-bg: #1B2550; --cover-1-fg: #D9A441;
