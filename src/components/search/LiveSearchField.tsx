@@ -31,6 +31,13 @@ export function LiveSearchField({
   const router = useRouter();
   const [value, setValue] = useState(defaultValue);
   const [, startTransition] = useTransition();
+  const [focused, setFocused] = useState(false);
+  // Adresse changée ailleurs (exemple, récente, retour arrière) : le champ suit, sauf pendant la frappe.
+  const [seen, setSeen] = useState(defaultValue);
+  if (seen !== defaultValue) {
+    setSeen(defaultValue);
+    if (!focused) setValue(defaultValue);
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const rememberTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -69,11 +76,15 @@ export function LiveSearchField({
       <Search aria-hidden="true" className="my-auto ms-3 size-5 shrink-0 text-ink-3" />
       <input
         id="search-q"
+        onFocus={() => setFocused(true)}
         type="search"
         name="q"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={() => remember(value)}
+        onBlur={() => {
+          setFocused(false);
+          remember(value);
+        }}
         placeholder={t("placeholder")}
         dir="auto"
         autoComplete="off"

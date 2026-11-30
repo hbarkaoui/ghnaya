@@ -30,6 +30,6 @@ test("un animateur modifie la séance mise en avant et peut en créer une", asyn
 test("un visiteur voit la recherche et l'invitation à se connecter", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Les paroles pour chanter ensemble" })).toBeVisible();
-  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion?retour=/");
 });

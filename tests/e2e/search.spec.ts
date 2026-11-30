@@ -36,6 +36,13 @@ test("les résultats arrivent pendant la frappe, sans valider", async ({ page })
   await expect(page.getByRole("link", { name: /Habaytak/ }).first()).toBeVisible();
 });
 
+test("cliquer sur un exemple remplit le champ", async ({ page }) => {
+  await page.goto("/recherche");
+  await page.getByRole("link", { name: "3la nar" }).first().click();
+  await expect(page).toHaveURL(/\?q=3la\+nar/);
+  await expect(page.getByRole("searchbox")).toHaveValue("3la nar");
+});
+
 test("une recherche validée apparaît dans les récentes", async ({ page }) => {
   await page.goto("/recherche");
   await page.getByRole("searchbox").fill("3la nar");
