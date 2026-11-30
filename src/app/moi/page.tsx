@@ -1,4 +1,16 @@
-import { CirclePlus, FileClock, Languages, ListMusic, LogOut, Palette, Scale, ShieldCheck, UserCog } from "lucide-react";
+import {
+  CirclePlus,
+  FileClock,
+  FileText,
+  Languages,
+  ListMusic,
+  Lock,
+  LogOut,
+  Palette,
+  Scale,
+  ShieldCheck,
+  UserCog,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -26,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Moi (IA, hiérarchie du contenu, spec § 8) : l'avatar, le nom et le club ; puis le menu en cartes : Mes playlists,
  * Mes contributions, Proposer une chanson ; Modération (modérateurs) ; Apparence, Langue, Compte ; Vos droits,
- * Se déconnecter.
+ * Confidentialité, Conditions d'utilisation, Se déconnecter.
  */
 export default async function MePage({ searchParams }: PageProps<"/moi">) {
   const t = await getTranslations("me");
@@ -87,7 +99,7 @@ export default async function MePage({ searchParams }: PageProps<"/moi">) {
           <SettingsList withAccount />
 
           <MenuList>
-            <RightsLink />
+            <LegalLinks />
             <MenuAction action={signOut} Icon={LogOut} label={t("signOut")} flipIcon />
           </MenuList>
         </div>
@@ -148,10 +160,19 @@ async function SettingsList({ withAccount = false }: { withAccount?: boolean }) 
   );
 }
 
-/** Vos droits et le retrait de contenus (pour tous, visiteurs compris) ; regroupé avec « Se déconnecter » pour un membre. */
-async function RightsLink() {
+/**
+ * Droits d'auteur et retrait de contenus, politique de confidentialité et conditions d'utilisation (pour tous,
+ * visiteurs compris) ; regroupés avec « Se déconnecter » pour un membre.
+ */
+async function LegalLinks() {
   const t = await getTranslations("me");
-  return <MenuLink href="/a-propos/droits" Icon={Scale} label={t("rights")} />;
+  return (
+    <>
+      <MenuLink href="/a-propos/droits" Icon={Scale} label={t("rights")} />
+      <MenuLink href="/a-propos/confidentialite" Icon={Lock} label={t("privacy")} />
+      <MenuLink href="/a-propos/conditions" Icon={FileText} label={t("terms")} />
+    </>
+  );
 }
 
 /** Un visiteur voit une invitation à se connecter, puis la langue et ses droits. */
@@ -172,7 +193,7 @@ async function VisitorMe({ accountDeleted }: { accountDeleted: boolean }) {
         <div className="mt-6 flex flex-col gap-6">
           <SettingsList />
           <MenuList>
-            <RightsLink />
+            <LegalLinks />
           </MenuList>
         </div>
       </PageMain>

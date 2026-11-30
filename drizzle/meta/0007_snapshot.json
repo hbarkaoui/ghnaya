@@ -1,6 +1,6 @@
 {
-  "id": "89035555-7d07-4363-a55a-2c49aa40ac50",
-  "prevId": "3b0bfd7e-c167-448b-96ae-1e50b82cdf70",
+  "id": "4d2808ae-0fe7-4062-9c8e-5769a34140bc",
+  "prevId": "c5862184-5745-4629-9e73-c3c81629f5cb",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -591,12 +591,6 @@
         "created_by": {
           "name": "created_by",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "session_at": {
-          "name": "session_at",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -1548,17 +1542,16 @@
           "notNull": true,
           "default": "'fr'"
         },
-        "ambiance": {
-          "name": "ambiance",
-          "type": "ambiance",
-          "typeSchema": "public",
+        "last_active_at": {
+          "name": "last_active_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "now()"
         },
-        "color_mode": {
-          "name": "color_mode",
-          "type": "color_mode",
-          "typeSchema": "public",
+        "inactivity_notice_at": {
+          "name": "inactivity_notice_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -1589,6 +1582,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_last_active_idx": {
+          "name": "users_last_active_idx",
+          "columns": [
+            {
+              "expression": "last_active_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -1671,14 +1679,6 @@
     }
   },
   "enums": {
-    "public.ambiance": {
-      "name": "ambiance",
-      "schema": "public",
-      "values": [
-        "soleil",
-        "sidi_bou_said"
-      ]
-    },
     "public.artist_role": {
       "name": "artist_role",
       "schema": "public",
@@ -1693,15 +1693,6 @@
       "values": [
         "animator",
         "member"
-      ]
-    },
-    "public.color_mode": {
-      "name": "color_mode",
-      "schema": "public",
-      "values": [
-        "system",
-        "light",
-        "dark"
       ]
     },
     "public.dialect": {

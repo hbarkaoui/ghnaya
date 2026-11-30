@@ -7,6 +7,7 @@ import { canApproveRevision } from "@/lib/auth/permissions";
 import { db } from "@/lib/db/client";
 import { requireModerator } from "@/lib/moderation/gate";
 import { getReport, getRevision, openReports, pendingRevisions } from "@/lib/moderation/queries";
+import { notifySongRemoved } from "@/lib/moderation/removalNotice";
 import { resolveReport, restoreSong } from "@/lib/moderation/reportWrite";
 import { approveRevision, rejectRevision } from "@/lib/moderation/revisionWrite";
 import { compareProposals, compareReports, nextInQueue } from "@/lib/moderation/queue";
@@ -90,6 +91,8 @@ export async function handleReport(
 
   const result = await resolveReport(db, { reportId: report.id, resolverId: user.id, action, note: checked.note });
   if (!result.ok) return fail(t(result.error === "notFound" ? "notOpen" : result.error, { max: String(NOTE_MAX) }));
+  // Le motif du retrait est la note du modérateur : les contributeurs de la chanson le reçoivent.
+  if (action === "remove") await notifySongRemoved(db, { songId: report.song.id, reason: checked.note });
   revalidatePath("/", "layout");
 
   if (action === "correct") redirect(`/contribuer/${report.song.id}`);

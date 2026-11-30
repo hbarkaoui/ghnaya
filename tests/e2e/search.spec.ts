@@ -67,7 +67,7 @@ test("basculer en arabe met l'interface de droite à gauche", async ({ page }) =
   await page.getByRole("button", { name: "العربية" }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   // Les libellés de la page passent en arabe (me.rights), pas seulement le sens d'écriture.
-  await expect(page.getByRole("link", { name: "حقوقكم وسحب المحتوى" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "حقوق المؤلّف وسحب المحتوى" })).toBeVisible();
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });

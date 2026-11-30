@@ -185,7 +185,7 @@ export function approveRevision(
     await tx.execute(sql`
       UPDATE song_revisions
       SET status = 'approved', reviewer_id = ${input.reviewerId}, review_note = ${input.note},
-        reviewed_at = now(), updated_at = now()
+        published_song_id = ${songId}, reviewed_at = now(), updated_at = now()
       WHERE id = ${input.revisionId}`);
     return { ok: true, songId };
   });

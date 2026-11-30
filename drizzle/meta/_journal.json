@@ -47,15 +47,36 @@
     {
       "idx": 6,
       "version": "7",
-      "when": 1795991210701,
-      "tag": "0006_playlists_session_at",
+      "when": 1795788527807,
+      "tag": "0006_accounts_clear_oauth_tokens",
       "breakpoints": true
     },
     {
       "idx": 7,
       "version": "7",
-      "when": 1795991813094,
-      "tag": "0007_users_appearance",
+      "when": 1795788727143,
+      "tag": "0007_users_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795943872075,
+      "tag": "0008_moderation_sanctions",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796058095848,
+      "tag": "0009_playlists_session_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796058096185,
+      "tag": "0010_users_appearance",
       "breakpoints": true
     }
   ]

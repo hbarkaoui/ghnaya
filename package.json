@@ -21,6 +21,7 @@
     "bench:search": "tsx scripts/bench-search.ts",
     "reindex:search": "tsx scripts/reindex-search.ts",
     "user:role": "tsx scripts/user-role.ts",
+    "user:suspend": "tsx scripts/user-suspend.ts",
     "songs:remove": "tsx scripts/remove-songs.ts",
     "translit:try": "tsx scripts/translit-try.ts",
     "env:check": "tsx scripts/env-check.ts",

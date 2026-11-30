@@ -254,7 +254,9 @@
     "moderationQueue": "{n} à relire",
     "language": "Langue",
     "account": "Compte",
-    "rights": "Vos droits et le retrait de contenus",
+    "rights": "Droits d'auteur et retrait de contenus",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
     "signOut": "Se déconnecter",
     "visitorTitle": "Connectez-vous à Ghnaya",
     "visitorBody": "Retrouvez les playlists de votre club, vos playlists personnelles et vos propositions.",
@@ -495,20 +497,20 @@
       "title": "Signalement envoyé",
       "body": "Merci. Un modérateur va l'examiner ; les signalements pour droits d'auteur passent en priorité.",
       "contact": "S'il a besoin de précisions, il vous écrira à <b>{email}</b>.",
-      "rightsTitle": "Vos droits et le retrait de contenus",
+      "rightsTitle": "Droits d'auteur et retrait de contenus",
       "rightsHint": "Ce qui se passe après un signalement",
       "backToSong": "Revenir à la chanson"
     }
   },
   "rightsPage": {
     "metaDescription": "Ce que Ghnaya publie, comment demander le retrait d'une chanson et ce qui se passe ensuite.",
-    "title": "Vos droits et le retrait de contenus",
+    "title": "Droits d'auteur et retrait de contenus",
     "lead": "Ghnaya aide les clubs de chant à lire des paroles en séance. Si une chanson publiée ici vous appartient, ou si vous représentez ses ayants droit, vous pouvez demander son retrait.",
     "publish": {
       "title": "Ce que Ghnaya publie",
       "body": "Ghnaya publie des paroles, en texte seul : ni enregistrement, ni partition, ni publicité. Chaque fiche de chanson indique la source de ses paroles :",
-      "lrclib": "<source>LRCLIB</source>, une base de paroles ouverte et collaborative ;",
-      "publicDomain": "<source>Domaine public</source> : des chants traditionnels, ou des textes dont l'auteur est mort depuis plus de 50 ans ;",
+      "lrclib": "<source>LRCLIB</source>, des paroles importées d'une base collaborative, sans relecture préalable ;",
+      "publicDomain": "<source>Domaine public</source> : des chants traditionnels, ou des textes dont l'auteur est mort depuis plus de 70 ans ;",
       "contribution": "<source>Proposition</source> : des paroles envoyées par un membre, qui déclare avoir le droit de les partager, puis relues par un modérateur avant d'être publiées."
     },
     "request": {
@@ -520,7 +522,7 @@
     },
     "after": {
       "title": "Ce qui se passe ensuite",
-      "body": "Les signalements pour droits d'auteur passent en tête de la file de modération. Un modérateur examine le vôtre, puis :",
+      "body": "Les signalements pour droits d'auteur passent en tête de la file de modération. Un modérateur examine le vôtre dans les 48 heures, puis :",
       "remove": "retire la chanson ;",
       "correct": "la corrige, si le problème ne porte que sur une partie du texte ;",
       "dismiss": "ou classe le signalement sans suite, s'il n'est pas fondé.",
@@ -536,6 +538,9 @@
       "body": "Le même formulaire sert à signaler des paroles erronées, un doublon ou du spam. Si vous connaissez la bonne version des paroles, vous pouvez aussi proposer une correction depuis la fiche de la chanson : elle sera relue avant d'être publiée."
     },
     "searchAction": "Chercher une chanson"
+  },
+  "legal": {
+    "toValidate": "À valider :"
   },
   "myPlaylists": {
     "title": "Mes playlists",
@@ -740,6 +745,7 @@
       "google": "La connexion avec Google n'a pas abouti. Réessayez, ou recevez un lien par e-mail."
     },
     "noAccount": "Pas encore de compte ? Il est créé à votre première connexion.",
+    "accept": "En vous connectant, vous acceptez les <terms>conditions d'utilisation</terms> et prenez connaissance de la <privacy>politique de confidentialité</privacy>.",
     "verify": {
       "metaTitle": "Vérifiez vos e-mails",
       "title": "Vérifiez vos e-mails",
@@ -872,6 +878,36 @@
       "button": "Me connecter",
       "fallback": "Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :",
       "ignore": "Vous n'avez rien demandé ? Ignorez cet e-mail : personne ne pourra se connecter sans ce lien."
+    },
+    "inactivity": {
+      "subject": "Votre compte Ghnaya sera supprimé le {date}",
+      "greeting": "Bonjour,",
+      "body": "Vous ne vous êtes pas connecté à Ghnaya depuis près de 3 ans. Sans connexion de votre part, votre compte sera supprimé le {date}, avec vos playlists personnelles. Vos propositions resteront, sans votre nom.",
+      "keep": "Pour garder votre compte, il suffit de vous connecter avant cette date.",
+      "button": "Me connecter",
+      "fallback": "Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :",
+      "ignore": "Vous ne souhaitez pas le garder ? Ne faites rien : il sera supprimé à cette date."
+    },
+    "moderation": {
+      "greeting": "Bonjour,",
+      "reasonLabel": "Motif :",
+      "contest": "Vous pouvez contester cette décision en écrivant à {email} : une autre personne que son auteur la réexaminera.",
+      "suspended": {
+        "subject": "Votre compte Ghnaya est suspendu",
+        "body": "Votre compte Ghnaya est suspendu : vous ne pouvez plus vous y connecter. Vos playlists et vos propositions sont conservées."
+      },
+      "lifted": {
+        "subject": "Votre compte Ghnaya est rétabli",
+        "body": "La suspension de votre compte Ghnaya est levée : vous pouvez de nouveau vous connecter."
+      },
+      "closed": {
+        "subject": "Votre compte Ghnaya est fermé",
+        "body": "Votre compte Ghnaya est fermé et supprimé, avec vos playlists personnelles. Vos propositions restent, sans votre nom."
+      },
+      "songRemoved": {
+        "subject": "Une chanson que vous avez proposée a été retirée",
+        "body": "La chanson « {title} », que vous avez proposée sur Ghnaya, a été retirée du site par un modérateur. Elle est masquée, pas effacée : elle peut être rétablie."
+      }
     }
   },
   "appearance": {

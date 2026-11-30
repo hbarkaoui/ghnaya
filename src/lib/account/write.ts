@@ -1,4 +1,3 @@
-import "server-only";
 import { eq, sql } from "drizzle-orm";
 import type { Appearance } from "@/lib/appearance/appearance";
 import type { ClubRef } from "@/lib/clubs/types";
