@@ -1,17 +1,15 @@
-import { Flag, Maximize, PencilLine } from "lucide-react";
+import { Flag, PencilLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AddToPlaylistButton } from "@/components/playlist/AddToPlaylist";
-import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
-import { ArtistNames } from "@/components/song/ArtistNames";
 import { artistsLine } from "@/components/song/artistName";
+import { SONG_ACTIONS_ID, SongHero } from "@/components/song/SongHero";
 import { SongLyrics } from "@/components/song/SongLyrics";
+import { StickySongBar } from "@/components/song/StickySongBar";
 import { songDisplayTitle } from "@/components/song/songTitle";
-import { Badge } from "@/components/ui/Badge";
 import { getSong } from "@/lib/catalog/read";
 
 // Plan 5, tâche 3 : l'action de translittération appelée depuis cette page peut durer 30 s (génération) ou
@@ -30,8 +28,8 @@ const SECONDARY_ACTION =
   "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-ink-2 transition-colors duration-(--duration-fast) hover:bg-well hover:text-ink";
 
 /**
- * Fiche chanson (IA, « Chanson ») : titres arabe et latin, artistes avec liens et dialecte ; Mode séance ;
- * paroles avec la bascule de mode ; source ; puis Proposer une correction et Signaler.
+ * Fiche chanson (IA, « Chanson ») : en-tête en pochette (titres, artistes, dialecte), Chanter / + / Partager et barre
+ * compacte au défilement ; paroles avec la bascule de mode ; source ; puis Proposer une correction et Signaler.
  * Une chanson inconnue ou retirée renvoie la 404 du segment (not-found.tsx).
  */
 export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
@@ -39,51 +37,21 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
   const song = await getSong(id);
   if (!song) notFound();
 
-  const t = await getTranslations();
-  const { titleAr, titleLatin, lyrics, lyricsTranslit, translitStatus } = song;
+  const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
+  const { lyrics, lyricsTranslit, translitStatus } = song;
 
   return (
     <>
       <PageHeader variant="sub" backHref="/recherche" backToHistory />
       <PageMain>
-        <header>
-          <h1>
-            {titleAr ? (
-              <span className="block font-display text-2xl leading-snug font-semibold">
-                <span lang="ar" dir="rtl">
-                  {titleAr}
-                </span>
-              </span>
-            ) : null}
-            {titleLatin ? (
-              <span
-                className={titleAr ? "mt-1 block text-lg text-ink-2" : "block font-display text-2xl leading-snug font-semibold"}
-              >
-                <span dir="ltr">{titleLatin}</span>
-              </span>
-            ) : null}
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <ArtistNames artists={song.artists} linked />
-            <Badge>
-              <span className="sr-only">{t("song.dialectLabel")} </span>
-              {t(`dialects.${song.dialect}`)}
-            </Badge>
-          </div>
-        </header>
-
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            href={`/chanson/${song.id}/lecture`}
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
-          >
-            <Maximize aria-hidden="true" className="size-5" />
-            {t("song.sessionMode")}
-          </Link>
-          <AddToPlaylistScope returnTo={`/chanson/${song.id}`}>
-            <AddToPlaylistButton variant="full" song={{ id: song.id, titleAr, titleLatin }} />
-          </AddToPlaylistScope>
-        </div>
+        <SongHero song={song} locale={locale} />
+        <StickySongBar
+          targetId={SONG_ACTIONS_ID}
+          title={songDisplayTitle(song, locale)}
+          subtitle={artistsLine(song.artists, locale)}
+          coverName={songDisplayTitle(song, locale)}
+          readHref={`/chanson/${song.id}/lecture`}
+        />
 
         <section aria-labelledby="lyrics-title" className="mt-8">
           <h2 id="lyrics-title" className="mb-3 text-lg font-medium">
