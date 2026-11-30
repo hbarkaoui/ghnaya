@@ -33,7 +33,8 @@ export function AppearanceDiscover() {
       <p className="font-semibold">{t("appearanceDiscoverTitle")}</p>
       <p className="mt-1 text-sm">{t("appearanceDiscoverBody")}</p>
       <div className="mt-3 flex gap-2">
-        {/* #0A1024 en dur : texte d'un bouton blanc posé sur un dégradé, hors des tokens (seule exception). */}
+        {/* #0A1024 en dur : texte d'un bouton blanc posé sur un dégradé, hors des tokens. Les autres couleurs en dur sur un
+            dégradé : le bouton « Chanter » de SessionHero (#17151C) et le bouton ⋯ de SongMenu (bg-black/40, testé). */}
         <Link href="/moi/apparence" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 font-semibold text-[#0A1024]">
           {t("appearanceDiscoverAction")}
         </Link>

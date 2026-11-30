@@ -156,6 +156,30 @@ describe("contrastes des tokens : texte blanc sur --gradient-hero, sous --hero-s
   });
 });
 
+describe("contrastes : icône blanche du bouton ⋯ de la chanson (SongMenu) sur les pochettes", () => {
+  // Le bouton est en haut de l'en-tête, là où le dégradé est le plus clair. Pire cas : la couleur la plus claire de
+  // chaque pochette, assombrie par le seul fond du bouton (bg-black/NN), sans compter --hero-scrim posé en dessous.
+  // C'est une icône sans texte : le seuil est celui des éléments graphiques.
+  const source = readFileSync(path.resolve(__dirname, "../../../src/components/song/SongMenu.tsx"), "utf8");
+  const match = source.match(/bg-black\/(\d+) text-white/);
+  it("SongMenu pose bien une icône blanche sur un fond noir translucide", () => {
+    expect(match).not.toBeNull();
+  });
+  const a = Number(match?.[1] ?? 0) / 100;
+  describe.each([
+    ["Coucher de soleil", "light"],
+    ["Sidi Bou Saïd", "sbsLight"],
+  ] as const)("%s", (_name, key) => {
+    it.each([1, 2, 3, 4, 5])("blanc sur le dégradé %i sous le fond du bouton ≥ 3:1", (n) => {
+      for (const [hex] of scopes[key][`--cover-${n}`].matchAll(/#[0-9a-f]{6}/gi)) {
+        const { r, g, b } = parseColor(hex);
+        const ratio = contrastRatio("#FFFFFF", { r: r * (1 - a), g: g * (1 - a), b: b * (1 - a), a: 1 });
+        expect(ratio, `${hex} : ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(GRAPHIC);
+      }
+    });
+  });
+});
+
 describe("cohérence des tokens Sidi Bou Saïd", () => {
   it("le sombre demandé par le système redit exactement le sombre explicite", () => {
     expect(scopes.sbsSystemDark).toEqual(scopes.sbsDarkOverrides);

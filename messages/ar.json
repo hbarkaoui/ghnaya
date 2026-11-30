@@ -68,7 +68,6 @@
       "program": "عرض القائمة",
       "edit": "تعديل",
       "newSession": "جلسة جديدة",
-      "newPlaylist": "قائمة جديدة",
       "preparedBy": "أعدّها {name}",
       "updatedAgo": "عُدّلت {when}",
       "live": "جارية الآن",
@@ -649,7 +648,6 @@
   "song": {
     "with": "مع",
     "dialectLabel": "اللهجة:",
-    "sessionMode": "وضع الجلسة",
     "sourceLabel": "المصدر:",
     "sources": {
       "lrclib": "LRCLIB",

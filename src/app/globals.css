@@ -54,12 +54,6 @@
   --font-graphic: var(--font-family-graphic);
   --radius-full: var(--border-radius-full);
 
-  --color-brand-indigo: var(--brand-indigo);
-  --color-brand-blue: var(--brand-blue);
-  --color-brand-saffron: var(--brand-saffron);
-  --color-brand-saffron-deep: var(--brand-saffron-deep);
-  --color-brand-jasmine: var(--brand-jasmine);
-
   --font-display: var(--font-family-display);
   --font-sans: var(--font-family-body);
   --font-lyrics: var(--font-family-lyrics);

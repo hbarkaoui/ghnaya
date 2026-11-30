@@ -21,14 +21,6 @@
 
 :root,
 [data-theme="light"] {
-  /* ---------- Couleurs de marque, valeurs brutes (ne pas utiliser directement dans les composants) ---------- */
-  --brand-indigo: #1B2550;        /* Indigo nuit */
-  --brand-indigo-deep: #111733;
-  --brand-blue: #1F6FB2;          /* Bleu Sidi Bou Saïd */
-  --brand-saffron: #D9A441;       /* Safran : sur fond sombre uniquement */
-  --brand-saffron-deep: #B07A1F;  /* Safran foncé : éléments graphiques sur fond clair, jamais du texte */
-  --brand-jasmine: #FBF8F1;       /* Blanc jasmin */
-
   /* ---------- Couleurs sémantiques, mode CLAIR ---------- */
   --color-bg-primary: #FAF7F2;
   --color-bg-secondary: #EFEAE3;
@@ -178,7 +170,7 @@
   color-scheme: light;
 }
 
-/* ---------- Couleurs sémantiques, mode SOMBRE : indigo froid profond, jamais noir pur ---------- */
+/* ---------- Couleurs sémantiques, mode SOMBRE : presque noir teinté de violet, jamais noir pur ---------- */
 [data-theme="dark"] {
   --color-bg-primary: #0E0D12;
   --color-bg-secondary: #1A1920;
@@ -426,7 +418,7 @@
   --reader-text: #F3EFE6;               /* 15,6:1 */
   --reader-text-secondary: #B7BDD3;
   --reader-translit: #C9CEDF;
-  --reader-accent: #F5D58A;             /* or jasmin */
+  --reader-accent: #F5D58A;             /* or pâle */
   --reader-accent-text: #F5D58A;
   --reader-on-accent: #0A1633;
   --reader-control-bg: #1A2650;

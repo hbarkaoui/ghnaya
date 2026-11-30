@@ -37,7 +37,7 @@ export function useToast(): ShowToast {
  * Toasts : messages courts au passé (« Ajoutée à Séance du jeudi »), en bas de l'écran, au-dessus de
  * la barre d'onglets et des feuilles (--z-toast), centrés et larges de 640 px au plus. Ils disparaissent seuls et sont annoncés par une
  * région `role="status"` toujours présente. Le ton est porté par une icône et par le texte, jamais par
- * la couleur seule ; le toast reste sur le fond inversé (indigo en clair, jasmin en sombre).
+ * la couleur seule ; le toast reste sur le fond inversé (presque noir en clair, crème en sombre).
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastState | null>(null);

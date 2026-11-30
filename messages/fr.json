@@ -68,7 +68,6 @@
       "program": "Voir la playlist",
       "edit": "Modifier",
       "newSession": "Nouvelle séance",
-      "newPlaylist": "Nouvelle playlist",
       "preparedBy": "préparée par {name}",
       "updatedAgo": "modifiée {when}",
       "live": "En cours",
@@ -649,7 +648,6 @@
   "song": {
     "with": "avec",
     "dialectLabel": "Dialecte :",
-    "sessionMode": "Mode séance",
     "sourceLabel": "Source :",
     "sources": {
       "lrclib": "LRCLIB",

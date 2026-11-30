@@ -14,7 +14,7 @@ describe("parseColor", () => {
   });
 
   it("refuse ce qui n'est pas une couleur", () => {
-    expect(() => parseColor("var(--brand-blue)")).toThrow();
+    expect(() => parseColor("var(--color-accent-primary)")).toThrow();
   });
 });
 
