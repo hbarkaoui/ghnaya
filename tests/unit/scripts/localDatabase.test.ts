@@ -15,6 +15,21 @@ describe("isLocalDatabaseUrl (scripts de revue Scène)", () => {
     expect(isLocalDatabaseUrl("postgres://a:b@db.neon.tech/db")).toBe(false);
   });
 
+  it("refuse les paramètres qui changent l'hôte réel de pg (host, hostaddr), quelle que soit leur casse", () => {
+    expect(isLocalDatabaseUrl("postgres://ghanni:ghanni@localhost:5433/ghanni?host=prod.example.com")).toBe(false);
+    expect(isLocalDatabaseUrl("postgres://ghanni:ghanni@localhost:5433/ghanni?HOST=prod.example.com")).toBe(false);
+    expect(isLocalDatabaseUrl("postgres://ghanni:ghanni@localhost:5433/ghanni?hostaddr=10.0.0.1")).toBe(false);
+    expect(isLocalDatabaseUrl("postgres://ghanni:ghanni@localhost:5433/ghanni?sslmode=disable&HostAddr=10.0.0.1")).toBe(false);
+    // Les autres paramètres ne changent pas l'hôte : acceptés.
+    expect(isLocalDatabaseUrl("postgres://ghanni:ghanni@localhost:5433/ghanni?sslmode=disable")).toBe(true);
+  });
+
+  it("refuse un autre schéma que postgres: ou postgresql: (socket:, http:…)", () => {
+    expect(isLocalDatabaseUrl("socket://localhost/var/run/postgresql?db=ghanni")).toBe(false);
+    expect(isLocalDatabaseUrl("http://localhost:5433/ghanni")).toBe(false);
+    expect(isLocalDatabaseUrl("/var/run/postgresql ghanni")).toBe(false);
+  });
+
   it("refuse une adresse vide ou illisible", () => {
     expect(isLocalDatabaseUrl("")).toBe(false);
     expect(isLocalDatabaseUrl("pas une adresse")).toBe(false);
