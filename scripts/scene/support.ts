@@ -1,6 +1,7 @@
 // Outils communs aux scripts de revue de la refonte « Scène » : scripts/screenshots-scene.ts et scripts/a11y-scene.ts.
 import { Pool } from "pg";
 import type { Browser, BrowserContext } from "@playwright/test";
+import { isLocalDatabaseUrl } from "./localDatabase";
 import { DEMO_CLUBS, DEMO_MEMBERSHIPS, DEMO_PEOPLE, DEMO_PLAYLISTS } from "../demo/demoData";
 
 export const BASE = process.env.SCENE_BASE_URL ?? "http://localhost:3000";
@@ -66,14 +67,17 @@ export async function signInAll(browser: Browser): Promise<Map<Account, SessionS
 
 /**
  * Date la première playlist de club de la démonstration (« Séance du jeudi », Les Jasmins) à ce soir 20 h 30,
- * heure de Tunis, pour que l'accueil montre « Ce soir · 20 h 30 ». Seulement si DATABASE_URL vise localhost
- * (même garde que `pnpm seed:demo`) ; sinon, l'accueil montre « modifiée … » et on le signale.
+ * heure de Tunis, pour que l'accueil montre « Ce soir · 20 h 30 ». Sans DATABASE_URL, on le signale et l'accueil
+ * montre « modifiée … ». Une DATABASE_URL dont l'hôte n'est pas local (localhost, 127.0.0.1, ::1) est refusée.
  */
 export async function dateFeaturedSession(): Promise<void> {
   const url = process.env.DATABASE_URL ?? "";
-  if (!/@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) {
-    console.warn("DATABASE_URL absente ou hors de localhost : la séance mise en avant n'est pas datée.");
+  if (!url) {
+    console.warn("DATABASE_URL absente : la séance mise en avant n'est pas datée.");
     return;
+  }
+  if (!isLocalDatabaseUrl(url)) {
+    throw new Error("DATABASE_URL ne vise pas une base locale (localhost, 127.0.0.1 ou ::1) : refus de dater la séance.");
   }
   const playlist = DEMO_PLAYLISTS.find((p) => p.club !== null);
   const club = DEMO_CLUBS.find((c) => c.slug === playlist?.club);

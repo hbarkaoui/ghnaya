@@ -2,6 +2,7 @@
 //
 // Même préparation que scripts/screenshots-scene.ts (serveur local sur SCENE_BASE_URL, défaut http://localhost:3000,
 // base remplie par pnpm seed:demo, MAIL_TRANSPORT=outbox ; limite des liens : voir l'en-tête de ce script-là).
+// Comme lui, il date la séance mise en avant à ce soir 20 h 30 si DATABASE_URL est donnée (base locale seulement).
 // Lancer avec : tsx scripts/a11y-scene.ts
 //
 // - Clavier (vraies frappes Tab, Entrée, flèches), en Coucher de soleil sombre à 375 px et clair à 1280 px, en français :
@@ -14,7 +15,7 @@
 // Code de sortie 1 s'il y a un problème.
 import { join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
-import { BASE, demoEmails, signIn } from "./scene/support";
+import { BASE, dateFeaturedSession, demoEmails, signIn } from "./scene/support";
 
 const OUT = join(process.cwd(), ".design/ghnaya/screenshots");
 const problems: string[] = [];
@@ -56,6 +57,7 @@ async function expectPath(page: Page, what: string, pattern: RegExp) {
 }
 
 async function main() {
+  await dateFeaturedSession();
   const browser = await chromium.launch();
   const state = await signIn(browser, demoEmails().membre);
 
@@ -110,7 +112,7 @@ async function main() {
     await page.getByText(/^1 \/ \d+$/).first().waitFor();
     await tabWalk(page, `Lecteur ${mode} ${width}`, 9);
     await shot("lecteur");
-    await page.getByTestId("lyrics").focus().catch(() => {});
+    await page.getByTestId("lyrics").focus();
     await page.keyboard.press("ArrowRight");
     await page.waitForURL(/\/2$/);
     await expectPath(page, "Flèche droite dans le lecteur", /\/2$/);
