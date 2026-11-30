@@ -25,6 +25,7 @@ import {
   type Direction,
 } from "@/lib/playlist/edit";
 import { DeletePlaylistForm } from "./DeletePlaylistForm";
+import { SessionAtField } from "./SessionAtField";
 import { PlaylistRow } from "./PlaylistRow";
 
 /** Une ligne de l'éditeur : la chanson, sa position, sa note, et son titre en texte simple (libellés des boutons). */
@@ -80,6 +81,8 @@ export function PlaylistEditor({
   labels,
   addSongsHref,
   viewHref,
+  isClub,
+  sessionAt,
 }: {
   playlistId: string;
   name: string;
@@ -88,6 +91,9 @@ export function PlaylistEditor({
   labels: Record<string, ReactNode>;
   addSongsHref: string;
   viewHref: string;
+  /** La date de séance n'a de sens que pour une playlist de club. */
+  isClub: boolean;
+  sessionAt: string | null;
 }) {
   const t = useTranslations("playlistPage");
   const tEditor = useTranslations("playlistPage.editor");
@@ -289,6 +295,11 @@ export function PlaylistEditor({
           </p>
         ) : null}
       </form>
+      {isClub ? (
+        <div className="mt-4">
+          <SessionAtField playlistId={playlistId} sessionAt={sessionAt} onAnnounce={setAnnouncement} />
+        </div>
+      ) : null}
       <p className="mt-3 text-sm text-ink-2">{tEditor("hint")}</p>
 
       <div className="mt-4 flex flex-wrap gap-3">

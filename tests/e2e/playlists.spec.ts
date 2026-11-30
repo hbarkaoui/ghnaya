@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./support/signIn";
 
+// L'heure saisie par l'animateur et celle que lit le membre sont dans le même fuseau.
+test.use({ timezoneId: "Africa/Tunis" });
+
 test("ajouter une chanson à une playlist de club, ouvrir le lecteur et naviguer (spec §13, parcours a)", async ({ page }) => {
   await signIn(page, "sami@example.com", "/recherche?q=habaytak");
   await page.getByRole("button", { name: /Ajouter .*Habaytak Bel Saif.* à une playlist/ }).click();
@@ -32,4 +35,21 @@ test("un membre lit la playlist de son club et la copie dans ses playlists", asy
   await expect(page.getByText("Copiée dans vos playlists.")).toBeVisible();
   await page.goto("/playlists");
   await expect(page.getByRole("link", { name: "Séance du jeudi", exact: true })).toBeVisible();
+});
+
+// Amira (et non Leïla, que clubs.spec.ts, lancé avant, fait passer à Malouf Sfax) est membre des Jasmins.
+test("l'animateur date la séance, et la date apparaît sur l'accueil d'un membre", async ({ page, browser }) => {
+  await signIn(page, "sami@example.com", "/");
+  await page.getByRole("link", { name: /Séance du jeudi/ }).first().click();
+  await page.getByRole("link", { name: "Modifier" }).click();
+  // Demain à Tunis, quel que soit le fuseau de la machine qui lance le test (en-CA : AAAA-MM-JJ).
+  const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis" }).format(new Date(Date.now() + 24 * 60 * 60 * 1000));
+  await page.getByLabel(/Date de la séance/).fill(`${tomorrow}T20:30`);
+  await expect(page.getByText("Date de la séance enregistrée.")).toBeAttached();
+
+  const other = await browser.newContext({ timezoneId: "Africa/Tunis" });
+  const member = await other.newPage();
+  await signIn(member, "amira@example.com", "/");
+  await expect(member.getByText(/Demain · 20:30/)).toBeVisible();
+  await other.close();
 });
