@@ -25,6 +25,8 @@ import { isolate } from "@/lib/text/isolate";
 import { scriptAttrs } from "@/lib/text/scriptAttrs";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 import type { ReaderEntry } from "@/types/catalog";
+import { ReaderProgress } from "./ReaderProgress";
+import { UpNext } from "./UpNext";
 import { useReaderPrefs } from "./useReaderPrefs";
 import { useSwipe } from "./useSwipe";
 import { useWakeLock } from "./useWakeLock";
@@ -54,6 +56,12 @@ type Props = {
  */
 const CONTROL =
   "inline-flex size-(--size-touch-reader) shrink-0 items-center justify-center rounded-full bg-reader-control text-reader-control-ink transition-colors duration-(--duration-fast) hover:bg-reader-control-pressed active:bg-reader-control-pressed disabled:opacity-40 focus-visible:outline-reader-focus";
+
+/** Bouton suivant : mêmes tailles et focus que CONTROL, fond d'accent plein (les classes de fond ne se superposent pas). */
+const CONTROL_ACCENT = CONTROL.replace(
+  "bg-reader-control text-reader-control-ink",
+  "bg-reader-accent text-reader-on-accent",
+).replace("hover:bg-reader-control-pressed active:bg-reader-control-pressed", "hover:brightness-110 active:brightness-95");
 
 const HINT_KEY = "ghnaya.reader.wakeHintDismissed";
 
@@ -180,6 +188,8 @@ export function ReaderShell(props: Props) {
       // l'écran, le lecteur entier défile ; les contrôles du bas ne sortent jamais hors d'atteinte.
       className="fixed inset-0 z-(--z-reader) flex flex-col overflow-y-auto overscroll-contain bg-reader-bg text-reader-ink"
     >
+      {/* Lueur d'ambiance décorative, dans le coin haut, hors de la zone des paroles. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 h-64 bg-(image:--reader-glow)" />
       <header
         className={`shrink-0 px-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 ${CONTROLS_MOTION} ${hideWhenIdle}`}
         {...hiddenProps}
@@ -222,6 +232,7 @@ export function ReaderShell(props: Props) {
             <span aria-hidden="true" className="size-(--size-touch-reader) shrink-0" />
           )}
         </div>
+        {playlist ? <ReaderProgress index={index} total={total} /> : null}
         {entry.note && noteOpen && !ended ? (
           <p
             id="reader-note"
@@ -249,6 +260,9 @@ export function ReaderShell(props: Props) {
           {ended && playlist ? (
             <section className="reader-fade flex flex-col items-center gap-4 py-12 text-center">
               <LogoMark size={72} variant="tile" />
+              <span aria-hidden="true" className="font-graphic text-7xl leading-[1.3] text-gradient">
+                {t("endWord")}
+              </span>
               <h2 className="font-display text-2xl font-semibold">{t("endTitle")}</h2>
               <p className="text-reader-ink-2">
                 {t("endBody", { count: total, n: String(total), name: isolate(playlist.name) })}
@@ -310,6 +324,14 @@ export function ReaderShell(props: Props) {
         className={`shrink-0 px-(--space-1) pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] min-[352px]:px-(--space-3) ${CONTROLS_MOTION} ${hideWhenIdle}`}
         {...hiddenProps}
       >
+        {playlist && !ended && index < total - 1 ? (
+          <UpNext
+            title={entries[index + 1].song.titleAr ?? entries[index + 1].song.titleLatin ?? ""}
+            position={index + 2}
+            total={total}
+            onNext={next}
+          />
+        ) : null}
         {modeOpen ? (
           <div id="reader-mode">
             <TranslitToggle
@@ -369,7 +391,13 @@ export function ReaderShell(props: Props) {
             </button>
           </div>
           {single ? null : (
-            <button type="button" onClick={next} disabled={ended} aria-label={t("next")} className={CONTROL}>
+            <button
+              type="button"
+              onClick={next}
+              disabled={ended}
+              aria-label={t("next")}
+              className={CONTROL_ACCENT}
+            >
               <ChevronRight aria-hidden="true" size={28} className="rtl:-scale-x-100" />
             </button>
           )}

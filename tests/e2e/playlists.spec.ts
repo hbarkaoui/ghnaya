@@ -15,9 +15,12 @@ test("ajouter une chanson à une playlist de club, ouvrir le lecteur et naviguer
   await page.getByRole("link", { name: /Habaytak/ }).click();
   await expect(page.getByText("5 / 5")).toBeVisible();
   await expect(page.getByTestId("lyrics")).toContainText("على البحر كنا نغنّي");
+  // Dernière chanson : pas de carte « À suivre ».
+  await expect(page.getByRole("button", { name: /À suivre/ })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Chanson précédente" }).click();
   await expect(page.getByText("4 / 5")).toBeVisible();
+  await expect(page.getByRole("button", { name: /À suivre · 5 \/ 5/ })).toBeVisible();
 });
 
 test("un membre lit la playlist de son club et la copie dans ses playlists", async ({ page }) => {
