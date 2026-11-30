@@ -7,14 +7,15 @@ import { Cover } from "@/components/ui/CoverArt";
 import type { Playlist } from "@/types/catalog";
 import { SessionWhenLabel } from "./SessionWhenLabel";
 
-const MAX = 5;
+/** Tuiles affichées par rail ; « Tout voir » au-delà. */
+export const RAIL_MAX = 5;
 
 /** Une tuile du rail : même largeur en défilement, une case de la grille à partir de 768 px. */
 export const RAIL_TILE = "w-28 shrink-0 snap-start md:w-auto";
 
 /**
  * Rail de pochettes (spec § 5.1, § 5.4) : défilement horizontal en mobile, grille qui passe à la ligne à partir
- * de 768 px. « Tout voir » au-delà de `max` (5). `leading` : une tuile en tête (`NewTile`, « + Nouvelle séance »).
+ * de 768 px. « Tout voir » au-delà de `max` (`RAIL_MAX`, 5). `leading` : une tuile en tête (`NewTile`, « + Nouvelle séance »).
  * Sous la tuile : le club (ou « Personnelle »), le nombre de chansons, et la date de séance s'il y en a une (§ 5.5).
  */
 export async function PlaylistRail({
@@ -24,7 +25,7 @@ export async function PlaylistRail({
   counts,
   seeAllHref,
   leading,
-  max = MAX,
+  max = RAIL_MAX,
   className = "mt-8",
   showClub = true,
 }: {

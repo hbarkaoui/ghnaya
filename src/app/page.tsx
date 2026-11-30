@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { JoinClubCard } from "@/components/home/JoinClubCard";
-import { NewTile, PlaylistRail } from "@/components/home/PlaylistRail";
+import { NewTile, PlaylistRail, RAIL_MAX } from "@/components/home/PlaylistRail";
 import { SessionHero } from "@/components/home/SessionHero";
 import { VisitorHome } from "@/components/home/VisitorHome";
 import { SearchBar } from "@/components/search/SearchBar";
@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { canEditPlaylist, clubsAnimatedBy } from "@/lib/auth/permissions";
-import { readerPositionsOf } from "@/lib/catalog/read";
+import { readerCountsOf } from "@/lib/catalog/read";
 import { clubPlaylistsOf, personalPlaylistsOf } from "@/lib/playlist/queries";
 import { featuredSession } from "@/lib/playlist/session";
 import { getCurrentUser } from "@/lib/session";
@@ -26,14 +26,15 @@ export default async function HomePage() {
   if (!user) return <VisitorHome />;
 
   const [sessions, personal] = await Promise.all([clubPlaylistsOf(user.clubSlugs), personalPlaylistsOf(user.id)]);
-  // Chansons lisibles seulement : une chanson retirée n'est pas comptée (comme sur la page de la playlist).
-  const all = [...sessions, ...personal];
-  const sizes = await Promise.all(all.map(async (p) => (await readerPositionsOf(p)).size));
-  const counts = new Map(all.map((p, i) => [p.id, sizes[i]]));
 
   // La page lit la session : elle est rendue à chaque requête, `new Date()` est bien l'heure de la visite.
   const featured = featuredSession(sessions, new Date());
   const others = sessions.filter((p) => p.id !== featured?.id);
+
+  // Chansons lisibles seulement : une chanson retirée n'est pas comptée (comme sur la page de la playlist).
+  // Seules les playlists affichées (la séance mise en avant et les premières tuiles de chaque rail), en une requête.
+  const shown = [...(featured ? [featured] : []), ...others.slice(0, RAIL_MAX), ...personal.slice(0, RAIL_MAX)];
+  const counts = await readerCountsOf(shown);
 
   // « + Nouvelle séance » : il n'y a pas d'écran de création, une playlist de club se crée sur la page du club
   // (NewPlaylistForm, ancre #nouvelle-playlist). Le club de la séance mise en avant s'il l'anime, sinon le premier animé.

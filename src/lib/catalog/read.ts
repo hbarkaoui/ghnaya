@@ -30,3 +30,12 @@ export async function readerPositionsOf(playlist: Pick<Playlist, "items">): Prom
   const published = await publishedSongIds(playlist.items.map((item) => item.songId));
   return readablePositions(playlist.items, (id) => published.has(id));
 }
+
+/**
+ * Nombre de chansons lisibles de chaque playlist, en une seule requête pour toutes (rails de l'accueil).
+ * Même compte que `readerPositionsOf(p).size`.
+ */
+export async function readerCountsOf(playlists: readonly Pick<Playlist, "id" | "items">[]): Promise<Map<string, number>> {
+  const published = await publishedSongIds([...new Set(playlists.flatMap((p) => p.items.map((item) => item.songId)))]);
+  return new Map(playlists.map((p) => [p.id, readablePositions(p.items, (id) => published.has(id)).size]));
+}

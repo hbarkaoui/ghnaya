@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
-import { getArtistPage, getSong, readerPositionsOf, songExists } from "@/lib/catalog/read";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getArtistPage, getSong, readerCountsOf, readerPositionsOf, songExists } from "@/lib/catalog/read";
 import { db } from "@/lib/db/client";
 import { songs } from "@/lib/db/schema";
 import { seedFixtures } from "../fixtures/seed";
@@ -47,6 +47,28 @@ describe("passerelle de lecture du catalogue", () => {
       [ids.get("s-sidi-mansour"), 1],
       [ids.get("s-habaytak"), 2],
     ]);
+  });
+
+  it("compte les chansons lisibles de plusieurs playlists en une seule requête", async () => {
+    const removed = ids.get("s-ala-nar")!;
+    await db.update(songs).set({ status: "removed" }).where(eq(songs.id, removed));
+    const item = (position: number, songId: string) => ({ position, songId, note: null });
+    const playlists = [
+      { id: "p1", items: [item(1, ids.get("s-sidi-mansour")!), item(2, removed), item(3, ids.get("s-habaytak")!)] },
+      { id: "p2", items: [item(1, removed), item(2, UNKNOWN_UUID)] },
+      { id: "p3", items: [item(1, ids.get("s-habaytak")!)] },
+    ];
+    const execute = vi.spyOn(db, "execute");
+    try {
+      expect([...(await readerCountsOf(playlists))]).toEqual([
+        ["p1", 2],
+        ["p2", 0],
+        ["p3", 1],
+      ]);
+      expect(execute).toHaveBeenCalledTimes(1);
+    } finally {
+      execute.mockRestore();
+    }
   });
 
   it("songExists : connue publiée ou retirée, en base seulement", async () => {
