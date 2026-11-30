@@ -4,7 +4,6 @@ import { House, Search, UserRound, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 
 type Tab = {
@@ -52,9 +51,8 @@ export type TabBarRole = "animator" | "member" | "visitor";
  * Barre de 4 onglets (IA, modèle de navigation).
  *  - En dessous de 768 px : fixée en bas de l'écran, au-dessus de la zone de sécurité.
  *  - À partir de 768 px : une barre en haut de l'écran, collante, dans la colonne de 640 px : le logo
- *    (lien vers l'accueil), puis les onglets, et sur l'Accueil la bascule de langue FR · ع au bout de la
- *    ligne. L'en-tête des pages de premier niveau (`RootHeaderBar`), qui porte le logo et la bascule en
- *    mobile, est alors masqué ; celui des pages de second niveau (retour, titre) se place dessous.
+ *    (lien vers l'accueil), puis les onglets. L'en-tête des pages de premier niveau (`RootHeaderBar`),
+ *    qui porte le logo en mobile, est alors masqué ; celui des pages de second niveau (retour, titre) se place dessous.
  * Une seule navigation dans la page, placée avant le contenu : l'ordre de lecture et de tabulation suit
  * la barre du haut, et la même navigation descend en bas de l'écran sur mobile.
  * L'onglet actif est marqué par le point d'accent et un libellé en graisse 500 ; l'ordre suit le sens de
@@ -62,14 +60,7 @@ export type TabBarRole = "animator" | "member" | "visitor";
  * Le 3e onglet s'appelle « Clubs » pour un animateur (il en a plusieurs) et « Mon club » pour un membre
  * (il n'en a qu'un) ; un visiteur voit « Clubs ».
  */
-export function TabBar({
-  role,
-  localeSwitcher,
-}: {
-  role: TabBarRole;
-  /** Bascule de langue FR · ع, montrée dans la barre du haut sur l'Accueil (à partir de 768 px). */
-  localeSwitcher?: ReactNode;
-}) {
+export function TabBar({ role }: { role: TabBarRole }) {
   const pathname = usePathname();
   const t = useTranslations();
   if (isTabBarHidden(pathname)) return null;
@@ -125,7 +116,6 @@ export function TabBar({
             })}
           </ul>
         </nav>
-        {localeSwitcher && pathname === "/" ? <div className="hidden shrink-0 md:block">{localeSwitcher}</div> : null}
       </div>
     </div>
   );

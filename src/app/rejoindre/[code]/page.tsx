@@ -49,7 +49,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[code]"
   if (!club) {
     return (
       <>
-        <PageHeader variant="root" withLocaleSwitcher />
+        <PageHeader variant="root" />
         <PageMain>
           <EmptyState
             titleAs="h1"
@@ -68,7 +68,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[code]"
 
   return (
     <>
-      <PageHeader variant="root" withLocaleSwitcher />
+      <PageHeader variant="root" />
       <PageMain>
         <section className="flex flex-col gap-5">
           <CoverBackdrop name={club.name} className="h-28 rounded-3xl">{null}</CoverBackdrop>

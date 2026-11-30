@@ -39,10 +39,9 @@ test("une requête trop courte est expliquée", async ({ page }) => {
 });
 
 test("basculer en arabe met l'interface de droite à gauche", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/moi");
   await page.getByRole("button", { name: "العربية" }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("button", { name: "ابحث" })).toBeVisible();
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });

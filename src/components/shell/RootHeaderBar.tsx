@@ -13,10 +13,9 @@ export const SUB_HEADER_CLASS = `${HEADER_CLASS} md:top-[calc(var(--size-tabbar)
 
 /**
  * En-tête des pages de premier niveau : le logo (lien vers l'accueil), et `children` en bout de ligne
- * (bascule de langue). Sans `next-intl/server` : `PageHeader` l'utilise côté serveur, et la page
+ * (avatar ou connexion). Sans `next-intl/server` : `PageHeader` l'utilise côté serveur, et la page
  * d'erreur (composant client) aussi.
- * Masqué à partir de 768 px : la barre d'onglets du haut porte alors le logo, et la bascule de langue
- * sur l'Accueil.
+ * Masqué à partir de 768 px : la barre d'onglets du haut porte alors le logo.
  */
 export function RootHeaderBar({ homeLabel, children }: { homeLabel: string; children?: ReactNode }) {
   return (

@@ -26,3 +26,13 @@ test("le choix d'un membre suit son compte sur un autre navigateur", async ({ pa
   await expect(second.locator("html")).toHaveAttribute("data-ambiance", "sidi_bou_said");
   await other.close();
 });
+
+test("l'encart de découverte sur Moi ne s'affiche qu'une fois", async ({ page }) => {
+  await signIn(page, "decouverte@example.com", "/moi");
+  await expect(page.getByText("Nouvelle ambiance : Sidi Bou Saïd")).toBeVisible();
+  await page.getByRole("button", { name: "Fermer" }).click();
+  await expect(page.getByText("Nouvelle ambiance : Sidi Bou Saïd")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("Nouvelle ambiance : Sidi Bou Saïd")).toHaveCount(0);
+});

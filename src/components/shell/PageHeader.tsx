@@ -2,11 +2,10 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BackLink } from "./BackLink";
-import { LocaleSwitcher } from "./LocaleSwitcher";
 import { RootHeaderBar, SUB_HEADER_CLASS } from "./RootHeaderBar";
 
 type Props =
-  | { variant: "root"; withLocaleSwitcher?: boolean }
+  | { variant: "root" }
   | {
       variant: "sub";
       /** Titre de la page (son h1). Absent quand la page porte elle-même un grand titre (fiche chanson). */
@@ -21,7 +20,7 @@ const BACK_CLASS =
 
 /**
  * En-tête de page.
- *  - root : pages de premier niveau (onglets) — logo, et bascule de langue sur l'Accueil.
+ *  - root : pages de premier niveau (onglets) — logo.
  *  - sub  : pages de second niveau — bouton retour et titre (le h1 de la page).
  */
 export async function PageHeader(props: Props) {
@@ -29,7 +28,7 @@ export async function PageHeader(props: Props) {
 
   if (props.variant === "root") {
     return (
-      <RootHeaderBar homeLabel={t("app.name")}>{props.withLocaleSwitcher ? <LocaleSwitcher /> : null}</RootHeaderBar>
+      <RootHeaderBar homeLabel={t("app.name")} />
     );
   }
 

@@ -43,7 +43,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <PageHeader variant="root" withLocaleSwitcher />
+      <PageHeader variant="root" />
       <PageMain>
         <h1 className="sr-only">{t("title")}</h1>
         <SearchBar />
@@ -102,7 +102,7 @@ async function VisitorHome() {
 
   return (
     <>
-      <PageHeader variant="root" withLocaleSwitcher />
+      <PageHeader variant="root" />
       <PageMain>
         <section className="flex flex-col items-center gap-4 pt-6 text-center">
           <LogoMark size={80} variant="tile" />

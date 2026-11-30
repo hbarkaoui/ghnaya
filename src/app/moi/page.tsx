@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { signOut } from "@/app/actions/account";
 import { Cover } from "@/components/ui/CoverArt";
+import { AppearanceDiscover } from "@/components/me/AppearanceDiscover";
 import { MenuAction, MenuControl, MenuLink, MenuList } from "@/components/me/MenuList";
 import { SignInInvite } from "@/components/me/SignInInvite";
 import { LocaleSwitcher } from "@/components/shell/LocaleSwitcher";
@@ -48,6 +49,7 @@ export default async function MePage({ searchParams }: PageProps<"/moi">) {
         </section>
 
         <div className="mt-8 flex flex-col gap-6">
+          <AppearanceDiscover />
           <MenuList>
             <MenuLink href="/playlists" Icon={ListMusic} label={t("myPlaylists")} flipIcon />
             <MenuLink
