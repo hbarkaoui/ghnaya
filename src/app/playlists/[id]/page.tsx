@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { SessionWhenLabel } from "@/components/home/SessionWhenLabel";
 import { CopyPlaylistButton } from "@/components/playlist/CopyPlaylistButton";
 import { PlaylistEditor, type EditorRow } from "@/components/playlist/PlaylistEditor";
+import { ShareButton } from "@/components/song/ShareButton";
 import { PlaylistRow } from "@/components/playlist/PlaylistRow";
 import { PlaylistSongLabel } from "@/components/playlist/PlaylistSongLabel";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -108,9 +109,13 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader variant="sub" backHref={backHref} backToHistory />
       <PageMain>
-        {/* Tout le texte est dans la moitié basse, sous le voile de la pochette (contraste). */}
-        <CoverBackdrop name={playlist.name} className="min-h-40 rounded-xl p-4">
-          <div className="min-w-0">
+        {/* Le voile uniforme --hero-scrim tient le contraste du texte blanc sur tous les dégradés ; la hauteur est sur ce bloc, pas sur la pochette. */}
+        <CoverBackdrop name={playlist.name} className="rounded-xl">
+          <div
+            className="flex min-h-40 w-full min-w-0 items-end p-4"
+            style={{ backgroundImage: "var(--hero-scrim)" }}
+          >
+           <div className="min-w-0">
             {/* Le sens d'écriture est sur le fragment : le titre reste aligné sur l'interface (à droite en arabe). */}
             <h1 className="font-display text-2xl leading-snug font-bold text-balance break-words">
               <Bidi>{playlist.name}</Bidi>
@@ -129,6 +134,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
               <span aria-hidden="true"> · </span>
               {t("playlists.songCount", { count, n: String(count) })}
             </p>
+           </div>
           </div>
         </CoverBackdrop>
 
@@ -151,6 +157,9 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
               </div>
             ) : null}
             {canCopy ? <CopyPlaylistButton playlistId={playlist.id} /> : null}
+            <div>
+              <ShareButton title={playlist.name} />
+            </div>
           </div>
         ) : null}
 

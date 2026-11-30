@@ -27,8 +27,15 @@ export function SessionAtField({
   const id = useId();
   const [value, setValue] = useState(toLocalInput(sessionAt));
   const [error, setError] = useState(false);
+  // Une date est enregistrée tant que le bouton ne l'a pas effacée, même si le champ est à moitié vidé.
+  const [saved, setSaved] = useState(sessionAt !== null);
 
-  async function save(next: string) {
+  async function save(next: string, explicitClear = false) {
+    // Un champ à moitié vidé (un segment effacé) donne "" : ce n'est pas une demande d'effacement, seul le bouton efface.
+    if (!next && !explicitClear) {
+      setValue(next);
+      return;
+    }
     setValue(next);
     // new Date("2026-12-04T20:30") est lu dans le fuseau du téléphone : l'heure saisie est l'heure locale.
     // Saisie incomplète (champ en cours de remplissage) : valeur vide ou date invalide, rien à enregistrer.
@@ -36,6 +43,7 @@ export function SessionAtField({
     if (date && Number.isNaN(date.getTime())) return;
     const result = await setSessionAtAction(playlistId, date ? date.toISOString() : "");
     setError(!result.ok);
+    if (result.ok) setSaved(date !== null);
     if (result.ok) onAnnounce(t(next ? "sessionAtSaved" : "sessionAtCleared"));
   }
 
@@ -54,8 +62,8 @@ export function SessionAtField({
           aria-describedby={`${id}-hint`}
           className={FIELD}
         />
-        {value ? (
-          <button type="button" onClick={() => void save("")} className="min-h-11 shrink-0 rounded-full px-4 text-sm font-medium text-link">
+        {value || saved ? (
+          <button type="button" onClick={() => void save("", true)} className="min-h-11 shrink-0 rounded-full px-4 text-sm font-medium text-link">
             {t("sessionAtClear")}
           </button>
         ) : null}

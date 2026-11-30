@@ -46,6 +46,10 @@ test("l'animateur date la séance, et la date apparaît sur l'accueil d'un membr
   const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis" }).format(new Date(Date.now() + 24 * 60 * 60 * 1000));
   await page.getByLabel(/Date de la séance/).fill(`${tomorrow}T20:30`);
   await expect(page.getByText("Date de la séance enregistrée.")).toBeAttached();
+  // Vider le champ à la main n'efface pas la date : seul le bouton le fait.
+  await page.getByLabel(/Date de la séance/).fill("");
+  await expect(page.getByRole("button", { name: "Effacer la date" })).toBeVisible();
+  await expect(page.getByText("Date de la séance effacée.")).toHaveCount(0);
 
   const other = await browser.newContext({ timezoneId: "Africa/Tunis" });
   const member = await other.newPage();
