@@ -1,4 +1,4 @@
-import { ListMusic, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Cover } from "@/components/ui/CoverArt";
@@ -7,7 +7,7 @@ import { readerPositionsOf } from "@/lib/catalog/read";
 import type { Playlist } from "@/types/catalog";
 
 /**
- * Carte de playlist : couverture du club (ou tuile « personnelle »), nom, club et nombre de chansons,
+ * Carte de playlist (listes /playlists et /clubs) : pochette de la playlist, nom, club et nombre de chansons,
  * et le bouton « Lire » qui ouvre directement le lecteur sur la première chanson.
  * Toute la carte mène à la playlist ; le bouton « Lire » reste une cible distincte.
  */
@@ -17,14 +17,9 @@ export async function PlaylistCard({ playlist }: { playlist: Playlist }) {
   const count = (await readerPositionsOf(playlist)).size;
 
   return (
-    <li className="relative flex flex-wrap items-center gap-3 rounded-lg border border-line-subtle bg-card p-3 transition-colors duration-(--duration-fast) hover:bg-well">
-      {playlist.club ? (
-        <Cover name={playlist.club.name} size="md" />
-      ) : (
-        <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-lg bg-well text-ink-2" aria-hidden="true">
-          <ListMusic className="size-7 rtl:-scale-x-100" />
-        </span>
-      )}
+    <li className="relative flex flex-wrap items-center gap-3 rounded-lg bg-card p-3 transition-colors duration-(--duration-fast) hover:bg-well">
+      {/* Même pochette que la tuile de l'accueil : elle naît du nom de la playlist. */}
+      <Cover name={playlist.name} size="md" />
       {/* basis-32 + flex-wrap : quand le texte est agrandi (200 %), « Lire » passe à la ligne au lieu
           d'écraser le nom et de sortir de la carte. */}
       <div className="min-w-0 grow basis-32">

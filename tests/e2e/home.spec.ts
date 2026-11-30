@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+import { signIn } from "./support/signIn";
+
+// Amira est membre des Jasmins (DEMO_MEMBERSHIPS), et aucun autre parcours ne touche à son compte ni aux playlists
+// des Jasmins avant celui-ci. Leïla ne convient pas : clubs.spec.ts, lancé avant, la fait passer à Malouf Sfax.
+// Sans date de séance dans la démonstration, la séance mise en avant est la plus récemment modifiée des Jasmins :
+// « Séance du jeudi », 12 chansons.
+test("un membre chante la séance mise en avant en un toucher", async ({ page }) => {
+  await signIn(page, "amira@example.com", "/");
+  // La carte est une région étiquetée par le nom de la playlist (aria-labelledby).
+  const hero = page.getByRole("region", { name: "Séance du jeudi" });
+  await expect(hero).toBeVisible();
+  // Membre : « Voir la playlist », pas « Modifier ».
+  await expect(hero.getByRole("link", { name: "Voir la playlist" })).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Modifier" })).toHaveCount(0);
+  // Les autres séances du club, en pochettes.
+  await expect(page.getByRole("region", { name: "Autres séances" }).getByRole("link", { name: /Soirée de printemps/ })).toBeVisible();
+
+  await hero.getByRole("link", { name: "Chanter" }).click();
+  await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
+});
+
+test("un animateur modifie la séance mise en avant et peut en créer une", async ({ page }) => {
+  await signIn(page, "sami@example.com", "/");
+  const hero = page.getByRole("region", { name: "Séance du jeudi" });
+  await expect(hero.getByRole("link", { name: "Modifier" })).toHaveAttribute("href", /^\/playlists\/[0-9a-f-]+\?edition=1$/);
+  await expect(page.getByRole("link", { name: "Nouvelle séance" })).toHaveAttribute("href", "/clubs/les-jasmins#nouvelle-playlist");
+});
+
+test("un visiteur voit la recherche et l'invitation à se connecter", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Les paroles pour chanter ensemble" })).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion?retour=/");
+});

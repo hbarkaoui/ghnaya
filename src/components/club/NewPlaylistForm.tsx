@@ -10,9 +10,12 @@ import { StatusNotice } from "@/components/ui/StatusNotice";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, FIELD, FIELD_ERROR, LABEL } from "@/components/ui/styles";
 import { nameErrorMessage } from "./nameError";
 
+const ANCHOR = "nouvelle-playlist";
+
 /**
  * « Nouvelle playlist » d'un club, pour son animateur : un bouton qui ouvre un petit formulaire (le nom).
  * La playlist créée apparaît en tête de la liste ; on l'ouvre ensuite pour ajouter des chansons.
+ * Ancre `#nouvelle-playlist` : la tuile « + Nouvelle séance » de l'accueil y mène (marge sous l'en-tête collant).
  */
 export function NewPlaylistForm({ slug }: { slug: string }) {
   const t = useTranslations("clubs");
@@ -30,7 +33,7 @@ export function NewPlaylistForm({ slug }: { slug: string }) {
 
   if (!open) {
     return (
-      <div className="flex flex-col gap-3">
+      <div id={ANCHOR} className="flex scroll-mt-20 flex-col gap-3">
         {state?.done ? <StatusNotice>{t("playlists.created", { name: state.done })}</StatusNotice> : null}
         <button type="button" onClick={() => setOpen(true)} className={`${BUTTON_SECONDARY} self-start`}>
           <Plus aria-hidden="true" className="size-4" />
@@ -41,7 +44,7 @@ export function NewPlaylistForm({ slug }: { slug: string }) {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3 rounded-lg border border-line-subtle bg-card p-4">
+    <form id={ANCHOR} action={action} className="flex scroll-mt-20 flex-col gap-3 rounded-lg border border-line-subtle bg-card p-4">
       <label htmlFor="playlist-name" className={LABEL}>
         {t("playlists.nameLabel")}
       </label>
