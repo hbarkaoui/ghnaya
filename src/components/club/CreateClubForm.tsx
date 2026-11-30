@@ -22,7 +22,7 @@ export function CreateClubForm() {
   return (
     <form action={action} className="flex flex-col gap-5">
       {preview ? (
-        <CoverBackdrop name={preview} className="h-28 rounded-3xl">{null}</CoverBackdrop>
+        <CoverBackdrop name={preview} className="h-28 rounded-xl" />
       ) : (
         <div aria-hidden="true" className="h-28 rounded-xl border border-dashed border-line bg-well" />
       )}

@@ -14,4 +14,12 @@ describe("pushRecent", () => {
   it("ignore une requête vide", () => {
     expect(pushRecent(["x"], "   ")).toEqual(["x"]);
   });
+
+  it("ignore une requête de moins de 2 lettres (trop courte pour une recherche)", () => {
+    expect(pushRecent(["ya lalla"], "a")).toEqual(["ya lalla"]);
+    expect(pushRecent(["ya lalla"], " ع ")).toEqual(["ya lalla"]);
+    expect(pushRecent(["ya lalla"], "a!")).toEqual(["ya lalla"]);
+    expect(pushRecent([], "3la")).toEqual(["3la"]);
+    expect(pushRecent([], "يا")).toEqual(["يا"]);
+  });
 });

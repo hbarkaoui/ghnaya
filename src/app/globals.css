@@ -131,8 +131,8 @@
   margin-inline: calc((100% - min(100vw - 4rem, var(--max-width-wide))) / 2);
 }
 
-/* Token de composant : filet intérieur des couvertures de club, pour qu'une couverture indigo ou jasmin
-   reste détachée d'une carte de même couleur (indigo sur carte sombre, jasmin sur carte claire). */
+/* Token de composant : filet intérieur des pochettes (Cover), pour qu'une pochette garde un bord net sur la page
+   ou sur une carte, en clair comme en sombre, dans les deux ambiances (Coucher de soleil, Sidi Bou Saïd). */
 :root,
 [data-theme="light"] {
   --cover-ring: rgba(23, 21, 28, 0.08);

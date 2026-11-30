@@ -30,7 +30,7 @@ export function NameForm({ name }: { name: string }) {
           <Bidi>{shown}</Bidi>
           {state?.done ? <span role="status" className="sr-only"> {t("nameSaved")}</span> : null}
         </span>
-        <button type="button" onClick={() => setEditing(true)} className="min-h-11 rounded-md px-3 font-medium text-link">
+        <button type="button" onClick={() => setEditing(true)} className="min-h-11 rounded-full px-3 font-medium text-link">
           {t("editName")}
         </button>
       </div>

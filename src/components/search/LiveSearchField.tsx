@@ -40,17 +40,27 @@ export function LiveSearchField({
   }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const rememberTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Dernière requête mise dans l'adresse par ce champ : un autre changement de `?q=` vient d'ailleurs. */
+  const pushed = useRef(defaultValue);
 
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-      clearTimeout(rememberTimer.current);
-    },
-    [],
-  );
+  /** Annule la mise à jour de l'adresse en attente : elle écraserait un choix fait ailleurs (pastille, récente). */
+  function cancelPending() {
+    clearTimeout(timer.current);
+    clearTimeout(rememberTimer.current);
+  }
+
+  useEffect(() => cancelPending, []);
+
+  // `?q=` changé ailleurs (pastille, récente, retour arrière) : la frappe en attente ne doit pas l'écraser.
+  useEffect(() => {
+    if (defaultValue !== pushed.current) {
+      cancelPending();
+      pushed.current = defaultValue;
+    }
+  }, [defaultValue]);
 
   function remember(q: string) {
-    if (q.trim()) writeRecent(pushRecent(readRecent(), q));
+    writeRecent(pushRecent(readRecent(), q));
   }
 
   function onChange(next: string) {
@@ -58,6 +68,7 @@ export function LiveSearchField({
     clearTimeout(timer.current);
     clearTimeout(rememberTimer.current);
     timer.current = setTimeout(() => {
+      pushed.current = next;
       startTransition(() => router.replace(searchHref({ q: next, dialect }), { scroll: false }));
     }, DEBOUNCE_MS);
     rememberTimer.current = setTimeout(() => remember(next), REMEMBER_MS);
@@ -67,7 +78,11 @@ export function LiveSearchField({
     <Form
       action="/recherche"
       role="search"
-      onSubmit={() => remember(value)}
+      onSubmit={() => {
+        cancelPending();
+        pushed.current = value;
+        remember(value);
+      }}
       className="flex h-14 items-stretch gap-1 rounded-md bg-card p-1 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus"
     >
       <label htmlFor="search-q" className="sr-only">
@@ -83,6 +98,7 @@ export function LiveSearchField({
         onChange={(e) => onChange(e.target.value)}
         onBlur={() => {
           setFocused(false);
+          cancelPending();
           remember(value);
         }}
         placeholder={t("placeholder")}

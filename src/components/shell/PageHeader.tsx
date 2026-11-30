@@ -1,10 +1,11 @@
-import { ChevronLeft, LogIn } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/ui/Avatar";
 import { getCurrentUser } from "@/lib/session";
 import { BackLink } from "./BackLink";
 import { RootHeaderBar, SUB_HEADER_CLASS } from "./RootHeaderBar";
+import { SignInLink } from "./SignInLink";
 
 type Props =
   | { variant: "root" }
@@ -22,7 +23,8 @@ const BACK_CLASS =
 
 /**
  * En-tête de page.
- *  - root : pages de premier niveau (onglets) — logo, et l'avatar (lien vers Moi) ou « Se connecter ».
+ *  - root : pages de premier niveau (onglets) — logo, et l'avatar (lien vers Moi) ou « Se connecter »
+ *    (qui ramène à la page courante).
  *  - sub  : pages de second niveau — bouton retour et titre (le h1 de la page).
  */
 export async function PageHeader(props: Props) {
@@ -37,13 +39,7 @@ export async function PageHeader(props: Props) {
             <Avatar name={user.name} size="sm" />
           </Link>
         ) : (
-          <Link
-            href="/connexion?retour=/"
-            className="-me-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-link hover:bg-well"
-          >
-            <LogIn aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-            {t("home.signIn")}
-          </Link>
+          <SignInLink label={t("home.signIn")} />
         )}
       </RootHeaderBar>
     );

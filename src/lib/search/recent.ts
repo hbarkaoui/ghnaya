@@ -4,9 +4,13 @@ export const RECENT_KEY = "ghnaya.search.recent";
 
 const key = (q: string) => q.trim().replace(/\s+/g, " ").toLocaleLowerCase();
 
+/** Une recherche se lance à partir de 2 lettres ou chiffres (« Tapez au moins 2 lettres ») : en deçà, rien à retenir. */
+const MIN_LETTERS = 2;
+const letters = (q: string) => q.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+
 export function pushRecent(list: string[], query: string): string[] {
   const q = query.trim().replace(/\s+/g, " ");
-  if (!q) return list;
+  if (letters(q) < MIN_LETTERS) return list;
   return [q, ...list.filter((item) => key(item) !== key(q))].slice(0, RECENT_MAX);
 }
 

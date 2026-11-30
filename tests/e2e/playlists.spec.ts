@@ -54,6 +54,8 @@ test("l'animateur date la séance, et la date apparaît sur l'accueil d'un membr
   const other = await browser.newContext({ timezoneId: "Africa/Tunis" });
   const member = await other.newPage();
   await signIn(member, "amira@example.com", "/");
-  await expect(member.getByText(/Demain · 20:30/)).toBeVisible();
+  // « 20 h 30 » (spec § 5.1), espaces insécables. Le libellé est calculé après l'hydratation : délai large,
+  // un premier lancement à froid a déjà dépassé les 5 s par défaut.
+  await expect(member.getByText(/Demain · 20\sh\s30/)).toBeVisible({ timeout: 15_000 });
   await other.close();
 });

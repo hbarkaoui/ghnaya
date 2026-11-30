@@ -186,10 +186,11 @@ export function ReaderShell(props: Props) {
       data-reader-size={prefs.size}
       // overflow-y-auto : en dernier recours, quand le texte agrandi rend l'en-tête et les contrôles plus hauts que
       // l'écran, le lecteur entier défile ; les contrôles du bas ne sortent jamais hors d'atteinte.
-      className="fixed inset-0 z-(--z-reader) flex flex-col overflow-y-auto overscroll-contain bg-reader-bg text-reader-ink"
+      // isolate : contexte d'empilement propre, pour que la lueur (-z-10) passe sous le texte sans sortir du lecteur.
+      className="fixed inset-0 isolate z-(--z-reader) flex flex-col overflow-y-auto overscroll-contain bg-reader-bg text-reader-ink"
     >
-      {/* Lueur d'ambiance décorative, dans le coin haut, hors de la zone des paroles. */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 h-64 bg-(image:--reader-glow)" />
+      {/* Lueur d'ambiance décorative, dans le coin haut : derrière l'en-tête et les paroles, qu'elle ne teinte pas. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-64 bg-(image:--reader-glow)" />
       <header
         className={`shrink-0 px-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 ${CONTROLS_MOTION} ${hideWhenIdle}`}
         {...hiddenProps}

@@ -11,11 +11,14 @@ const PRIMARY = "inline-flex min-h-11 flex-1 items-center justify-center gap-2 r
 // Secondaire : un filet blanc, sans fond (un fond blanc translucide éclaircirait le voile sous le texte).
 const SECONDARY =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 font-medium ring-1 ring-white/70 ring-inset hover:ring-2 hover:ring-white";
+// « Chanter » désactivé (playlist vide) : texte blanc plein (le voile tient le contraste), filet en tirets, sans fond.
+const DISABLED =
+  "inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-dashed border-white/70 px-4 font-medium";
 
 /**
  * Carte de la séance mise en avant (spec § 5.1) : dégradé de l'ambiance, filigrane « غناية », club et date,
  * Chanter (lecteur, position 1) et Voir la playlist, ou Modifier pour qui peut la modifier.
- * Une playlist vide n'a pas « Chanter » : le bouton secondaire devient l'action principale (spec § 5.2).
+ * Pour une playlist vide, « Chanter » est désactivé et le bouton secondaire devient l'action principale (spec § 5.2).
  * --hero-scrim, en première couche, couvre toute la carte : c'est lui qui tient le contraste du blanc (spec § 12).
  */
 export async function SessionHero({ playlist, count, canEdit }: { playlist: Playlist; count: number; canEdit: boolean }) {
@@ -60,7 +63,12 @@ export async function SessionHero({ playlist, count, canEdit }: { playlist: Play
               <Play aria-hidden="true" className="size-4 rtl:-scale-x-100" />
               {t("home.sing")}
             </Link>
-          ) : null}
+          ) : (
+            <button type="button" disabled aria-disabled="true" className={DISABLED}>
+              <Play aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+              {t("home.sing")}
+            </button>
+          )}
           <Link
             href={`/playlists/${playlist.id}${canEdit ? "?edition=1" : ""}`}
             className={count > 0 ? SECONDARY : PRIMARY}

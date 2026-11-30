@@ -51,7 +51,7 @@ export function MagicLinkForm({ retour }: { retour: string }) {
           placeholder={t("emailPlaceholder")}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${ERROR_ID} ${HINT_ID}` : HINT_ID}
-          className="h-12 w-full rounded-md border border-line bg-card px-3 text-base text-ink placeholder:text-ink-3 read-only:text-ink-2 aria-invalid:border-error"
+          className="h-12 w-full rounded-md border border-line bg-card px-4 text-base text-ink placeholder:text-ink-3 read-only:text-ink-2 aria-invalid:border-error"
         />
         <div aria-live="polite">
           {error ? (

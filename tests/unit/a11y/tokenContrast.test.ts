@@ -102,7 +102,7 @@ describe("cohérence des tokens", () => {
 
   it("dans le lecteur, l'anneau de focus par défaut prend la couleur de focus du lecteur", () => {
     // Un élément du lecteur sans classe focus-visible:outline-reader-focus (zone des paroles, qui défile)
-    // garde l'anneau global : il doit être safran sur le fond indigo, bleu sur le fond jasmin.
+    // garde l'anneau global : il doit prendre la couleur de focus du lecteur, sombre comme clair, dans chaque ambiance.
     expect(scopes.reader["--color-border-focus"]).toBe(scopes.reader["--reader-focus"]);
     expect(scopes.readerLight["--color-border-focus"]).toBe(scopes.readerLight["--reader-focus"]);
   });

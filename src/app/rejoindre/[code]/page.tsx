@@ -71,7 +71,7 @@ export default async function JoinPage({ params }: PageProps<"/rejoindre/[code]"
       <PageHeader variant="root" />
       <PageMain>
         <section className="flex flex-col gap-5">
-          <CoverBackdrop name={club.name} className="h-28 rounded-3xl">{null}</CoverBackdrop>
+          <CoverBackdrop name={club.name} className="h-28 rounded-xl" />
           <div>
             <p className="text-sm font-medium text-ink-2">{t("join.invitedTo")}</p>
             <h1 className="mt-1 font-display text-2xl leading-snug font-semibold">

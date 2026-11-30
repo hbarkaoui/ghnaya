@@ -59,7 +59,7 @@ const ICON_BUTTON =
 // unicode-bidi: plaintext : le sens suit le texte saisi (arabe ou latin), et un champ vide garde celui
 // de l'interface (avec dir="auto", un champ vide passerait de gauche à droite, texte indicatif compris).
 const FIELD =
-  "h-11 w-full rounded-md border border-line bg-well px-3 text-base text-ink [unicode-bidi:plaintext] placeholder:text-ink-3 aria-invalid:border-error";
+  "h-11 w-full rounded-md border border-line bg-well px-4 text-base text-ink [unicode-bidi:plaintext] placeholder:text-ink-3 aria-invalid:border-error";
 
 /**
  * Mode édition d'une playlist (IA, parcours 3) : renommage, ↑ / ↓, note écrite dans la ligne, retrait

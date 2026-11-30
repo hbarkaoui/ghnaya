@@ -2,7 +2,7 @@ import { MessageSquareText, PencilLine, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { SessionWhenLabel } from "@/components/home/SessionWhenLabel";
 import { CopyPlaylistButton } from "@/components/playlist/CopyPlaylistButton";
@@ -59,7 +59,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
   if (!found) notFound();
   const { playlist, user } = found;
 
-  const [t, locale, format] = await Promise.all([getTranslations(), getLocale(), getFormatter()]);
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   const canEdit = canEditPlaylist(user, playlist);
   const editing = canEdit && edition === "1";
   const viewHref = `/playlists/${playlist.id}`;
@@ -111,30 +111,22 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
       <PageMain>
         {/* Le voile uniforme --hero-scrim tient le contraste du texte blanc sur tous les dégradés ; la hauteur est sur ce bloc, pas sur la pochette. */}
         <CoverBackdrop name={playlist.name} className="rounded-xl">
-          <div
-            className="flex min-h-40 w-full min-w-0 items-end p-4"
-            style={{ backgroundImage: "var(--hero-scrim)" }}
-          >
-           <div className="min-w-0">
-            {/* Le sens d'écriture est sur le fragment : le titre reste aligné sur l'interface (à droite en arabe). */}
-            <h1 className="font-display text-2xl leading-snug font-bold text-balance break-words">
-              <Bidi>{playlist.name}</Bidi>
-            </h1>
-            <p className="mt-1 text-sm font-medium">
-              <Bidi>{playlist.club ? playlist.club.name : t("playlists.personal")}</Bidi>
-              {playlist.club && playlist.sessionAt ? (
-                <>
-                  <span aria-hidden="true"> · </span>
-                  <SessionWhenLabel
-                    iso={playlist.sessionAt}
-                    fallback={format.dateTime(new Date(playlist.sessionAt), { day: "numeric", month: "short", timeZone: "UTC" })}
-                  />
-                </>
-              ) : null}
-              <span aria-hidden="true"> · </span>
-              {t("playlists.songCount", { count, n: String(count) })}
-            </p>
-           </div>
+          <div className="flex min-h-40 w-full min-w-0 items-end p-4" style={{ backgroundImage: "var(--hero-scrim)" }}>
+            <div className="min-w-0">
+              {/* Le sens d'écriture est sur le fragment : le titre reste aligné sur l'interface (à droite en arabe). */}
+              <h1 className="font-display text-2xl leading-snug font-bold text-balance break-words">
+                <Bidi>{playlist.name}</Bidi>
+              </h1>
+              <p className="mt-1 text-sm font-medium">
+                <Bidi>{playlist.club ? playlist.club.name : t("playlists.personal")}</Bidi>
+                {/* Date après l'hydratation seulement (fuseau du téléphone), séparateur compris. */}
+                {playlist.club && playlist.sessionAt ? (
+                  <SessionWhenLabel iso={playlist.sessionAt} fallback="" before={<span aria-hidden="true"> · </span>} />
+                ) : null}
+                <span aria-hidden="true"> · </span>
+                {t("playlists.songCount", { count, n: String(count) })}
+              </p>
+            </div>
           </div>
         </CoverBackdrop>
 

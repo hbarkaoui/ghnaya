@@ -4,6 +4,8 @@ import { signIn } from "./support/signIn";
 test("rejoindre un club par son lien d'invitation (spec §13, parcours c)", async ({ page }) => {
   await page.goto("/rejoindre/nghw5ntz7a");
   await expect(page.getByRole("heading", { level: 1, name: "Nghanniw" })).toBeVisible();
+  // « Se connecter » de l'en-tête ramène aussi à l'invitation.
+  await expect(page.getByRole("link", { name: "Se connecter", exact: true })).toHaveAttribute("href", "/connexion?retour=/rejoindre/nghw5ntz7a");
   await page.getByRole("link", { name: "Se connecter pour rejoindre" }).click();
 
   await page.getByLabel("Adresse e-mail").fill("nour@example.com");

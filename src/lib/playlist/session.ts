@@ -39,3 +39,14 @@ export function sessionWhen(sessionAt: Date, now: Date): SessionWhen {
   if (days <= 6) return { kind: "weekday", time: sessionAt };
   return { kind: "date", time: sessionAt };
 }
+
+/** Heure d'une séance à la française (spec § 5.1) : « 20 h 30 », « 9 h 05 », avec des espaces insécables. */
+export function frenchClock(at: Date, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat("fr", { hour: "numeric", minute: "2-digit", hourCycle: "h23", timeZone }).formatToParts(at);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("hour")} h ${part("minute")}`;
+}
+
+/** Majuscule à la première lettre (le jour en tête de ligne : « Jeudi · 20 h 30 ») ; sans effet sur l'arabe. */
+export const capitalizeFirst = (text: string, locale: string): string =>
+  text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);

@@ -147,7 +147,7 @@ function SheetBody({
         >
           <span
             aria-hidden="true"
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-dashed border-line"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-dashed border-line"
           >
             <Plus className="size-5" />
           </span>
@@ -176,7 +176,7 @@ function SheetBody({
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-well text-ink-2"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-well text-ink-2"
                     >
                       <ListMusic className="size-5 rtl:-scale-x-100" />
                     </span>
@@ -283,7 +283,7 @@ function QuickCreate({
   }
 
   const field =
-    "mt-1.5 h-11 w-full rounded-md border border-line bg-card px-3 text-base text-ink placeholder:text-ink-3";
+    "mt-1.5 h-11 w-full rounded-md border border-line bg-card px-4 text-base text-ink placeholder:text-ink-3";
 
   return (
     <form onSubmit={submit} noValidate className="rounded-lg border border-line-subtle bg-page p-3">

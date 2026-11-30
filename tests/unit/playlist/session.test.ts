@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { featuredSession, sessionWhen } from "@/lib/playlist/session";
+import { capitalizeFirst, featuredSession, frenchClock, sessionWhen } from "@/lib/playlist/session";
 import type { Playlist } from "@/types/catalog";
 
 const playlist = (id: string, updatedAt: string, sessionAt: string | null = null): Playlist => ({
@@ -55,5 +55,26 @@ describe("sessionWhen", () => {
 
   it("dit « passée » au-delà de 3 h", () => {
     expect(sessionWhen(new Date("2026-12-03T10:00:00Z"), NOW)).toEqual({ kind: "past" });
+  });
+});
+
+describe("frenchClock (spec § 5.1 : « 20 h 30 »)", () => {
+  const nbsp = "\u00a0";
+  it("écrit l'heure à la française, avec des espaces insécables", () => {
+    expect(frenchClock(new Date("2026-12-03T20:30:00Z"), "UTC")).toBe(`20${nbsp}h${nbsp}30`);
+    expect(frenchClock(new Date("2026-12-03T09:05:00Z"), "UTC")).toBe(`9${nbsp}h${nbsp}05`);
+    expect(frenchClock(new Date("2026-12-03T00:00:00Z"), "UTC")).toBe(`0${nbsp}h${nbsp}00`);
+  });
+
+  it("suit le fuseau donné", () => {
+    expect(frenchClock(new Date("2026-12-03T19:30:00Z"), "Africa/Tunis")).toBe(`20${nbsp}h${nbsp}30`);
+  });
+});
+
+describe("capitalizeFirst", () => {
+  it("met une majuscule au jour en tête de ligne, et laisse l'arabe tel quel", () => {
+    expect(capitalizeFirst("jeudi", "fr")).toBe("Jeudi");
+    expect(capitalizeFirst("الخميس", "ar")).toBe("الخميس");
+    expect(capitalizeFirst("", "fr")).toBe("");
   });
 });

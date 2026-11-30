@@ -26,7 +26,7 @@ export interface ControlAria {
 
 /** Classes du contrôle (champ, zone de saisie, liste) : 16 px minimum, pour que iOS ne zoome pas. */
 export const CONTROL_CLASS =
-  "w-full rounded-md border border-line bg-well px-3 text-base text-ink placeholder:text-ink-3 transition-colors duration-(--duration-fast) aria-invalid:border-2 aria-invalid:border-error";
+  "w-full rounded-md border border-line bg-well px-4 text-base text-ink placeholder:text-ink-3 transition-colors duration-(--duration-fast) aria-invalid:border-2 aria-invalid:border-error";
 
 export function useFieldIds(id: string | undefined, hint: unknown, error: unknown) {
   const generated = useId();
