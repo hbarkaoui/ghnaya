@@ -134,6 +134,23 @@ describe("contrastes des tokens : texte blanc sur les pochettes, sous le voile",
   });
 });
 
+describe("contrastes des tokens : texte blanc sur --gradient-hero, sous --hero-scrim", () => {
+  it.each([
+    ["Coucher de soleil", "light"],
+    ["Sidi Bou Saïd", "sbsLight"],
+  ] as const)("%s : chaque couleur du dégradé, assombrie par le voile uniforme, ≥ 4,5:1", (_name, key) => {
+    const scope = scopes[key];
+    const a = parseColor(scopes.light["--hero-scrim"].match(/rgba\([^)]*\)/)![0]).a;
+    const colors = [...scope["--gradient-hero"].matchAll(/#[0-9a-f]{6}/gi)];
+    expect(colors).toHaveLength(4);
+    for (const [hex] of colors) {
+      const { r, g, b } = parseColor(hex);
+      const ratio = contrastRatio("#FFFFFF", { r: r * (1 - a), g: g * (1 - a), b: b * (1 - a), a: 1 });
+      expect(ratio, `${hex} : ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(TEXT);
+    }
+  });
+});
+
 describe("cohérence des tokens Sidi Bou Saïd", () => {
   it("le sombre demandé par le système redit exactement le sombre explicite", () => {
     expect(scopes.sbsSystemDark).toEqual(scopes.sbsDarkOverrides);

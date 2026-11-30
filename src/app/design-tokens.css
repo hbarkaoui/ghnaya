@@ -75,6 +75,10 @@
   /* Voile sous le texte blanc des en-têtes en pochette : opaque jusqu'à 45 % de la hauteur, côté bas. */
   --cover-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.46) 45%, transparent 100%);
 
+  /* Voile uniforme sous un texte blanc posé sur un dégradé d'ambiance (--gradient-hero) : encart de découverte, carte de séance de l'accueil.
+     Le dégradé est clair en haut à droite : sans voile, le blanc y tombe sous 4,5:1. Identique dans les deux ambiances (testé). */
+  --hero-scrim: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5));
+
   /* Couvertures de club : les couples --cover-n-bg / --cover-n-fg restent jusqu'à la tâche 4 (ClubCover). */
   --cover-1-bg: #1B2550; --cover-1-fg: #D9A441;
   --cover-2-bg: #1F6FB2; --cover-2-fg: #FBF8F1;

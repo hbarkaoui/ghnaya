@@ -23,8 +23,13 @@ export function AppearanceDiscover() {
   // le montage pour ne pas confondre « pas encore lu » et « jamais fermé ».
   const mounted = useMounted();
   if (!mounted || dismissed === "1") return null;
+  // --hero-scrim couvre toute la zone de texte : c'est lui qui tient le contraste du blanc (spec § 12).
   return (
-    <aside data-ambiance="sidi_bou_said" className="relative overflow-hidden rounded-lg bg-(image:--gradient-hero) p-4 text-white">
+    <aside
+      data-ambiance="sidi_bou_said"
+      className="rounded-lg p-4 text-white"
+      style={{ backgroundImage: "var(--hero-scrim), var(--gradient-hero)" }}
+    >
       <p className="font-semibold">{t("appearanceDiscoverTitle")}</p>
       <p className="mt-1 text-sm">{t("appearanceDiscoverBody")}</p>
       <div className="mt-3 flex gap-2">
@@ -32,7 +37,7 @@ export function AppearanceDiscover() {
         <Link href="/moi/apparence" className="inline-flex min-h-11 items-center rounded-full bg-white px-4 font-semibold text-[#0A1024]">
           {t("appearanceDiscoverAction")}
         </Link>
-        <button type="button" onClick={() => setDismissed("1")} className="min-h-11 rounded-full px-4 font-medium">
+        <button type="button" onClick={() => setDismissed("1")} className="min-h-11 rounded-full px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
           {t("appearanceDiscoverDismiss")}
         </button>
       </div>
