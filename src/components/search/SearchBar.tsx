@@ -15,7 +15,7 @@ export async function SearchBar({ label }: { label?: string }) {
       className="flex h-14 items-center gap-3 rounded-md bg-card px-4 text-ink-3 hover:bg-well"
     >
       <Search aria-hidden="true" className="size-5 shrink-0" />
-      <span className="truncate text-lg">{label ?? t("placeholder")}</span>
+      <span className="truncate text-lg leading-normal">{label ?? t("placeholder")}</span>
     </Link>
   );
 }
