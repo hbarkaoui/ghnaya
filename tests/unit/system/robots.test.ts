@@ -19,4 +19,11 @@ describe("robotsRules", () => {
     }
     expect(disallow).not.toContain("/chanson/");
   });
+
+  it("annonce le sitemap quand le site est ouvert et que son adresse est connue", () => {
+    expect(robotsRules(env({ SITE_INDEXABLE: "true", BETTER_AUTH_URL: "https://ghnaya.com/" })).sitemap).toBe(
+      "https://ghnaya.com/sitemap.xml",
+    );
+    expect(robotsRules(env({ SITE_INDEXABLE: "true" })).sitemap).toBeUndefined();
+  });
 });

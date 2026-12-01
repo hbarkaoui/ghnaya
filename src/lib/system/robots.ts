@@ -25,5 +25,6 @@ const PRIVATE_PATHS = [
 
 export function robotsRules(env: NodeJS.ProcessEnv): MetadataRoute.Robots {
   if (!isIndexable(env)) return { rules: { userAgent: "*", disallow: "/" } };
-  return { rules: { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS } };
+  const site = env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "");
+  return { rules: { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS }, ...(site && { sitemap: `${site}/sitemap.xml` }) };
 }
