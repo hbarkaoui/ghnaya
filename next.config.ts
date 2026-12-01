@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return securityHeaders(process.env);
   },
+  experimental: {
+    // Cache de build de Turbopack (actif par défaut depuis Next 16.3, restauré par Vercel entre deux déploiements)
+    // désactivé : avec le chargeur @tailwindcss/turbopack, il resservait une CSS compilée depuis un ancien
+    // globals.css. En production, `.font-graphic` et `.text-gradient` manquaient : Reem Kufi retombait sur
+    // Readex Pro, sans dégradé. Un build sans ce cache est plus lent, mais toujours fidèle aux sources.
+    turbopackFileSystemCacheForBuild: false,
+  },
   turbopack: {
     rules: {
       "*.css": {
