@@ -15,6 +15,10 @@ updates:
       # Correctifs et versions mineures, regroupés en une PR ; les versions majeures restent à part.
       mineures:
         update-types: [minor, patch]
+    # Les types suivent la version de Node du projet (22), changée à la main.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore(deps)
 
@@ -32,5 +36,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Version majeure de Node changée à la main, avec la CI et `@types/node`.
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore(docker)
