@@ -4,7 +4,9 @@ import { House, Search, UserRound, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { isTextEntry } from "./textEntry";
 
 type Tab = {
   href: string;
@@ -44,6 +46,28 @@ const TABS: Tab[] = [
  */
 export const isTabBarHidden = (path: string) => path.includes("/lecture") || path.startsWith("/connexion");
 
+/**
+ * Vrai tant qu'un champ de saisie a le focus, donc que le clavier virtuel est ouvert sur un téléphone.
+ * Sur iOS, le clavier ne réduit que la zone visible : la barre, fixée en bas de la page, reste sous le clavier,
+ * puis remonte au-dessus de lui dès qu'on fait défiler. On la masque donc pendant la saisie, comme une app native.
+ */
+function subscribeToFocus(onChange: () => void) {
+  document.addEventListener("focusin", onChange);
+  document.addEventListener("focusout", onChange);
+  return () => {
+    document.removeEventListener("focusin", onChange);
+    document.removeEventListener("focusout", onChange);
+  };
+}
+
+function useTyping(): boolean {
+  return useSyncExternalStore(
+    subscribeToFocus,
+    () => isTextEntry(document.activeElement as HTMLElement | null),
+    () => false,
+  );
+}
+
 /** Rôle de l'utilisateur, qui nomme le 3e onglet. */
 export type TabBarRole = "animator" | "member" | "visitor";
 
@@ -57,12 +81,14 @@ export type TabBarRole = "animator" | "member" | "visitor";
  * la barre du haut, et la même navigation descend en bas de l'écran sur mobile.
  * L'onglet actif est marqué par le point d'accent et un libellé en graisse 500 ; l'ordre suit le sens de
  * l'interface (en arabe, Accueil et le logo sont à droite).
+ * Sur un écran tactile de moins de 768 px, la barre du bas est masquée pendant la saisie (clavier ouvert, voir useTyping).
  * Le 3e onglet s'appelle « Clubs » pour un animateur (il en a plusieurs) et « Mon club » pour un membre
  * (il n'en a qu'un) ; un visiteur voit « Clubs ».
  */
 export function TabBar({ role }: { role: TabBarRole }) {
   const pathname = usePathname();
   const t = useTranslations();
+  const typing = useTyping();
   if (isTabBarHidden(pathname)) return null;
 
   return (
@@ -79,7 +105,7 @@ export function TabBar({ role }: { role: TabBarRole }) {
       <div className="md:mx-auto md:flex md:max-w-content md:items-center md:gap-4 md:px-4">
         <nav
           aria-label={t("nav.label")}
-          className="fixed inset-x-0 bottom-0 z-(--z-tabbar) border-t border-line-subtle bg-card pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:flex md:min-w-0 md:flex-1 md:items-center md:gap-6 md:border-t-0 md:bg-transparent md:pb-0"
+          className={`${typing ? "max-md:pointer-coarse:hidden " : ""}fixed inset-x-0 bottom-0 z-(--z-tabbar) border-t border-line-subtle bg-card pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:flex md:min-w-0 md:flex-1 md:items-center md:gap-6 md:border-t-0 md:bg-transparent md:pb-0`}
         >
           <Link href="/" aria-label={t("app.name")} className="hidden min-h-11 shrink-0 items-center rounded-md md:inline-flex">
             <Logo />
