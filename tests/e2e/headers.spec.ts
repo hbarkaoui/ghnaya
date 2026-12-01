@@ -10,6 +10,8 @@ test("l'accueil porte les en-têtes de sécurité et n'est pas indexable", async
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["x-robots-tag"]).toBe("noindex, nofollow");
   expect(headers["permissions-policy"]).not.toContain("screen-wake-lock");
+  // Ne pas annoncer le framework : cela aide à cibler ses failles connues.
+  expect(headers["x-powered-by"]).toBeUndefined();
 });
 
 test("robots.txt interdit tout tant que le site n'est pas ouvert", async ({ request }) => {
