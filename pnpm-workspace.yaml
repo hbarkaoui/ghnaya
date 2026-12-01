@@ -7,3 +7,8 @@ allowBuilds:
   # Plan 1 : esbuild (pour tsx et drizzle-kit) et better-sqlite3 (lecture de l'export LRCLIB, module natif).
   esbuild: true
   better-sqlite3: true
+
+# Avis GHSA-ghv9-86vm-4v8m (injection de commande sous Windows) sur cross-spawn < 7.1.0, tiré en production par
+# @vercel/functions → @vercel/oidc → execa. Retirer quand @vercel/functions embarque une version corrigée.
+overrides:
+  cross-spawn: "^7.1.0"

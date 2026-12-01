@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // L'indicateur de développement masquait l'onglet Accueil de la barre du bas.
   devIndicators: false,
+  // Pas d'en-tête `X-Powered-By: Next.js` : il désigne le framework à qui cherche ses failles connues.
+  poweredByHeader: false,
   // Plan 5, tâche 4 : en-têtes de sécurité et indexation, calculés au build.
   async headers() {
     return securityHeaders(process.env);
