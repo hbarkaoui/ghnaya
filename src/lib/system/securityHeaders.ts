@@ -12,8 +12,6 @@ export function securityHeaders(env: NodeJS.ProcessEnv): HeaderRule[] {
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "X-Frame-Options", value: "DENY" },
-    // Pas de règle de scripts (nonces) : écart 6. Ces trois-là ne gênent ni Next ni Google.
-    { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
     // screen-wake-lock reste permis : le lecteur garde l'écran allumé (spec §10).
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   ];

@@ -12,3 +12,6 @@ allowBuilds:
 # @vercel/functions → @vercel/oidc → execa. Retirer quand @vercel/functions embarque une version corrigée.
 overrides:
   cross-spawn: "^7.1.0"
+  # Avis GHSA-67mh-4wv8-2f99 (serveur de développement ouvert à tout site) sur esbuild < 0.25.0, tiré par
+  # drizzle-kit → @esbuild-kit/core-utils, paquet abandonné. Retirer quand drizzle-kit ne l'embarque plus.
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"
