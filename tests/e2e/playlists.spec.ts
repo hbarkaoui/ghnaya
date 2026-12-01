@@ -29,6 +29,8 @@ test("ajouter une chanson à une playlist de club, ouvrir le lecteur et naviguer
 test("un membre lit la playlist de son club et la copie dans ses playlists", async ({ page }) => {
   await signIn(page, "rania@example.com", "/");
   await page.getByRole("link", { name: /Séance du jeudi/ }).first().click();
+  // Attendre la page de la playlist : sur l'accueil, l'absence de « Modifier » ne prouverait rien.
+  await expect(page.getByRole("heading", { level: 1, name: "Séance du jeudi" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Modifier" })).toHaveCount(0);
   await page.getByRole("button", { name: "Copier dans mes playlists" }).click();
   // Attendre la fin de la copie avant de quitter la page (playlistPage.copied).
@@ -41,6 +43,9 @@ test("un membre lit la playlist de son club et la copie dans ses playlists", asy
 test("l'animateur date la séance, et la date apparaît sur l'accueil d'un membre", async ({ page, browser }) => {
   await signIn(page, "sami@example.com", "/");
   await page.getByRole("link", { name: /Séance du jeudi/ }).first().click();
+  // Attendre la page de la playlist avant « Modifier » : sinon, la navigation encore en cours, le clic part du
+  // « Modifier » de la séance mise en avant sur l'accueil (une autre playlist), qui reçoit alors la date.
+  await expect(page.getByRole("heading", { level: 1, name: "Séance du jeudi" })).toBeVisible();
   await page.getByRole("link", { name: "Modifier" }).click();
   // Demain à Tunis, quel que soit le fuseau de la machine qui lance le test (en-CA : AAAA-MM-JJ).
   const tomorrow = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis" }).format(new Date(Date.now() + 24 * 60 * 60 * 1000));
