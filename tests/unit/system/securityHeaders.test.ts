@@ -15,7 +15,8 @@ describe("securityHeaders", () => {
     expect(h["X-Content-Type-Options"]).toBe("nosniff");
     expect(h["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(h["X-Frame-Options"]).toBe("DENY");
-    expect(h["Content-Security-Policy"]).toBe("frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
+    // La CSP change à chaque requête (nonce) : elle vient de src/proxy.ts. Deux en-têtes se cumuleraient.
+    expect(h["Content-Security-Policy"]).toBeUndefined();
   });
 
   it("laisse le verrou d'écran au lecteur", () => {
