@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { OpenKeyboardOnSearch } from "@/components/search/OpenKeyboardOnSearch";
+import { ScrollMemory } from "@/components/shell/ScrollMemory";
 import { TabBar } from "@/components/shell/TabBar";
 import { ToastProvider } from "@/components/ui/Toast";
 import { isRtl } from "@/i18n/locale";
@@ -42,6 +44,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {/* Avant le contenu : en haut de l'écran à partir de 768 px, fixée en bas en dessous. */}
             <TabBar role={!user ? "visitor" : user.isAnimator ? "animator" : "member"} />
             {children}
+            <OpenKeyboardOnSearch />
+            <ScrollMemory />
           </ToastProvider>
         </NextIntlClientProvider>
       </body>

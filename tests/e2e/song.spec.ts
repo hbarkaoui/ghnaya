@@ -24,9 +24,27 @@ test("la page chanson montre Chanter, copie le lien, et la barre compacte appara
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 
   // La rangée d'actions sort de l'écran : la barre compacte devient exposée, avec son « Chanter » visible.
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const content = page.locator("#contenu");
+  await content.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await expect(sing).toHaveCount(2);
   await expect(sing.first()).not.toBeInViewport();
   await expect(sing.last()).toBeInViewport();
   await expect(sing.last()).toBeVisible();
+});
+
+test("seul le contenu défile, et le retour retrouve sa position", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 400 });
+  await page.goto("/recherche?q=habaytak");
+  await page.getByRole("link", { name: /^حبيتك بالصيف/ }).first().click();
+  await expect(page).toHaveURL(/\/chanson\//);
+  const content = page.locator("#contenu");
+  await content.evaluate((el) => el.scrollTo(0, 120));
+  await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBe(120);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.getByRole("navigation").getByRole("link", { name: "Moi" }).click();
+  await expect(page).toHaveURL(/\/moi$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/chanson\//);
+  await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBe(120);
 });

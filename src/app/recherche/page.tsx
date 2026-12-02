@@ -49,7 +49,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
       <PageHeader variant="root" />
       <PageMain>
         <h1 className={hasQuery ? "sr-only" : "mb-4 text-2xl font-medium"}>{t("title")}</h1>
-        <LiveSearchField defaultValue={params.q} autoFocus={!hasQuery} dialect={params.dialect} />
+        <LiveSearchField defaultValue={params.q} dialect={params.dialect} />
         {preview ? (
           <p lang="fr" dir="ltr" className="mt-2 text-xs text-ink-3">
             Aperçu de développement : {preview === "limite" ? "limite de requêtes simulée" : `pages de ${PREVIEW_PAGE_SIZE} résultats`}.
@@ -139,7 +139,6 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
       return (
         <div className="mt-6">
           <EmptyState
-            glyph="؟"
             title={t("search.emptyPageTitle")}
             body={t("search.emptyPageBody")}
             action={{ label: t("search.firstPage"), href: searchHref({ q, dialect, preview }) }}
@@ -153,7 +152,6 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
           <div className="mt-5 flex justify-end">{filter}</div>
           <div className="mt-3">
             <EmptyState
-              glyph="؟"
               title={t("search.noResultsDialectTitle")}
               body={t("search.noResultsDialectBody", { query: isolate(q.trim()), dialect: t(`dialects.${dialect}`) })}
               action={{ label: t("search.allDialects"), href: searchHref({ q, preview }) }}
@@ -166,7 +164,6 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
     return (
       <div className="mt-6">
         <EmptyState
-          glyph="؟"
           title={t("search.noResultsTitle")}
           body={t("search.noResultsBody", { query: isolate(q.trim()) })}
           action={proposeAction}

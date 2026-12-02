@@ -77,3 +77,30 @@ test("une chanson inconnue renvoie 404 avec un message clair", async ({ page }) 
   expect(res?.status()).toBe(404);
   await expect(page.getByText("introuvable ou a été retirée")).toBeVisible();
 });
+
+test("seule la barre de l'accueil ouvre le clavier : ni l'onglet Chercher ni le retour d'une chanson", async ({ page }) => {
+  // Un champ de saisie focalisé, visible ou non, c'est un clavier ouvert sur un téléphone.
+  const focusedInputs = () => page.evaluate(() => (document.activeElement?.tagName === "INPUT" ? 1 : 0));
+  const tab = page.getByRole("navigation").getByRole("link", { name: "Chercher" });
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" }).click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
+
+  await page.getByRole("searchbox").blur();
+  await tab.click();
+  expect(await focusedInputs()).toBe(0);
+
+  await page.goto("/moi");
+  await tab.click();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  expect(await focusedInputs()).toBe(0);
+
+  await page.goto("/recherche?q=habaytak");
+  await page.getByRole("link", { name: /^حبيتك بالصيف/ }).first().click();
+  await expect(page).toHaveURL(/\/chanson\//);
+  await page.getByRole("link", { name: "Retour" }).click();
+  await expect(page).toHaveURL(/\?q=habaytak/);
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  expect(await focusedInputs()).toBe(0);
+});

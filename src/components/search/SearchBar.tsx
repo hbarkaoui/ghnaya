@@ -12,6 +12,7 @@ export async function SearchBar({ label }: { label?: string }) {
   return (
     <Link
       href="/recherche"
+      data-open-keyboard
       className="flex h-14 items-center gap-3 rounded-md bg-card px-4 text-ink-3 hover:bg-well"
     >
       <Search aria-hidden="true" className="size-5 shrink-0" />

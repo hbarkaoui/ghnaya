@@ -175,13 +175,29 @@
       scroll-padding-bottom: 0;
     }
   }
+  /* Pages avec PageMain : la page ne défile pas, seul le contenu défile ; les barres restent immobiles. */
+  html:has(main[data-scroll]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body:has(> main[data-scroll]) {
+    height: 100dvh;
+    overflow: hidden;
+  }
   body {
     background: var(--color-bg-primary);
     color: var(--color-text-primary);
   }
   :focus-visible {
-    outline: 3px solid var(--color-border-focus);
-    outline-offset: 2px;
+    outline: none;
+  }
+  /* Appui long sur un lien ou un bouton : ni menu d'aperçu ni cadre du navigateur (iOS). */
+  a,
+  button {
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 

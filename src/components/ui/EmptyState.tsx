@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -14,7 +15,6 @@ export function EmptyState({
   body,
   action,
   secondary,
-  glyph = "غ",
   titleAs: Title = "h2",
   titleId,
   children,
@@ -23,17 +23,13 @@ export function EmptyState({
   body: string;
   action?: Action;
   secondary?: Action;
-  /** Lettre ou mot en Reem Kufi, en dégradé (décoratif). */
-  glyph?: string;
   titleAs?: "h1" | "h2";
   titleId?: string;
   children?: ReactNode;
 }) {
   return (
     <section className="flex flex-col items-center gap-3 rounded-xl bg-card px-6 py-8 text-center">
-      <span aria-hidden="true" className="font-graphic text-6xl leading-[1.3] text-gradient">
-        {glyph}
-      </span>
+      <Info aria-hidden="true" className="size-12 text-ink-3" strokeWidth={1.5} />
       <Title id={titleId} tabIndex={titleId ? -1 : undefined} className="text-lg font-medium text-balance">
         {title}
       </Title>

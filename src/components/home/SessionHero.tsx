@@ -41,10 +41,11 @@ export async function SessionHero({ playlist, count, canEdit }: { playlist: Play
         <span aria-hidden="true"> · </span>
         {playlist.sessionAt ? <SessionWhenLabel iso={playlist.sessionAt} fallback={updated} /> : updated}
       </p>
-      <div className="relative mt-auto pt-10">
-        {/* Le titre mène aussi à la playlist : pour un animateur, dont le bouton secondaire ouvre l'édition. */}
+      <div className="mt-auto pt-10">
+        {/* Lien étiré : le titre mène à la playlist et son ::after couvre toute la carte (la section est le repère).
+            Les boutons, positionnés, restent au-dessus. */}
         <h2 id="session-title" className="text-2xl leading-tight font-bold break-words md:text-3xl">
-          <Link href={`/playlists/${playlist.id}`} className="rounded-sm underline-offset-4 hover:underline">
+          <Link href={`/playlists/${playlist.id}`} className="rounded-sm underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline">
             <Bidi>{playlist.name}</Bidi>
           </Link>
         </h2>
@@ -57,7 +58,7 @@ export async function SessionHero({ playlist, count, canEdit }: { playlist: Play
             </>
           ) : null}
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 md:max-w-md">
+        <div className="relative mt-4 flex flex-wrap gap-2 md:max-w-md">
           {count > 0 ? (
             <Link href={`/lecture/${playlist.id}/1`} className={PRIMARY}>
               <Play aria-hidden="true" className="size-4 rtl:-scale-x-100" />
