@@ -33,7 +33,7 @@ Contexte : seul un admin attribue le rôle d'animateur. La page ne promet donc p
 
 ## 3. Coque selon la session
 
-`src/app/layout.tsx` connaît déjà l'utilisateur. Il pose `data-shell="visitor"` ou `"member"` sur `<body>` et fournit la même valeur par un contexte client (`ShellProvider`).
+`src/app/layout.tsx` connaît déjà l'utilisateur. Il pose `data-shell="visitor"` ou `"member"` sur `<html>` et fournit la même valeur par un contexte client (`ShellProvider`).
 
 - **member** : `TabBar`, sans changement. Le rôle `visitor` disparaît de `TabBarRole`.
 - **visitor** : `VisitorHeader`, au même emplacement que `TabBar` (avant le contenu, lien d'évitement compris).
