@@ -79,7 +79,7 @@ export type TabBarRole = "animator" | "member" | "visitor";
  *    qui porte le logo en mobile, est alors masqué ; celui des pages de second niveau (retour, titre) se place dessous.
  * Une seule navigation dans la page, placée avant le contenu : l'ordre de lecture et de tabulation suit
  * la barre du haut, et la même navigation descend en bas de l'écran sur mobile.
- * L'onglet actif est marqué par le point d'accent et un libellé en graisse 500 ; l'ordre suit le sens de
+ * L'onglet actif est marqué par un trait d'accent (en haut en mobile, souligné au-delà) et un libellé en graisse 500 ; l'ordre suit le sens de
  * l'interface (en arabe, Accueil et le logo sont à droite).
  * Sur un écran tactile de moins de 768 px, la barre du bas est masquée pendant la saisie (clavier ouvert, voir useTyping).
  * Le 3e onglet s'appelle « Clubs » pour un animateur (il en a plusieurs) et « Mon club » pour un membre
@@ -118,12 +118,14 @@ export function TabBar({ role }: { role: TabBarRole }) {
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className="group flex h-(--size-tabbar) flex-col items-center justify-center gap-1 text-xs md:min-w-18 md:px-3"
+                    className="group relative flex h-(--size-tabbar) flex-col items-center justify-center gap-1 text-xs md:min-w-18 md:px-3"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`block size-1.5 rounded-full ${active ? "bg-accent" : "bg-transparent"}`}
-                    />
+                    {active ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-0 h-0.75 w-8 rounded-b-full bg-accent md:top-auto md:bottom-0 md:rounded-t-full md:rounded-b-none"
+                      />
+                    ) : null}
                     {/* Icône en 24 px fixes (attributs de lucide), libellé en rem : quand le système agrandit le
                         texte, la barre (--size-tabbar, en rem) grandit pour le libellé, sur deux lignes au besoin. */}
                     <Icon
