@@ -12,7 +12,6 @@ export async function JoinClubCard({ isAnimator }: { isAnimator: boolean }) {
   return (
     <div className="mt-6">
       <EmptyState
-        glyph="غناية"
         title={t("noClubTitle")}
         body={isAnimator ? t("noClubBodyAnimator") : t("noClubBody")}
         action={{ label: t("haveInvite"), href: "/clubs" }}

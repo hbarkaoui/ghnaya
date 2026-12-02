@@ -41,7 +41,6 @@ export async function NotFoundView({
       <PageMain>
         <EmptyState
           titleAs="h1"
-          glyph="؟"
           title={title}
           body={body}
           action={exits[primary]}

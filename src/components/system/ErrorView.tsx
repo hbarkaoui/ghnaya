@@ -37,7 +37,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
       <title>{`${t("system.error.metaTitle")} · ${t("app.name")}`}</title>
       <RootHeaderBar homeLabel={t("app.name")} />
       <PageMain>
-        <EmptyState glyph="عذرًا" titleAs="h1" titleId={TITLE_ID} title={t("system.error.title")} body={t("system.error.body")}>
+        <EmptyState titleAs="h1" titleId={TITLE_ID} title={t("system.error.title")} body={t("system.error.body")}>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={() => retry()} className={BUTTON_PRIMARY}>
               <RotateCw aria-hidden="true" className="size-4" />
