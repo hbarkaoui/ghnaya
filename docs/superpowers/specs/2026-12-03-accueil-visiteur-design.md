@@ -54,7 +54,7 @@ Contexte : seul un admin attribue le rôle d'animateur. La page ne promet donc p
 `PageMain` est la seule zone qui défile. Donc :
 - sa marge basse (`--size-tabbar`) vaut 0 chez le visiteur, par la même variable CSS ;
 - elle rend `VisitorFooter` en fin de contenu ; ce composant client lit le contexte et ne rend rien pour un membre ;
-- `PageMain` accepte `width="wide"` (1 120 px) pour la page de présentation ; la valeur par défaut reste 640 px.
+- `PageMain` accepte `width="wide"` (token existant `--max-width-wide`, 1024 px) pour la page de présentation ; la valeur par défaut reste 640 px.
 
 `VisitorFooter` contient la bascule de langue, l'apparence, les conditions, la confidentialité, les droits et « Se connecter ». `Toast` ne réserve la place de la barre du bas que pour un membre.
 
@@ -129,7 +129,7 @@ Ni carrousel, ni bibliothèque d'animation, ni JavaScript client propre à la pr
 - Le script exige `DATABASE_URL`, refuse une base hors de localhost, et refuse `SCENE_BASE_URL` hors de localhost.
 - `next/image` sert du WebP à la bonne taille. E1 et E2 sont préchargées sur l'accueil, les autres chargées au défilement.
 - Une image manquante laisse le cadre à ses dimensions, sans décalage.
-- `public/` n'existe pas encore : l'image Docker doit le copier.
+- `public/` n'existe pas encore ; le `Dockerfile` le copie déjà.
 
 ## 7. Accessibilité et partage
 
