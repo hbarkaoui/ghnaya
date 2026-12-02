@@ -49,7 +49,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
       <PageHeader variant="root" />
       <PageMain>
         <h1 className={hasQuery ? "sr-only" : "mb-4 text-2xl font-medium"}>{t("title")}</h1>
-        <LiveSearchField defaultValue={params.q} autoFocus={!hasQuery} dialect={params.dialect} />
+        <LiveSearchField defaultValue={params.q} dialect={params.dialect} />
         {preview ? (
           <p lang="fr" dir="ltr" className="mt-2 text-xs text-ink-3">
             Aperçu de développement : {preview === "limite" ? "limite de requêtes simulée" : `pages de ${PREVIEW_PAGE_SIZE} résultats`}.

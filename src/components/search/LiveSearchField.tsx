@@ -20,11 +20,9 @@ const REMEMBER_MS = 2000;
  */
 export function LiveSearchField({
   defaultValue,
-  autoFocus,
   dialect,
 }: {
   defaultValue: string;
-  autoFocus: boolean;
   dialect?: Dialect;
 }) {
   const t = useTranslations("search");
@@ -38,6 +36,11 @@ export function LiveSearchField({
     setSeen(defaultValue);
     if (!focused) setValue(defaultValue);
   }
+  const input = useRef<HTMLInputElement>(null);
+  // Pas d'autoFocus : le champ ne prend le focus que pour reprendre le clavier ouvert par la barre de l'accueil.
+  useEffect(() => {
+    if ((document.activeElement as HTMLElement | null)?.dataset.keyboardHandoff !== undefined) input.current?.focus();
+  }, []);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const rememberTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** Dernière requête mise dans l'adresse par ce champ : un autre changement de `?q=` vient d'ailleurs. */
@@ -107,7 +110,7 @@ export function LiveSearchField({
         dir={value ? "auto" : undefined}
         autoComplete="off"
         enterKeyHint="search"
-        autoFocus={autoFocus}
+        ref={input}
         className="min-w-0 flex-1 rounded-md bg-transparent px-3 text-lg text-ink placeholder:text-ink-3 focus-visible:outline-none"
       />
       {dialect ? <input type="hidden" name="dialecte" value={dialect} /> : null}
