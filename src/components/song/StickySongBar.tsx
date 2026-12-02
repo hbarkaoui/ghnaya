@@ -29,7 +29,7 @@ export function StickySongBar({
     const target = document.getElementById(targetId);
     if (!target) return;
     const observer = new IntersectionObserver(([entry]) => {
-      setShown(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      setShown(!entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight / 2);
     });
     observer.observe(target);
     return () => observer.disconnect();

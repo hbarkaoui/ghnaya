@@ -163,8 +163,6 @@
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    /* Pas de rebond (iOS) : il tire l'en-tête collant vers le bas. Coupe aussi le « tirer pour rafraîchir ». */
-    overscroll-behavior-y: none;
     /* Focus jamais caché (WCAG 2.4.11) : quand Tab fait défiler la page jusqu'à un élément, il s'arrête
        au-dessus de la barre d'onglets fixée en bas et sous l'en-tête collant (h-14), pas derrière. */
     scroll-padding-top: calc(env(safe-area-inset-top) + 3.5rem);
@@ -176,6 +174,15 @@
       scroll-padding-top: calc(env(safe-area-inset-top) + var(--size-tabbar) + 3.5rem);
       scroll-padding-bottom: 0;
     }
+  }
+  /* Pages avec PageMain : la page ne défile pas, seul le contenu défile ; les barres restent immobiles. */
+  html:has(main[data-scroll]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body:has(> main[data-scroll]) {
+    height: 100dvh;
+    overflow: hidden;
   }
   body {
     background: var(--color-bg-primary);
