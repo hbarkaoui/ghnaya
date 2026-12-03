@@ -38,7 +38,14 @@ test("seul le contenu défile, et le retour retrouve sa position", async ({ page
   await page.getByRole("link", { name: /^حبيتك بالصيف/ }).first().click();
   await expect(page).toHaveURL(/\/chanson\//);
   const content = page.locator("#contenu");
-  await content.evaluate((el) => el.scrollTo(0, 120));
+  // L'événement `scroll`, qui note la position, part à l'image suivante : on l'attend avant de quitter la page.
+  await content.evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        el.addEventListener("scroll", () => resolve(), { once: true });
+        el.scrollTo(0, 120);
+      }),
+  );
   await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBe(120);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 

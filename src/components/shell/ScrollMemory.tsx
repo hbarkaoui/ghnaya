@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 const scroller = () => document.querySelector<HTMLElement>("main[data-scroll]");
 const currentUrl = () => location.pathname + location.search;
@@ -32,7 +32,8 @@ export function ScrollMemory() {
     };
   }, []);
 
-  useEffect(() => {
+  // Dès l'affichage, pas après : sinon l'effet d'une page quittée aussitôt consommerait le retour.
+  useLayoutEffect(() => {
     if (!returning.current) return;
     returning.current = false;
     const top = positions.current.get(currentUrl());
