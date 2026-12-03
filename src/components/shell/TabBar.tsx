@@ -43,7 +43,8 @@ const TABS: Tab[] = [
 
 /**
  * Barre masquée dans le lecteur de séance et pendant la connexion (IA, modèle de navigation).
- * Exportée pour les toasts, qui se posent au-dessus de la barre du bas quand elle est affichée.
+ * Exportée pour `VisitorHeader` et `VisitorFooter`, masqués aux mêmes endroits, et pour les toasts, qui se posent
+ * au-dessus de la barre du bas quand elle est affichée.
  */
 export const isTabBarHidden = (path: string) => path.includes("/lecture") || path.startsWith("/connexion");
 

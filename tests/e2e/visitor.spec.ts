@@ -77,3 +77,13 @@ test("les pages ouvertes le restent sans compte", async ({ page }) => {
   await page.goto(`/signaler/${song!.split("/")[2]}`);
   await expect(page).toHaveURL(/\/signaler\//);
 });
+
+test("ni en-tête ni pied de page visiteur à la connexion ; depuis l'accueil, le retour ignore les paramètres", async ({ page }) => {
+  await page.goto("/?x=1");
+  const signUp = page.getByRole("banner").getByRole("link", { name: "Créer un compte" });
+  await expect(signUp).toHaveAttribute("href", "/connexion?retour=/&nouveau=1");
+  await page.goto("/connexion");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(signUp).toHaveCount(0);
+  await expect(page.getByTestId("visitor-footer")).toHaveCount(0);
+});
