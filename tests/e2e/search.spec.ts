@@ -7,7 +7,7 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 test("chercher en arabizi depuis l'accueil, ouvrir la chanson, puis l'artiste", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" }).click();
+  await page.getByRole("link", { name: "Chercher une chanson" }).click();
   await expect(page).toHaveURL(/\/recherche$/);
   await page.getByRole("searchbox").fill("sidi mansur");
   await page.getByRole("searchbox").press("Enter");
@@ -79,13 +79,13 @@ test("une chanson inconnue renvoie 404 avec un message clair", async ({ page }) 
   await expect(page.getByText("introuvable ou a été retirée")).toBeVisible();
 });
 
-test("seule la barre de l'accueil ouvre le clavier : ni la loupe ni l'onglet Chercher, ni le retour d'une chanson", async ({ page }) => {
+test("seule la recherche de l'accueil ouvre le clavier : ni la loupe ni l'onglet Chercher, ni le retour d'une chanson", async ({ page }) => {
   // Un champ de saisie focalisé, visible ou non, c'est un clavier ouvert sur un téléphone.
   const focusedInputs = () => page.evaluate(() => (document.activeElement?.tagName === "INPUT" ? 1 : 0));
   const magnifier = page.getByRole("banner").getByRole("link", { name: "Chercher" });
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" }).click();
+  await page.getByRole("link", { name: "Chercher une chanson" }).click();
   await expect(page.getByRole("searchbox")).toBeFocused();
 
   await page.getByRole("searchbox").blur();

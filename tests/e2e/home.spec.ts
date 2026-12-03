@@ -37,9 +37,47 @@ test("la tuile « + Nouvelle séance » ouvre le formulaire de création sur la 
   expect(await page.evaluate(() => (window as { __sansRechargement?: boolean }).__sansRechargement)).toBe(true);
 });
 
-test("un visiteur voit la recherche et l'invitation à se connecter", async ({ page }) => {
+test("un visiteur découvre le projet, en français, et peut créer un compte", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Les paroles pour chanter ensemble" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" })).toBeVisible();
-  await expect(page.getByTestId("visitor-footer").getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion?retour=/");
+  await expect(page.getByRole("heading", { level: 1, name: "Les paroles pour chanter ensemble" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Écrivez-la comme vous la dites",
+    "De grandes lettres, rien autour",
+    "Vos playlists, et celles de votre club",
+    "iPhone, Android, iPad, PC",
+    "Né pour les clubs de chant",
+  ]);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Créer un compte" })).toHaveCount(2);
+  await expect(main.getByRole("link", { name: "Créer un compte" }).first()).toBeInViewport();
+  await expect(main.getByRole("link", { name: "Créer un compte" }).first()).toHaveAttribute("href", "/connexion?retour=/&nouveau=1");
+  await main.getByRole("link", { name: "sidi mansour" }).click();
+  await expect(page).toHaveURL(/\/recherche\?q=sidi(\+|%20)mansour/);
+});
+
+test("toutes les images de la présentation se chargent", async ({ page }) => {
+  await page.goto("/");
+  const images = page.locator("main img");
+  await expect(images).toHaveCount(9);
+  for (const img of await images.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+  await expect(page.getByRole("img", { name: /PC, un iPad, un iPhone et un téléphone Android/ })).toBeVisible();
+});
+
+test("la présentation en arabe est en miroir et montre des captures arabes", async ({ page, baseURL }) => {
+  await page.context().addCookies([{ name: "locale", value: "ar", url: baseURL! }]);
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { level: 1, name: "الكلمات لنغنّي معًا" })).toBeVisible();
+  await expect(page.locator("main img").first()).toHaveAttribute("src", /lecteur-ar\.png/);
+});
+
+test("la présentation ne défile jamais horizontalement", async ({ page }) => {
+  for (const width of [320, 390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    expect(await page.locator("#contenu").evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
 });

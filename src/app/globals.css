@@ -140,6 +140,17 @@
   }
 }
 
+/* Tokens de composant : appareils dessinés de la page de présentation (DeviceFrame), identiques dans tous les thèmes.
+   `screen-light` et `screen-reader` prolongent le haut des captures (Coucher de soleil) autour de la caméra. */
+:root {
+  --device-frame: #2b2930;
+  --device-frame-soft: #55515e;
+  --device-screen: #0e0d12;
+  --device-screen-light: #faf7f2;
+  --device-screen-reader: linear-gradient(90deg, #120f18 30%, #1c121a 50%, #321c1f 75%, #452323);
+  --device-shadow: 0 1.25rem 2.75rem -0.5rem rgba(23, 21, 28, 0.38);
+}
+
 /* Place prise par la coque : barre d'onglets du membre (bas, puis haut à 768 px) ou en-tête du visiteur. */
 :root {
   --tabbar-space: calc(var(--size-tabbar) + env(safe-area-inset-bottom));

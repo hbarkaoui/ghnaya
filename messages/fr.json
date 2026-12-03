@@ -65,7 +65,6 @@
     "noClubBodyAnimator": "Créez votre club, ou rejoignez-en un avec un lien d'invitation.",
     "createClub": "Créer un club",
     "joinClub": "Rejoindre avec un lien",
-    "signIn": "Se connecter",
       "otherSessions": "Autres séances",
       "sing": "Chanter",
       "program": "Voir la playlist",
@@ -79,11 +78,40 @@
       "tomorrow": "Demain · {time}",
       "weekday": "{day} · {time}",
       "haveInvite": "J'ai un lien d'invitation",
-      "visitorTitle": "Les paroles pour chanter ensemble",
-      "visitorSearch": "Cherchez en arabe ou en arabizi",
-      "promise1": "Trouvez une chanson, même écrite en arabizi ou sans voyelles.",
-      "promise2": "Votre club prépare la séance, vous l'ouvrez en un toucher.",
-      "promise3": "Les paroles en grand, avec le latin si vous ne lisez pas l'arabe."
+      "visitorTitle": "Les paroles pour chanter ensemble"
+  },
+  "landing": {
+    "heroBody": "Trouvez une chanson en arabe ou en arabizi, préparez vos playlists, chantez en plein écran.",
+    "search": "Chercher une chanson",
+    "find": {
+      "title": "Écrivez-la comme vous la dites",
+      "body": "La recherche comprend l'arabe, l'arabizi et l'arabe sans voyelles."
+    },
+    "sing": {
+      "title": "De grandes lettres, rien autour",
+      "body": "L'écran reste allumé, vous réglez la taille du texte, et vous pouvez afficher les paroles en lettres latines."
+    },
+    "gather": {
+      "title": "Vos playlists, et celles de votre club",
+      "body": "Préparez votre liste. Si votre club utilise Ghnaya, sa séance vous attend : un toucher, et vous chantez."
+    },
+    "devices": {
+      "title": "iPhone, Android, iPad, PC",
+      "body": "Dans le navigateur, rien à installer."
+    },
+    "project": {
+      "title": "Né pour les clubs de chant",
+      "body": "Fini les photocopies et les captures d'écran perdues dans WhatsApp : Ghnaya réunit les paroles arabes et tunisiennes au même endroit, et chacun peut proposer une chanson manquante.",
+      "invite": "Vous avez reçu un lien de club ? Ouvrez-le pour le rejoindre."
+    },
+    "alt": {
+      "reader": "iPhone : les paroles d'une chanson en plein écran",
+      "home": "Téléphone Android : l'accueil, avec la séance de ce soir",
+      "search": "Téléphone Android : les résultats d'une recherche en arabe",
+      "latin": "iPhone : les paroles en arabe, avec les lettres latines en dessous",
+      "playlist": "iPad : la playlist d'une séance de club",
+      "scene": "Ghnaya sur un PC, un iPad, un iPhone et un téléphone Android"
+    }
   },
   "search": {
     "title": "Chercher une chanson",

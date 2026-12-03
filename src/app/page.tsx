@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { JoinClubCard } from "@/components/home/JoinClubCard";
 import { NewTile, PlaylistRail, RAIL_MAX } from "@/components/home/PlaylistRail";
 import { SessionHero } from "@/components/home/SessionHero";
-import { VisitorHome } from "@/components/home/VisitorHome";
+import { LandingHome } from "@/components/landing/LandingHome";
 import { SearchBar } from "@/components/search/SearchBar";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
@@ -16,14 +16,14 @@ import { getCurrentUser } from "@/lib/session";
 
 /**
  * Accueil (spec § 5) : recherche, carte de la séance mise en avant (chanter en un toucher), rail « Autres séances »,
- * rail « Vos playlists ». Sans club : une invitation à la place de la carte. Visiteur : `VisitorHome`.
+ * rail « Vos playlists ». Sans club : une invitation à la place de la carte. Visiteur : `LandingHome`.
  */
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const t = await getTranslations("home");
   const tClubs = await getTranslations("clubs.playlists");
   const user = await getCurrentUser();
 
-  if (!user) return <VisitorHome accountDeleted={(await searchParams).compte === "supprime"} />;
+  if (!user) return <LandingHome accountDeleted={(await searchParams).compte === "supprime"} />;
 
   const [sessions, personal] = await Promise.all([clubPlaylistsOf(user.clubSlugs), personalPlaylistsOf(user.id)]);
 
