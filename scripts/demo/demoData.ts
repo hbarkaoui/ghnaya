@@ -127,12 +127,11 @@ export const DEMO_PLAYLISTS: DemoPlaylist[] = [
     items: songs(["s-habaytak", "s-nassam-alayna", "s-lamouni", "s-ya-lella", "s-sidi-mansour", "s-alf-leila", "s-ya-lili"]),
   },
   {
-    // Playlist vide : « L'animateur n'a pas encore ajouté de chansons ».
     name: "Séance de décembre",
     club: "les-jasmins",
     owner: null,
     updatedAt: "2026-11-08T10:00:00Z",
-    items: [],
+    items: songs(["s-nassam-alayna", "s-ala-nar", "s-ya-lella", "s-taht-el-yasmina", "s-el-atlal", "s-habaytak", "s-sidi-mansour", "s-ya-lili"]),
   },
   {
     name: "Fête de fin d'année",
@@ -154,6 +153,14 @@ export const DEMO_PLAYLISTS: DemoPlaylist[] = [
     owner: null,
     updatedAt: "2026-10-28T19:00:00Z",
     items: songs(["s-iradat-al-hayat", "s-taht-el-yasmina", "s-ya-lella", "s-sidi-mansour", "s-ana-wel-azab", "s-habaytak", "s-ya-lili"]),
+  },
+  {
+    // Playlist vide : « L'animateur n'a pas encore ajouté de chansons ». Hors des Jasmins, montrés sur la page de présentation.
+    name: "Séance de rentrée",
+    club: "chorale-du-bardo",
+    owner: null,
+    updatedAt: "2026-10-20T10:00:00Z",
+    items: [],
   },
   {
     name: "Mes préférées",

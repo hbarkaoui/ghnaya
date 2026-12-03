@@ -65,6 +65,12 @@ export async function signInAll(browser: Browser): Promise<Map<Account, SessionS
   return states;
 }
 
+/** Refuse une base ou un serveur hors du poste : les images publiées ne montrent que la démonstration. */
+export function assertLocalReview(): void {
+  if (!isLocalDatabaseUrl(process.env.DATABASE_URL ?? "")) throw new Error("DATABASE_URL doit viser une base locale.");
+  if (!["localhost", "127.0.0.1"].includes(new URL(BASE).hostname)) throw new Error("SCENE_BASE_URL doit viser localhost.");
+}
+
 /**
  * Date la première playlist de club de la démonstration (« Séance du jeudi », Les Jasmins) à ce soir 20 h 30,
  * heure de Tunis, pour que l'accueil montre « Ce soir · 20 h 30 ». Sans DATABASE_URL, on le signale et l'accueil
