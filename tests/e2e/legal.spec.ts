@@ -1,5 +1,6 @@
 // Plan 5, tâche 8 : pages juridiques publiques, demandées par Google pour publier la connexion Google.
 import { expect, test } from "@playwright/test";
+import { signIn } from "./support/signIn";
 
 // Les deux pages sont définitives depuis le 29/11/2026 : plus de point « À valider », plus de mention
 // « provisoire ». Un nouveau point ouvert (`ToValidate`) doit aussi rendre la page provisoire.
@@ -20,8 +21,8 @@ for (const { path, title } of PAGES) {
   });
 }
 
-test("Moi mène aux deux pages, pour un visiteur", async ({ page }) => {
-  await page.goto("/moi");
+test("Moi mène aux deux pages", async ({ page }) => {
+  await signIn(page, "legal@example.com", "/moi");
   await page.getByRole("link", { name: "Politique de confidentialité" }).click();
   await expect(page).toHaveURL(/\/a-propos\/confidentialite$/);
   await page.goto("/moi");

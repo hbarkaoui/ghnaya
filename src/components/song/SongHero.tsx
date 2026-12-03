@@ -20,7 +20,7 @@ export const SONG_ACTIONS_ID = "song-actions";
  * dans la pochette ; le titre latin est posé en dessous, sur la couleur de la page. Une chanson sans titre arabe
  * montre le titre latin seul, en grand, dans la pochette. Puis artistes, dialecte et actions.
  */
-export async function SongHero({ song, locale }: { song: Song; locale: string }) {
+export async function SongHero({ song, locale, readHref }: { song: Song; locale: string; readHref: string }) {
   const t = await getTranslations();
   const { titleAr, titleLatin } = song;
   const gradient = coverStyle(songDisplayTitle(song, locale)).gradient;
@@ -75,7 +75,8 @@ export async function SongHero({ song, locale }: { song: Song; locale: string })
       {/* flex-wrap : avec un texte agrandi à 200 %, les deux boutons ronds passent sous « Chanter » au lieu de déborder. */}
       <div id={SONG_ACTIONS_ID} className="mt-4 flex flex-wrap items-center gap-3">
         <Link
-          href={`/chanson/${song.id}/lecture`}
+          href={readHref}
+          prefetch={false}
           className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
         >
           <Play aria-hidden="true" className="size-5 rtl:-scale-x-100" />

@@ -28,10 +28,9 @@ const BACK_CLASS =
  *  - sub  : pages de second niveau — bouton retour et titre (le h1 de la page).
  */
 export async function PageHeader(props: Props) {
-  const t = await getTranslations();
+  const [t, user] = await Promise.all([getTranslations(), getCurrentUser()]);
 
   if (props.variant === "root") {
-    const user = await getCurrentUser();
     return (
       <RootHeaderBar homeLabel={t("app.name")}>
         {user ? (
@@ -45,15 +44,18 @@ export async function PageHeader(props: Props) {
     );
   }
 
+  // « Moi » demande un compte : un visiteur revient à l'accueil.
+  const backHref = !user && props.backHref === "/moi" ? "/" : props.backHref;
+
   return (
     <header className={SUB_HEADER_CLASS}>
       {/* Hauteur minimale et titre sur plusieurs lignes plutôt que tronqué : il reste entier quand le texte
           est agrandi à 200 % (WCAG 1.4.4), et les signes sous les lettres ne sont plus rognés. */}
       <div className="mx-auto flex min-h-14 max-w-content items-center gap-1 px-2">
         {props.backToHistory ? (
-          <BackLink fallbackHref={props.backHref} label={t("nav.back")} className={BACK_CLASS} />
+          <BackLink fallbackHref={backHref} label={t("nav.back")} className={BACK_CLASS} />
         ) : (
-          <Link href={props.backHref} aria-label={t("nav.back")} className={BACK_CLASS}>
+          <Link href={backHref} aria-label={t("nav.back")} className={BACK_CLASS}>
             <ChevronLeft aria-hidden="true" className="size-6 rtl:-scale-x-100" />
           </Link>
         )}

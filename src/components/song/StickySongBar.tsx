@@ -55,6 +55,7 @@ export function StickySongBar({
         </div>
         <Link
           href={readHref}
+          prefetch={false}
           tabIndex={shown ? 0 : -1}
           className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
         >

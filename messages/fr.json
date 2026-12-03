@@ -60,8 +60,6 @@
     "noClubBodyAnimator": "Créez votre club, ou rejoignez-en un avec un lien d'invitation.",
     "createClub": "Créer un club",
     "joinClub": "Rejoindre avec un lien",
-    "visitorInviteTitle": "Votre club utilise Ghnaya ?",
-    "visitorInviteBody": "Connectez-vous pour retrouver ses playlists et les lire en séance.",
     "signIn": "Se connecter",
       "otherSessions": "Autres séances",
       "sing": "Chanter",
@@ -129,9 +127,6 @@
     "open": "Ouvrir {name}",
     "emptyAnimatorTitle": "Créez votre premier club",
     "emptyAnimatorBody": "Un club réunit vos membres autour des playlists de séance. Vous les inviterez ensuite avec un lien.",
-    "visitorTitle": "Retrouvez votre club",
-    "visitorBody": "Connectez-vous pour voir les playlists de votre club et les lire en séance.",
-    "signIn": "Se connecter",
     "noClub": {
       "title": "Rejoignez votre club",
       "body": "Pour rejoindre un club, il faut le lien d'invitation que partage son animateur, souvent par WhatsApp. Ouvrez ce lien sur ce téléphone, ou collez-le ici.",
@@ -258,8 +253,6 @@
     "privacy": "Politique de confidentialité",
     "terms": "Conditions d'utilisation",
     "signOut": "Se déconnecter",
-    "visitorTitle": "Connectez-vous à Ghnaya",
-    "visitorBody": "Retrouvez les playlists de votre club, vos playlists personnelles et vos propositions.",
     "accountDeleted": "Votre compte a été supprimé. Vos propositions restent dans Ghnaya, sans votre nom.",
     "appearance": "Apparence",
     "appearanceDiscoverTitle": "Nouvelle ambiance : Sidi Bou Saïd",
@@ -428,7 +421,6 @@
     "blockedBody": "{count, plural, one {Avant de supprimer votre compte, désignez un autre animateur ou supprimez le club.} other {Avant de supprimer votre compte, désignez un autre animateur dans chacun de ces clubs ou supprimez-les.}}",
     "designate": "Désigner un animateur",
     "deleteClub": "Supprimer le club",
-    "visitorBody": "Connectez-vous pour gérer votre compte.",
     "editName": "Modifier",
     "nameSave": "Enregistrer",
     "nameCancel": "Annuler",
@@ -547,8 +539,7 @@
     "intro": "Vos playlists personnelles. Elles ne sont visibles que par vous.",
     "emptyTitle": "Pas encore de playlist personnelle",
     "emptyBody": "Depuis une chanson, touchez « Ajouter à une playlist » pour créer la vôtre, ou copiez une playlist de votre club.",
-    "emptyAction": "Chercher une chanson",
-    "visitorBody": "Connectez-vous pour retrouver vos playlists."
+    "emptyAction": "Chercher une chanson"
   },
   "reader": {
     "close": "Fermer le lecteur",

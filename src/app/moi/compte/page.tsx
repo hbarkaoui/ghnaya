@@ -5,12 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { Cover } from "@/components/ui/CoverArt";
 import { NameForm } from "@/components/me/NameForm";
 import { DeleteAccount } from "@/components/me/DeleteAccount";
-import { SignInInvite } from "@/components/me/SignInInvite";
 import { LocaleSwitcher } from "@/components/shell/LocaleSwitcher";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { Bidi } from "@/components/ui/Bidi";
-import { getCurrentUser } from "@/lib/session";
+import { requireUser } from "@/lib/auth/gate";
 import { soleAnimatorClubs } from "@/lib/clubs/queries";
 import type { ClubRef } from "@/lib/clubs/types";
 
@@ -21,21 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Compte : nom, e-mail, langue, puis la suppression du compte (spec §12). */
 export default async function AccountPage() {
+  const user = await requireUser("/moi/compte");
   const t = await getTranslations("account");
-  const tMe = await getTranslations("me");
-  const user = await getCurrentUser();
-
-  if (!user) {
-    return (
-      <>
-        <PageHeader variant="sub" title={t("title")} backHref="/moi" />
-        <PageMain>
-          <SignInInvite title={tMe("visitorTitle")} body={t("visitorBody")} retour="/moi/compte" />
-        </PageMain>
-      </>
-    );
-  }
-
   const { email } = user;
   const blockingClubs = await soleAnimatorClubs(user.id);
 

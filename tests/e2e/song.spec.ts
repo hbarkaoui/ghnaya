@@ -42,8 +42,9 @@ test("seul le contenu défile, et le retour retrouve sa position", async ({ page
   await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBe(120);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
-  await page.getByRole("navigation").getByRole("link", { name: "Moi" }).click();
-  await expect(page).toHaveURL(/\/moi$/);
+  // Pas de clic ordinaire : Playwright ferait défiler jusqu'au lien, et la position mémorisée ne serait plus 120.
+  await page.getByRole("link", { name: "Signaler" }).dispatchEvent("click");
+  await expect(page).toHaveURL(/\/signaler\//);
   await page.goBack();
   await expect(page).toHaveURL(/\/chanson\//);
   await expect.poll(() => content.evaluate((el) => el.scrollTop)).toBe(120);

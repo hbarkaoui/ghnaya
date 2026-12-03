@@ -1,4 +1,4 @@
-import { ChevronRight, LogIn, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -11,8 +11,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusNotice } from "@/components/ui/StatusNotice";
-import { BUTTON_PRIMARY } from "@/components/ui/styles";
-import { clubHref, signInHref } from "@/lib/clubs/href";
+import { requireUser } from "@/lib/auth/gate";
+import { clubHref } from "@/lib/clubs/href";
 import { clubsOf } from "@/lib/clubs/queries";
 import { getCurrentUser } from "@/lib/session";
 import { waitDemoLatency } from "@/mocks/demoPreviewsServer";
@@ -26,13 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * Onglet 3 (IA et spec §10, règle des clubs) :
  *  - animateur : la liste de ses clubs, où il choisit celui qu'il gère, puis « Créer un club » ;
  *  - membre : son club directement (il n'en a qu'un), sans liste ;
- *  - membre sans club : comment rejoindre son club avec le lien d'invitation ;
- *  - visiteur : une invitation à se connecter.
+ *  - membre sans club : comment rejoindre son club avec le lien d'invitation.
+ * Un visiteur est renvoyé à la connexion, qui le ramène ici.
  */
 export default async function ClubsPage({ searchParams }: PageProps<"/clubs">) {
   await waitDemoLatency(); // MAQUETTE : délai d'aperçu (/apercu/etats), nul en production.
-  const user = await getCurrentUser();
-  if (!user) return <VisitorClubs />;
+  const user = await requireUser("/clubs");
 
   if (!user.isAnimator) {
     const [slug] = user.clubSlugs;
@@ -116,27 +115,6 @@ async function NoClub() {
           <div className="mt-3 w-full max-w-sm">
             <JoinWithLinkForm />
           </div>
-        </section>
-      </PageMain>
-    </>
-  );
-}
-
-/** Visiteur : une invitation à se connecter, qui ramène ensuite ici. */
-async function VisitorClubs() {
-  const t = await getTranslations("clubs");
-  return (
-    <>
-      <PageHeader variant="root" />
-      <PageMain>
-        <section className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line px-6 py-8 text-center">
-          <span aria-hidden="true" className="font-graphic text-6xl leading-[1.3] text-gradient">غناية</span>
-          <h1 className="text-xl font-medium text-balance">{t("visitorTitle")}</h1>
-          <p className="max-w-sm text-ink-2 text-pretty">{t("visitorBody")}</p>
-          <Link href={signInHref("/clubs")} className={`mt-2 ${BUTTON_PRIMARY}`}>
-            <LogIn aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-            {t("signIn")}
-          </Link>
         </section>
       </PageMain>
     </>

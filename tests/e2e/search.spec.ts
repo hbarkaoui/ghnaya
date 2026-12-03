@@ -1,6 +1,7 @@
 // Plan 1, tâche 14 (adaptée à l'interface construite) : parcours sur un écran de téléphone (Pixel 7),
 // contre la base de test remplie avec le catalogue fictif.
 import { expect, test } from "@playwright/test";
+import { signIn } from "./support/signIn";
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
@@ -63,7 +64,7 @@ test("une requête trop courte est expliquée", async ({ page }) => {
 });
 
 test("basculer en arabe met l'interface de droite à gauche", async ({ page }) => {
-  await page.goto("/moi");
+  await signIn(page, "langue@example.com", "/moi");
   await page.getByRole("button", { name: "العربية" }).click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   // Les libellés de la page passent en arabe (me.rights), pas seulement le sens d'écriture.
@@ -91,7 +92,7 @@ test("seule la barre de l'accueil ouvre le clavier : ni l'onglet Chercher ni le 
   await tab.click();
   expect(await focusedInputs()).toBe(0);
 
-  await page.goto("/moi");
+  await page.goto("/a-propos/droits");
   await tab.click();
   await expect(page.getByRole("searchbox")).toBeVisible();
   expect(await focusedInputs()).toBe(0);

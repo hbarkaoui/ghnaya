@@ -11,15 +11,19 @@ const PROMISES = ["promise1", "promise2", "promise3"] as const;
 /**
  * Accueil visiteur (spec § 5.3) : « غناية » en Reem Kufi dégradé, l'accroche et le sens du nom, la recherche,
  * trois promesses courtes. « Se connecter » est dans l'en-tête en mobile ; à partir de 768 px l'en-tête est masqué
- * (la barre d'onglets du haut le remplace) et le lien passe sous l'accroche.
+ * (la barre d'onglets du haut le remplace) et le lien passe sous l'accroche. `accountDeleted` : « Votre compte a été
+ * supprimé », en tête (`/?compte=supprime`, où mène la suppression du compte).
  */
-export async function VisitorHome() {
-  const t = await getTranslations("home");
+export async function VisitorHome({ accountDeleted }: { accountDeleted: boolean }) {
+  const [t, tMe] = await Promise.all([getTranslations("home"), getTranslations("me")]);
 
   return (
     <>
       <PageHeader variant="root" />
       <PageMain>
+        {accountDeleted ? (
+          <p role="status" className="mb-6 rounded-lg bg-success-soft px-4 py-3 text-success">{tMe("accountDeleted")}</p>
+        ) : null}
         <section className="flex flex-col items-center gap-3 pt-4 text-center">
           <span aria-hidden="true" className="font-graphic text-7xl leading-[1.3] text-gradient">
             غناية

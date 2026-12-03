@@ -18,12 +18,12 @@ import { getCurrentUser } from "@/lib/session";
  * Accueil (spec § 5) : recherche, carte de la séance mise en avant (chanter en un toucher), rail « Autres séances »,
  * rail « Vos playlists ». Sans club : une invitation à la place de la carte. Visiteur : `VisitorHome`.
  */
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
   const t = await getTranslations("home");
   const tClubs = await getTranslations("clubs.playlists");
   const user = await getCurrentUser();
 
-  if (!user) return <VisitorHome />;
+  if (!user) return <VisitorHome accountDeleted={(await searchParams).compte === "supprime"} />;
 
   const [sessions, personal] = await Promise.all([clubPlaylistsOf(user.clubSlugs), personalPlaylistsOf(user.id)]);
 
