@@ -39,7 +39,7 @@ export function StickySongBar({
     <div
       aria-hidden={!shown}
       inert={!shown}
-      className={`fixed inset-x-0 top-0 z-30 border-b border-line-subtle bg-page/95 pt-[env(safe-area-inset-top)] backdrop-blur transition-[opacity,translate] duration-(--duration-fast) md:top-(--size-tabbar) md:pt-0 ${
+      className={`fixed inset-x-0 top-(--sub-header-top) z-30 border-b border-line-subtle bg-page/95 pt-(--sub-header-inset) backdrop-blur transition-[opacity,translate] duration-(--duration-fast) ${
         shown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
       }`}
     >

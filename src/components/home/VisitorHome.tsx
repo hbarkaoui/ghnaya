@@ -10,8 +10,8 @@ const PROMISES = ["promise1", "promise2", "promise3"] as const;
 
 /**
  * Accueil visiteur (spec § 5.3) : « غناية » en Reem Kufi dégradé, l'accroche et le sens du nom, la recherche,
- * trois promesses courtes. « Se connecter » est dans l'en-tête en mobile ; à partir de 768 px l'en-tête est masqué
- * (la barre d'onglets du haut le remplace) et le lien passe sous l'accroche. `accountDeleted` : « Votre compte a été
+ * trois promesses courtes. « Se connecter » est dans le pied de page ; à partir de 768 px, il est aussi dans l'en-tête
+ * du visiteur et sous l'accroche. `accountDeleted` : « Votre compte a été
  * supprimé », en tête (`/?compte=supprime`, où mène la suppression du compte).
  */
 export async function VisitorHome({ accountDeleted }: { accountDeleted: boolean }) {

@@ -3,6 +3,7 @@
 import { CircleAlert, CircleCheck, Info, type LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useShell } from "@/components/shell/ShellContext";
 import { isTabBarHidden } from "@/components/shell/TabBar";
 import { readMotionDuration } from "@/lib/motion/duration";
 
@@ -43,6 +44,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const nextId = useRef(0);
   const pathname = usePathname();
+  const shell = useShell();
 
   const show = useCallback<ShowToast>((message, tone = "success") => {
     nextId.current += 1;
@@ -64,8 +66,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const Icon = toast ? ICONS[toast.tone] : null;
-  // Au-dessus de la barre d'onglets du bas ; à partir de 768 px, la barre est en haut et le toast descend.
-  const bottom = isTabBarHidden(pathname)
+  // Au-dessus de la barre d'onglets du bas ; à partir de 768 px, la barre est en haut et le toast descend. Un visiteur n'en a pas.
+  const bottom = shell === "visitor" || isTabBarHidden(pathname)
     ? "bottom-[calc(env(safe-area-inset-bottom)+1rem)]"
     : "bottom-[calc(var(--size-tabbar)+env(safe-area-inset-bottom)+0.75rem)] md:bottom-[calc(env(safe-area-inset-bottom)+1rem)]";
 

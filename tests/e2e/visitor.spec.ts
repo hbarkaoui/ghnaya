@@ -39,3 +39,41 @@ test("l'apparence et les pages légales ramènent un visiteur à l'accueil", asy
     await expect(page.getByRole("link", { name: "Retour" })).toHaveAttribute("href", "/");
   }
 });
+
+test("sans compte : en-tête et pied de page, aucune barre d'onglets ; après connexion, la barre d'onglets", async ({ page }) => {
+  for (const path of ["/", "/recherche", "/a-propos/droits", "/adresse-inconnue"]) {
+    await page.goto(path);
+    await expect(page.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: "Créer un compte" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Chercher" })).toHaveAttribute("href", "/recherche");
+    await expect(page.getByTestId("visitor-footer").getByRole("link", { name: "Conditions d'utilisation" })).toBeVisible();
+  }
+  await page.goto("/recherche?q=sidi");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Créer un compte" })).toHaveAttribute(
+    "href",
+    "/connexion?retour=/recherche%3Fq%3Dsidi&nouveau=1",
+  );
+  await signIn(page, "coque@example.com", "/");
+  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+  await expect(page.getByTestId("visitor-footer")).toHaveCount(0);
+});
+
+test("l'en-tête visiteur tient à 320 px, texte à 200 % compris", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/recherche");
+  for (const size of ["100%", "200%"]) {
+    await page.addStyleTag({ content: `html { font-size: ${size} !important; }` });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await expect(page.getByRole("banner").getByRole("link", { name: "Créer un compte" })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("les pages ouvertes le restent sans compte", async ({ page }) => {
+  await page.goto("/rejoindre/nghw5ntz7a");
+  await expect(page.getByRole("heading", { level: 1, name: "Nghanniw" })).toBeVisible();
+  await page.goto("/recherche?q=habaytak");
+  const song = await page.locator('main a[href^="/chanson/"]').first().getAttribute("href");
+  await page.goto(`/signaler/${song!.split("/")[2]}`);
+  await expect(page).toHaveURL(/\/signaler\//);
+});

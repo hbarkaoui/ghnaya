@@ -44,6 +44,11 @@
     "me": "Moi",
     "back": "Retour"
   },
+  "visitor": {
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "footerLabel": "Réglages et informations"
+  },
   "locale": {
     "label": "Langue de l'interface",
     "fr": "Français",

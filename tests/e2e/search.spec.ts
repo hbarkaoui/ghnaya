@@ -79,21 +79,21 @@ test("une chanson inconnue renvoie 404 avec un message clair", async ({ page }) 
   await expect(page.getByText("introuvable ou a été retirée")).toBeVisible();
 });
 
-test("seule la barre de l'accueil ouvre le clavier : ni l'onglet Chercher ni le retour d'une chanson", async ({ page }) => {
+test("seule la barre de l'accueil ouvre le clavier : ni la loupe ni l'onglet Chercher, ni le retour d'une chanson", async ({ page }) => {
   // Un champ de saisie focalisé, visible ou non, c'est un clavier ouvert sur un téléphone.
   const focusedInputs = () => page.evaluate(() => (document.activeElement?.tagName === "INPUT" ? 1 : 0));
-  const tab = page.getByRole("navigation").getByRole("link", { name: "Chercher" });
+  const magnifier = page.getByRole("banner").getByRole("link", { name: "Chercher" });
 
   await page.goto("/");
   await page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" }).click();
   await expect(page.getByRole("searchbox")).toBeFocused();
 
   await page.getByRole("searchbox").blur();
-  await tab.click();
+  await magnifier.click();
   expect(await focusedInputs()).toBe(0);
 
   await page.goto("/a-propos/droits");
-  await tab.click();
+  await magnifier.click();
   await expect(page.getByRole("searchbox")).toBeVisible();
   expect(await focusedInputs()).toBe(0);
 
@@ -102,6 +102,12 @@ test("seule la barre de l'accueil ouvre le clavier : ni l'onglet Chercher ni le 
   await expect(page).toHaveURL(/\/chanson\//);
   await page.getByRole("link", { name: "Retour" }).click();
   await expect(page).toHaveURL(/\?q=habaytak/);
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  expect(await focusedInputs()).toBe(0);
+
+  // L'onglet « Chercher » d'un membre, depuis une autre page, n'ouvre pas le clavier non plus.
+  await signIn(page, "clavier@example.com", "/moi");
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Chercher" }).click();
   await expect(page.getByRole("searchbox")).toBeVisible();
   expect(await focusedInputs()).toBe(0);
 });

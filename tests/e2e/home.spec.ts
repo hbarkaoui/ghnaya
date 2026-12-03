@@ -41,5 +41,5 @@ test("un visiteur voit la recherche et l'invitation à se connecter", async ({ p
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Les paroles pour chanter ensemble" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Cherchez en arabe ou en arabizi" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion?retour=/");
+  await expect(page.getByTestId("visitor-footer").getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/connexion?retour=/");
 });

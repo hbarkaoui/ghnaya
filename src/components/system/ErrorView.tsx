@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { PageMain } from "@/components/shell/PageMain";
 import { RootHeaderBar } from "@/components/shell/RootHeaderBar";
+import { useShell } from "@/components/shell/ShellContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY } from "@/components/ui/styles";
 import { errorDigest } from "@/lib/system/actionFailure";
@@ -22,6 +23,7 @@ const TITLE_ID = "erreur-titre";
  */
 export function ErrorView({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations();
+  const shell = useShell();
   const digest = errorDigest(error);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
   return (
     <>
       <title>{`${t("system.error.metaTitle")} · ${t("app.name")}`}</title>
-      <RootHeaderBar homeLabel={t("app.name")} />
+      {shell === "member" ? <RootHeaderBar homeLabel={t("app.name")} /> : null}
       <PageMain>
         <EmptyState titleAs="h1" titleId={TITLE_ID} title={t("system.error.title")} body={t("system.error.body")}>
           <div className="mt-2 flex flex-wrap justify-center gap-3">

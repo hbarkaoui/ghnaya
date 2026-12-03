@@ -140,6 +140,25 @@
   }
 }
 
+/* Place prise par la coque : barre d'onglets du membre (bas, puis haut à 768 px) ou en-tête du visiteur. */
+:root {
+  --tabbar-space: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
+  --sub-header-top: 0px;
+  --sub-header-inset: env(safe-area-inset-top);
+}
+@media (width >= 48rem) {
+  :root {
+    --tabbar-space: 0px;
+    --sub-header-top: calc(var(--size-tabbar) + env(safe-area-inset-top));
+    --sub-header-inset: 0px;
+  }
+}
+html[data-shell="visitor"] {
+  --tabbar-space: 0px;
+  --sub-header-top: calc(3.5rem + env(safe-area-inset-top));
+  --sub-header-inset: 0px;
+}
+
 /* Texte en dégradé de l'ambiance (Reem Kufi, décoratif) : spec § 3.2. */
 @utility text-gradient {
   background-image: var(--gradient-text);
@@ -165,15 +184,8 @@
     -webkit-tap-highlight-color: transparent;
     /* Focus jamais caché (WCAG 2.4.11) : quand Tab fait défiler la page jusqu'à un élément, il s'arrête
        au-dessus de la barre d'onglets fixée en bas et sous l'en-tête collant (h-14), pas derrière. */
-    scroll-padding-top: calc(env(safe-area-inset-top) + 3.5rem);
-    scroll-padding-bottom: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
-  }
-  /* À partir de 768 px, la barre d'onglets colle en haut, au-dessus de l'en-tête des pages de second niveau. */
-  @media (width >= 48rem) {
-    html {
-      scroll-padding-top: calc(env(safe-area-inset-top) + var(--size-tabbar) + 3.5rem);
-      scroll-padding-bottom: 0;
-    }
+    scroll-padding-top: calc(var(--sub-header-top) + var(--sub-header-inset) + 3.5rem);
+    scroll-padding-bottom: var(--tabbar-space);
   }
   /* Pages avec PageMain : la page ne défile pas, seul le contenu défile ; les barres restent immobiles. */
   html:has(main[data-scroll]) {

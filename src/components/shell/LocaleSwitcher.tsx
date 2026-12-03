@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 import { setLocale } from "@/app/actions/locale";
 
 const OPTIONS = [
@@ -6,10 +6,10 @@ const OPTIONS = [
   { value: "ar", short: "ع", lang: "ar", dir: "rtl" },
 ] as const;
 
-/** Bascule FR · ع : un formulaire, deux boutons ; la langue active est marquée aria-pressed. */
-export async function LocaleSwitcher() {
-  const locale = await getLocale();
-  const t = await getTranslations("locale");
+/** Bascule FR · ع : un formulaire, deux boutons ; la langue active est marquée aria-pressed. Sert côté serveur et côté client. */
+export function LocaleSwitcher() {
+  const locale = useLocale();
+  const t = useTranslations("locale");
 
   return (
     <form
