@@ -15,12 +15,15 @@ export function StickySongBar({
   subtitle,
   coverName,
   readHref,
+  prefetchReader,
 }: {
   targetId: string;
   title: string;
   subtitle: string;
   coverName: string;
   readHref: string;
+  /** Faux pour un visiteur, que le lien mène à la connexion. */
+  prefetchReader: boolean;
 }) {
   const t = useTranslations("song");
   const [shown, setShown] = useState(false);
@@ -55,7 +58,7 @@ export function StickySongBar({
         </div>
         <Link
           href={readHref}
-          prefetch={false}
+          prefetch={prefetchReader ? undefined : false}
           tabIndex={shown ? 0 : -1}
           className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-accent px-5 font-medium text-accent-ink hover:bg-accent-hover"
         >

@@ -49,13 +49,14 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
     <>
       <PageHeader variant="sub" backHref="/recherche" backToHistory />
       <PageMain>
-        <SongHero song={song} locale={locale} readHref={readHref} />
+        <SongHero song={song} locale={locale} readHref={readHref} prefetchReader={user !== null} />
         <StickySongBar
           targetId={SONG_ACTIONS_ID}
           title={songDisplayTitle(song, locale)}
           subtitle={artistsLine(song.artists, locale)}
           coverName={songDisplayTitle(song, locale)}
           readHref={readHref}
+          prefetchReader={user !== null}
         />
 
         <section aria-labelledby="lyrics-title" className="mt-8">

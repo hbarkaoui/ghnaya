@@ -19,7 +19,7 @@ import { waitDemoLatency } from "@/mocks/demoPreviewsServer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, nav, user] = await Promise.all([getTranslations("clubs"), getTranslations("nav"), getCurrentUser()]);
-  return { title: !user ? nav("clubs") : user.isAnimator ? t("title") : nav("myClub") };
+  return { title: user?.isAnimator ? t("title") : nav("myClub") };
 }
 
 /**
