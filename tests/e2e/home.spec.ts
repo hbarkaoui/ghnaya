@@ -78,7 +78,11 @@ for (const [locale, signUp] of [["fr", "Créer un compte"], ["ar", "إنشاء �
   test(`la présentation ne défile jamais horizontalement et montre « ${signUp} » (${locale})`, async ({ page, baseURL }) => {
     await page.context().addCookies([{ name: "locale", value: locale, url: baseURL! }]);
     const hero = page.getByRole("main").getByRole("link", { name: signUp }).first();
-    const overflow = () => page.locator("#contenu").evaluate((el) => el.scrollWidth - el.clientWidth);
+    // La page entière et la zone qui défile : un débordement de l'en-tête n'élargit pas #contenu, et inversement.
+    const overflow = () =>
+      page.locator("#contenu").evaluate((el) =>
+        Math.max(...[el, document.documentElement].map((box) => box.scrollWidth - box.clientWidth)),
+      );
     for (const width of [320, 390, 820, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
@@ -90,7 +94,9 @@ for (const [locale, signUp] of [["fr", "Créer un compte"], ["ar", "إنشاء �
     await page.goto("/");
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     expect(await overflow(), "320 px, 200 %").toBe(0);
-    // Le texte agrandi repousse le lien sous la ligne de flottaison : on défile jusqu'à lui, il doit tenir en largeur.
+    // Le texte agrandi repousse le lien du contenu sous la ligne de flottaison : celui de l'en-tête reste visible.
+    await expect(page.getByRole("banner").getByRole("link", { name: signUp }), "320 px, 200 %, en-tête").toBeInViewport({ ratio: 1 });
+    // On défile ensuite jusqu'au lien du contenu : il doit tenir en largeur.
     await hero.scrollIntoViewIfNeeded();
     await expect(hero, "320 px, 200 %").toBeInViewport({ ratio: 1 });
   });

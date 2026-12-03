@@ -172,8 +172,10 @@ async function main() {
     ]);
     const page = await ctx.newPage();
     await page.goto("/");
-    if (locale === "fr") await tabWalk(page, "Accueil visiteur", 8);
-    await page.goto("/");
+    if (locale === "fr") {
+      await tabWalk(page, "Accueil visiteur", 8);
+      await page.goto("/"); // Page neuve : le parcours a pu la faire défiler.
+    }
     await zoom200(page, `accueil visiteur ${locale}`);
     await page.screenshot({ path: join(OUT, `scene-a11y-zoom200-accueil-visiteur-${locale}-soleil-light-375.png`) });
     await ctx.close();
