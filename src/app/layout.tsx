@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { OpenKeyboardOnSearch } from "@/components/search/OpenKeyboardOnSearch";
+import { AppHistory } from "@/components/shell/AppHistory";
 import { ScrollMemory } from "@/components/shell/ScrollMemory";
 import { ShellProvider } from "@/components/shell/ShellContext";
 import { shellFor } from "@/components/shell/shellKind";
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               {user ? <TabBar role={user.isAnimator ? "animator" : "member"} /> : <VisitorHeader />}
               {children}
               <OpenKeyboardOnSearch />
+              <AppHistory />
               <ScrollMemory />
             </ToastProvider>
           </ShellProvider>
