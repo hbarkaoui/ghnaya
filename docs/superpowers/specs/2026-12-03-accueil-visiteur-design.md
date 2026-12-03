@@ -25,7 +25,8 @@ Un nouveau visiteur arrive sur une page qui **présente le projet**, montre l'ap
 | Rôle de la page | Présenter le projet ; la recherche est secondaire |
 | Navigation visiteur | En-tête en haut, pied de page, rien en bas de l'écran |
 | Récit | Six sections (§ 5) |
-| Haut de page | Texte et deux téléphones qui se chevauchent |
+| Haut de page | Texte et deux téléphones qui se chevauchent, devant un grand soleil |
+| Direction visuelle | « Affiche de concert » (D3, § 10), la même pour tous les thèmes |
 | Multi-écrans | Une scène : PC au fond, iPad, iPhone et Android devant |
 | Images | Captures générées par script, cadres en CSS |
 
@@ -85,7 +86,7 @@ Conséquence acceptée : un chanteur sans compte qui ouvre un lien vers le plein
 
 ## 5. Contenu
 
-Une colonne sous 768 px. Au-delà, texte et appareil côte à côte, côtés alternés, en miroir en arabe. Couleurs, polices et quatre thèmes existants.
+Une colonne sous 768 px. Au-delà, texte et appareil côte à côte, côtés alternés, en miroir en arabe. Direction visuelle au § 10.
 
 | # | Titre | Texte | Image |
 |---|---|---|---|
@@ -135,7 +136,7 @@ Ni carrousel, ni bibliothèque d'animation, ni JavaScript client propre à la pr
 
 - Un `h1`, un `h2` par section, lien d'évitement dans `VisitorHeader`, cibles de 44 px au moins.
 - Description de chaque image dans la langue de la page ; une seule description pour la scène (ses images sont décoratives).
-- Contrastes AA dans les quatre thèmes, texte à 200 % entier, aucun défilement horizontal à 320 px.
+- Contrastes AA de l'affiche (§ 10) et, hors accueil, des quatre thèmes ; texte à 200 % entier, aucun défilement horizontal à 320 px.
 - Accueil visiteur : titre, description et balises Open Graph propres, avec une image 1200 × 630 générée (promesse et appareil). L'adresse du site vient de `BETTER_AUTH_URL`. Un membre garde le titre actuel.
 - Aucun outil de mesure d'audience.
 
@@ -153,10 +154,35 @@ Ni carrousel, ni bibliothèque d'animation, ni JavaScript client propre à la pr
 - barre d'onglets après connexion ; message après suppression du compte ;
 - tests existants qui supposent la barre visiteur ou le plein écran libre : adaptés.
 
-**Visuels** : page à 320, 390, 820 et 1440 px, en français et en arabe, clair et sombre, dans les deux ambiances ; audit clavier et texte à 200 % avec `scripts/a11y-scene.ts`.
+**Visuels** : page à 320, 390, 820 et 1440 px, en français et en arabe ; l'affiche est identique en clair, en sombre et dans les deux ambiances ; audit clavier et texte à 200 % avec `scripts/a11y-scene.ts`.
 
 ## 9. Livraison
 
 Une seule PR, dans cet ordre de commits : coque et accès ; script et images ; page et textes ; partage, accessibilité et vérification. `INFORMATION_ARCHITECTURE.md` et le README sont mis à jour avec elle.
 
 **Hors périmètre** : demande du rôle d'animateur, mesure d'audience, page « À propos » séparée, témoignages, vidéo.
+
+## 10. Direction « Affiche de concert » (D3), ajoutée le 2026-12-03
+
+Remplace l'allure de la première réalisation (fond de l'app, sections espacées), jugée décevante à l'essai. Les textes, les captures, la coque, les accès et le partage ne changent pas. Maquette : `.superpowers/brainstorm/60153-1796330979/content/d3-detail.html`.
+
+**Une seule affiche.** L'accueil visiteur ignore le mode et l'ambiance : il est le même en clair, en sombre, en Coucher de soleil et en Sidi Bou Saïd. Le lien « Apparence » disparaît du pied de page de l'accueil ; il reste dans celui des autres pages du visiteur. Le choix enregistré n'est pas modifié et s'applique dès qu'on quitte l'accueil.
+
+| Couleur | Code | Emploi |
+|---|---|---|
+| Papier | `#FAF1DE` | fond de page, en-tête et pied de page de l'accueil |
+| Encre | `#17151C` | texte, chapitre 2, bouton de l'en-tête |
+| Encre douce | `#48444F` | texte secondaire sur papier (8,4:1) |
+| Rouge | `#B8371C` | mot « غناية », bouton principal, chapitre 1, section finale ; texte blanc (5,8:1) |
+| Soleil | `#F2B33D` | cercles, chapitre 3, bouton de la section finale ; texte encre (9,7:1) |
+
+- **En-tête et pied de page** prennent les couleurs de l'affiche sur l'accueil seulement. Barre d'état du téléphone (`theme-color`) : papier.
+- **Section 1** : « غناية » en très grand en Reem Kufi rouge, promesse, texte, deux boutons ; iPhone et Android devant un soleil.
+- **Sections 2 à 4** : bandes pleine largeur rouge, encre, soleil. Chacune a un mot arabe décoratif en Reem Kufi (« ابحث », « غنّوا », « معًا »), un titre, un texte, et un appareil devant un cercle, coupé par le bas de la bande. Cercles : soleil, rouge, papier. La section 2 garde ses trois exemples cliquables.
+- **Section 5** : papier, titre centré, scène des quatre appareils.
+- **Section 6** : bande rouge centrée, bouton soleil, phrase d'invitation.
+- **Titres** en capitales en français par CSS (texte inchangé pour les lecteurs d'écran), sauf celui de la section 5, où « iPhone » et « iPad » gardent leur forme. Jamais de capitales ni d'espacement de lettres en arabe ; interligne 1,35.
+- **Aucun texte sur un soleil** sauf s'il reste au-dessus de 4,5:1 ; le titre du haut ne chevauche pas le cercle.
+- Bandes sur toute la largeur de l'écran, contenu limité à 1 024 px. Pas d'animation. Les cercles et les mots décoratifs sont `aria-hidden`.
+- **Image de partage** refaite dans les mêmes couleurs.
+- **Tests** : mêmes couleurs calculées dans les quatre combinaisons de thème ; pas de lien « Apparence » sur l'accueil, présent sur `/recherche` ; contrastes des couples ci-dessus ; tests existants de structure, de débordement et d'images conservés.
