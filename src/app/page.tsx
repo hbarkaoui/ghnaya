@@ -1,9 +1,11 @@
 import { Plus } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { JoinClubCard } from "@/components/home/JoinClubCard";
 import { NewTile, PlaylistRail, RAIL_MAX } from "@/components/home/PlaylistRail";
 import { SessionHero } from "@/components/home/SessionHero";
 import { LandingHome } from "@/components/landing/LandingHome";
+import { shareSrc } from "@/components/landing/screens";
 import { SearchBar } from "@/components/search/SearchBar";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
@@ -13,6 +15,21 @@ import { readerCountsOf } from "@/lib/catalog/read";
 import { clubPlaylistsOf, personalPlaylistsOf } from "@/lib/playlist/queries";
 import { featuredSession } from "@/lib/playlist/session";
 import { getCurrentUser } from "@/lib/session";
+
+/** Visiteur : titre, description et aperçu de partage de la présentation. Un membre garde le titre du site. */
+export async function generateMetadata(): Promise<Metadata> {
+  if (await getCurrentUser()) return {};
+  const [t, locale] = await Promise.all([getTranslations("landing"), getLocale()]);
+  const title = t("metaTitle");
+  const description = t("heroBody");
+  const images = [{ url: shareSrc(locale), width: 1200, height: 630, alt: t("alt.reader") }];
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: { type: "website", siteName: "Ghnaya", url: "/", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
 
 /**
  * Accueil (spec § 5) : recherche, carte de la séance mise en avant (chanter en un toucher), rail « Autres séances »,

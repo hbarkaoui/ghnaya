@@ -17,7 +17,7 @@ const CAMERA: Partial<Record<Device, { strip: string; lens: string }>> = {
   android: { strip: "h-[7.5cqw]", lens: "mt-[2.5cqw] size-[4cqw]" },
 };
 
-/** `screen` garde ses proportions même si l'image manque : rien ne se décale. */
+/** `screen` garde ses proportions même si l'image manque : rien ne se décale, et sa description se lit en clair sur l'écran sombre. */
 export function DeviceFrame({
   device, screen, locale, alt, sizes, preload = false, className = "",
 }: {
@@ -28,7 +28,7 @@ export function DeviceFrame({
   const strip = screen.startsWith("lecteur") ? "bg-(image:--device-screen-reader)" : "bg-(--device-screen-light)";
   return (
     <div className={`@container ${className}`}>
-      <div className={`overflow-hidden bg-(--device-screen) shadow-(--device-shadow) ${FRAME[device]}`}>
+      <div className={`overflow-hidden bg-(--device-screen) text-(--device-screen-light) shadow-(--device-shadow) ${FRAME[device]}`}>
         {camera ? (
           <div aria-hidden="true" className={`flex justify-center ${camera.strip} ${strip}`}>
             <div className={`rounded-full bg-black ${camera.lens}`} />

@@ -10,6 +10,7 @@
 //   un arrêt sans anneau, ou plus petit que 24 × 24 px (un élément invisible qui prend le focus).
 // - Texte à 200 % : simulé en doublant la taille de police racine (html { font-size: 200% }), ce que fait le réglage
 //   « taille du texte » du navigateur, puisque les tailles sont en rem. Accueil et chanson, FR et AR, 375 px.
+//   L'accueil visiteur, sans session, est parcouru au clavier (FR) et agrandi de même (FR et AR).
 //   Est signalé un défilement horizontal ; les textes rognés sans points de suspension sont listés.
 // - Captures à la taille de la fenêtre : .design/ghnaya/screenshots/scene-a11y-*.png.
 // Code de sortie 1 s'il y a un problème.
@@ -54,6 +55,26 @@ async function expectPath(page: Page, what: string, pattern: RegExp) {
   const path = new URL(page.url()).pathname + new URL(page.url()).search;
   console.log(`${what} → ${path}`);
   if (!pattern.test(path)) problems.push(`${what} : ${path} au lieu de ${pattern}`);
+}
+
+/** Texte à 200 % sur la page ouverte : textes rognés listés, défilement horizontal signalé. */
+async function zoom200(page: Page, label: string) {
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await page.waitForTimeout(300);
+  const info = await page.evaluate(() => {
+    const clipped = [...document.querySelectorAll<HTMLElement>("body *")]
+      .filter((el) => {
+        const cs = getComputedStyle(el);
+        // Les textes réservés aux lecteurs d'écran (sr-only : 1 × 1 px) ne comptent pas.
+        return el.clientWidth > 1 && (cs.overflow === "hidden" || cs.overflowX === "hidden") && el.scrollWidth > el.clientWidth + 1 && el.textContent?.trim() && cs.textOverflow !== "ellipsis" && cs.webkitLineClamp === "none";
+      })
+      .map((el) => (el.textContent ?? "").trim().slice(0, 30));
+    // Le contenu défile dans #contenu (PageMain) : un débordement n'y élargit pas le document.
+    const scrollWidth = Math.max(document.documentElement.scrollWidth, document.querySelector("#contenu")?.scrollWidth ?? 0);
+    return { scrollWidth, clipped: clipped.slice(0, 8) };
+  });
+  console.log(`\nTexte à 200 %, ${label} : largeur ${info.scrollWidth} px ; rognés sans « … » : ${JSON.stringify(info.clipped)}`);
+  if (info.scrollWidth > 375) problems.push(`Texte à 200 %, ${label} : défilement horizontal (${info.scrollWidth} px)`);
 }
 
 async function main() {
@@ -134,24 +155,27 @@ async function main() {
     const song = await page.locator('main a[href^="/chanson/"]').first().getAttribute("href");
     for (const [name, path] of [["accueil", "/"], ["chanson", song!]] as const) {
       await page.goto(path);
-      await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-      await page.waitForTimeout(300);
-      const info = await page.evaluate(() => {
-        const clipped = [...document.querySelectorAll<HTMLElement>("body *")]
-          .filter((el) => {
-            const cs = getComputedStyle(el);
-            // Les textes réservés aux lecteurs d'écran (sr-only : 1 × 1 px) ne comptent pas.
-            return el.clientWidth > 1 && (cs.overflow === "hidden" || cs.overflowX === "hidden") && el.scrollWidth > el.clientWidth + 1 && el.textContent?.trim() && cs.textOverflow !== "ellipsis" && cs.webkitLineClamp === "none";
-          })
-          .map((el) => (el.textContent ?? "").trim().slice(0, 30));
-        return { scrollWidth: document.documentElement.scrollWidth, clipped: clipped.slice(0, 8) };
-      });
-      console.log(`\nTexte à 200 %, ${name} ${locale} : largeur ${info.scrollWidth} px ; rognés sans « … » : ${JSON.stringify(info.clipped)}`);
-      if (info.scrollWidth > 375) problems.push(`Texte à 200 %, ${name} ${locale} : défilement horizontal (${info.scrollWidth} px)`);
+      await zoom200(page, `${name} ${locale}`);
       // Chanson : la fenêtre montre la rangée d'actions (« Chanter », ajouter, partager), celle qui débordait.
       if (name === "chanson") await page.locator("main a[href$='/lecture']").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
       await page.screenshot({ path: join(OUT, `scene-a11y-zoom200-${name}-${locale}-soleil-light-375.png`) });
     }
+    await ctx.close();
+  }
+
+  // Accueil visiteur : sans session, clavier en français, puis texte à 200 %.
+  for (const locale of ["fr", "ar"] as const) {
+    const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
+    await ctx.addCookies([
+      { name: "ghnaya-apparence", value: "soleil.light", url: BASE },
+      { name: "locale", value: locale, url: BASE },
+    ]);
+    const page = await ctx.newPage();
+    await page.goto("/");
+    if (locale === "fr") await tabWalk(page, "Accueil visiteur", 8);
+    await page.goto("/");
+    await zoom200(page, `accueil visiteur ${locale}`);
+    await page.screenshot({ path: join(OUT, `scene-a11y-zoom200-accueil-visiteur-${locale}-soleil-light-375.png`) });
     await ctx.close();
   }
 

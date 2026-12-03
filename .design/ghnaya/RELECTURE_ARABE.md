@@ -3,7 +3,8 @@
 > **Pour qui** : une personne arabophone, idéalement tunisienne, qui relit l'interface avant l'ouverture.
 > **Quoi** : chaque libellé visible, écran par écran, en français et en arabe côte à côte, avec les termes du lexique
 > repérés et les points où j'ai hésité.
-> **Sources** : `messages/fr.json` et `messages/ar.json` (état du 20/11/2026, tâche 20), lexique de
+> **Sources** : `messages/fr.json` et `messages/ar.json` (état du 20/11/2026, tâche 20 ; textes du visiteur ajoutés le
+> 03/12/2026, plan 7), lexique de
 > `INFORMATION_ARCHITECTURE.md` (« Conventions de nommage »), ton des textes du `DESIGN_BRIEF.md`.
 > Ce document est généré à partir des fichiers de messages : chaque clé y figure une fois, sous l'écran où elle
 > apparaît le plus.
@@ -77,7 +78,7 @@ clés témoins obligatoires.
 
 ## Coque de l'app : en-tête, onglets, bascule de langue (toutes les pages)
 
-Onglets en bas à 375 px, en haut à partir de 768 px ; en arabe, « الرئيسية » est à droite. Bascule « FR · ع » sur l'accueil et dans Moi. Le 3e onglet est « النوادي » pour un animateur ou un visiteur, « النادي » pour un membre.
+Onglets en bas à 375 px, en haut à partir de 768 px ; en arabe, « الرئيسية » est à droite. Bascule « FR · ع » dans Moi et dans le pied de page du visiteur. Le 3e onglet est « النوادي » pour un animateur, « النادي » pour un membre. Un visiteur n'a pas d'onglets (voir « Accueil du visiteur »).
 
 | Clé | Français | العربية | Lexique |
 |---|---|---|---|
@@ -104,9 +105,9 @@ Onglets en bas à 375 px, en haut à partir de 768 px ; en arabe, « الرئي�
 
 - Bascule de langue : « FR » porte maintenant `dir="ltr"` et « ع » `dir="rtl"` (chacun dans son sens d'écriture).
 
-## Accueil `/` (membre, animateur, membre sans club, visiteur)
+## Accueil `/` (membre, animateur, membre sans club)
 
-Membre : « جلساتكم » (au plus 5 cartes avec « اقرأ »), « قوائمكم ». Sans club : « انضمّوا إلى ناديكم ». Visiteur : logo, phrase d'accroche en Reem Kufi, recherche, invitation à se connecter.
+Membre : « جلساتكم » (au plus 5 cartes avec « اقرأ »), « قوائمكم ». Sans club : « انضمّوا إلى ناديكم ». Visiteur : section suivante.
 
 | Clé | Français | العربية | Lexique |
 |---|---|---|---|
@@ -120,9 +121,6 @@ Membre : « جلساتكم » (au plus 5 cartes avec « اقرأ »), « قوا�
 | `home.noClubBodyAnimator` | Créez votre club, ou rejoignez-en un avec un lien d'invitation. | أنشئوا ناديكم، أو انضمّوا إلى نادٍ برابط دعوة. | **Club** |
 | `home.createClub` | Créer un club | إنشاء نادٍ | **Club** |
 | `home.joinClub` | Rejoindre avec un lien | الانضمام برابط |  |
-| `home.visitorInviteTitle` | Votre club utilise Ghnaya ? | ناديكم يستعمل غناية؟ | **Club** |
-| `home.visitorInviteBody` | Connectez-vous pour retrouver ses playlists et les lire en séance. | سجّلوا الدخول لتجدوا قوائمه وتقرؤوها في الجلسة. | **Playlist**, **Séance** |
-| `home.signIn` | Se connecter | تسجيل الدخول |  |
 | `playlists.personal` | Personnelle | شخصية |  |
 | `playlists.songCount` | {count, plural, one {{n} chanson} other {{n} chansons}} | {count, plural, zero {لا أغاني} one {أغنية واحدة} two {أغنيتان} few {{n} أغانٍ} many {{n} أغنية} other {{n} أغنية}} |  |
 | `playlists.read` | Lire | اقرأ | **Lire** |
@@ -131,12 +129,53 @@ Membre : « جلساتكم » (au plus 5 cartes avec « اقرأ »), « قوا�
 **À valider par un arabophone**
 
 - Phrase d'accroche « كلمات أغانيكم، لنغنّي معًا » : naturelle ? Le français dit « Les paroles de vos chansons, pour chanter ensemble ».
-- « ناديكم يستعمل غناية؟ » : « يستعمل » est l'usage maghrébin, « يستخدم » celui de l'arabe standard. Lequel préférer ?
+- « ناديكم يستعمل غناية » (`landing.gather.body`) : « يستعمل » est l'usage maghrébin, « يستخدم » celui de l'arabe standard. Lequel préférer ?
 - « شخصية » (Personnelle) sur une carte de playlist personnelle : accordé avec « قائمة » (féminin). OK ?
 
 **Corrigé pendant la tâche 20**
 
 - Un nom de playlist latin (« Séance du jeudi ») s'alignait à gauche dans la carte en arabe : il reste maintenant aligné à droite, dans son propre sens d'écriture (signalé par la tâche 12).
+
+## Accueil du visiteur : présentation, en-tête et pied de page — ajoutée le 03/12/2026 (plan 7)
+
+> **En attente de relecture** : aucun texte de cette section n'a encore été relu par une personne arabophone. À relire
+> avant la fusion, avec le responsable du projet.
+
+Sans compte : en-tête (logo, recherche, « إنشاء حساب »), page de présentation en six sections, pied de page (langue, apparence, pages juridiques, « تسجيل الدخول »). `landing.metaTitle` est le titre de l'onglet et de l'aperçu de partage ; `landing.alt.*` sont les descriptions d'images, lues par les lecteurs d'écran. Les textes de création de compte (`signIn.new*`) sont sous « Connexion ».
+
+| Clé | Français | العربية | Lexique |
+|---|---|---|---|
+| `home.visitorTitle` | Les paroles pour chanter ensemble | الكلمات لنغنّي معًا | **Paroles** |
+| `visitor.signIn` | Se connecter | تسجيل الدخول |  |
+| `visitor.signUp` | Créer un compte | إنشاء حساب |  |
+| `visitor.footerLabel` | Réglages et informations | الإعدادات والمعلومات |  |
+| `landing.metaTitle` | Ghnaya · Paroles de chansons arabes et tunisiennes | غناية · كلمات الأغاني العربية والتونسية | **Paroles** |
+| `landing.heroBody` | Trouvez une chanson en arabe ou en arabizi, préparez vos playlists, chantez en plein écran. | اعثروا على أغنية بالعربية أو بالعربيزي، حضّروا قوائمكم، وغنّوا بملء الشاشة. | **Playlist** |
+| `landing.search` | Chercher une chanson | ابحثوا عن أغنية |  |
+| `landing.find.title` | Écrivez-la comme vous la dites | اكتبوها كما تنطقونها |  |
+| `landing.find.body` | La recherche comprend l'arabe, l'arabizi et l'arabe sans voyelles. | يفهم البحث العربية والعربيزي، بالتشكيل أو من دونه. |  |
+| `landing.sing.title` | De grandes lettres, rien autour | كلمات كبيرة، ولا شيء حولها |  |
+| `landing.sing.body` | L'écran reste allumé, vous réglez la taille du texte, et vous pouvez afficher les paroles en lettres latines. | تبقى الشاشة مضاءة، وتضبطون حجم النص، ويمكنكم عرض الكلمات بالحروف اللاتينية. | **Paroles**, **Translittération** |
+| `landing.gather.title` | Vos playlists, et celles de votre club | قوائمكم وقوائم ناديكم | **Club**, **Playlist** |
+| `landing.gather.body` | Préparez votre liste. Si votre club utilise Ghnaya, sa séance vous attend : un toucher, et vous chantez. | حضّروا قائمتكم. وإن كان ناديكم يستعمل غناية، فجلسته في انتظاركم: لمسة واحدة وتغنّون. | **Club**, **Séance** |
+| `landing.devices.title` | iPhone, Android, iPad, PC | آيفون، أندرويد، آيباد، حاسوب |  |
+| `landing.devices.body` | Dans le navigateur, rien à installer. | في المتصفّح، من دون تثبيت أي شيء. |  |
+| `landing.project.title` | Né pour les clubs de chant | وُلدت من أجل نوادي الغناء | **Club** |
+| `landing.project.body` | Fini les photocopies et les captures d'écran perdues dans WhatsApp : Ghnaya réunit les paroles arabes et tunisiennes au même endroit, et chacun peut proposer une chanson manquante. | لا نسخ ورقية بعد اليوم، ولا صور ضائعة في واتساب: تجمع غناية كلمات الأغاني العربية والتونسية في مكان واحد، ويمكن لكلٍّ منكم أن يقترح أغنية ناقصة. | **Paroles**, **Proposition** |
+| `landing.project.invite` | Vous avez reçu un lien de club ? Ouvrez-le pour le rejoindre. | وصلكم رابط نادٍ؟ افتحوه للانضمام إليه. | **Club** |
+| `landing.alt.reader` | iPhone : les paroles d'une chanson en plein écran | آيفون: كلمات أغنية بملء الشاشة | **Paroles** |
+| `landing.alt.home` | Téléphone Android : l'accueil, avec la séance de ce soir | هاتف أندرويد: الصفحة الرئيسية وجلسة الليلة | **Séance** |
+| `landing.alt.search` | Téléphone Android : les résultats d'une recherche en arabe | هاتف أندرويد: نتائج بحث بالعربية |  |
+| `landing.alt.latin` | iPhone : les paroles en arabe, avec les lettres latines en dessous | آيفون: الكلمات بالعربية وتحتها الحروف اللاتينية | **Paroles**, **Translittération** |
+| `landing.alt.playlist` | iPad : la playlist d'une séance de club | آيباد: قائمة جلسة نادٍ | **Club**, **Playlist**, **Séance** |
+| `landing.alt.scene` | Ghnaya sur un PC, un iPad, un iPhone et un téléphone Android | غناية على حاسوب وآيباد وآيفون وهاتف أندرويد |  |
+
+**À valider par un arabophone**
+
+- « وُلدت من أجل نوادي الغناء » (Né pour les clubs de chant) : le ton convient-il ?
+- « بالعربيزي » (en arabizi) : le mot est-il compris tel quel ?
+- « اكتبوها كما تنطقونها » (Écrivez-la comme vous la dites) : naturel ?
+- « غناية » au féminin (« تجمع غناية », « وُلدت ») : accordé avec « أغنية ». OK ?
 
 ## Chercher `/recherche`
 
@@ -242,7 +281,6 @@ Titres arabe puis latin, artistes, pastille de dialecte, « وضع الجلسة 
 | `lyrics.title` | Paroles | الكلمات | **Paroles** |
 | `song.with` | avec | مع |  |
 | `song.dialectLabel` | Dialecte : | اللهجة: | **Dialecte** |
-| `song.sessionMode` | Mode séance | وضع الجلسة | **Séance** |
 | `song.sourceLabel` | Source : | المصدر: | **Source** |
 | `song.sources.lrclib` | LRCLIB | LRCLIB |  |
 | `song.sources.public_domain` | Domaine public | ملك عام |  |
@@ -382,7 +420,6 @@ Nom, club ou « شخصية », nombre de chansons, « اقرأ من البداي
 | `myPlaylists.emptyTitle` | Pas encore de playlist personnelle | لا توجد قائمة شخصية بعد | **Playlist** |
 | `myPlaylists.emptyBody` | Depuis une chanson, touchez « Ajouter à une playlist » pour créer la vôtre, ou copiez une playlist de votre club. | من صفحة أغنية، اضغطوا على «إضافة إلى قائمة» لإنشاء قائمتكم، أو انسخوا قائمة من ناديكم. | **Club**, **Playlist** |
 | `myPlaylists.emptyAction` | Chercher une chanson | ابحثوا عن أغنية |  |
-| `myPlaylists.visitorBody` | Connectez-vous pour retrouver vos playlists. | سجّلوا الدخول لتجدوا قوائمكم. | **Playlist** |
 
 **Corrigé pendant la tâche 20**
 
@@ -390,7 +427,7 @@ Nom, club ou « شخصية », nombre de chansons, « اقرأ من البداي
 
 ## Clubs `/clubs` et Créer un club `/clubs/nouveau`
 
-Animateur : liste de ses clubs (chevron vers la gauche en arabe) et « إنشاء نادٍ ». Membre sans club : « انضمّوا إلى ناديكم » et le champ du lien. Visiteur : invitation à se connecter.
+Animateur : liste de ses clubs (chevron vers la gauche en arabe) et « إنشاء نادٍ ». Membre sans club : « انضمّوا إلى ناديكم » et le champ du lien. Visiteur : passe par la connexion.
 
 | Clé | Français | العربية | Lexique |
 |---|---|---|---|
@@ -402,9 +439,6 @@ Animateur : liste de ses clubs (chevron vers la gauche en arabe) et « إنشا�
 | `clubs.open` | Ouvrir {name} | فتح {name} |  |
 | `clubs.emptyAnimatorTitle` | Créez votre premier club | أنشئوا ناديكم الأول | **Club** |
 | `clubs.emptyAnimatorBody` | Un club réunit vos membres autour des playlists de séance. Vous les inviterez ensuite avec un lien. | يجمع النادي أعضاءه حول قوائم الجلسات. بعد ذلك تدعونهم برابط. | **Club**, **Membre**, **Playlist**, **Séance** |
-| `clubs.visitorTitle` | Retrouvez votre club | اعثروا على ناديكم | **Club** |
-| `clubs.visitorBody` | Connectez-vous pour voir les playlists de votre club et les lire en séance. | سجّلوا الدخول لتروا قوائم ناديكم وتقرؤوها في الجلسة. | **Club**, **Playlist**, **Séance** |
-| `clubs.signIn` | Se connecter | تسجيل الدخول |  |
 | `clubs.noClub.title` | Rejoignez votre club | انضمّوا إلى ناديكم | **Club** |
 | `clubs.noClub.body` | Pour rejoindre un club, il faut le lien d'invitation que partage son animateur, souvent par WhatsApp. Ouvrez ce lien sur ce téléphone, ou collez-le ici. | للانضمام إلى نادٍ، تحتاجون إلى رابط الدعوة الذي يشاركه منشّطه، غالبًا عبر واتساب. افتحوا الرابط على هذا الهاتف، أو الصقوه هنا. | **Animateur**, **Club** |
 | `clubs.noClub.label` | Lien ou code d'invitation | رابط الدعوة أو رمزها |  |
@@ -526,7 +560,7 @@ Lien valide, lien invalide, visiteur (se connecter pour rejoindre), déjà membr
 
 ## Moi `/moi`
 
-Nom, pastilles du club (des clubs pour un animateur), Mes playlists, Mes contributions (avec « 2 في الانتظار »), Proposer une chanson, Modération (« 8 للمراجعة »), Langue, Compte, Vos droits, Se déconnecter. Visiteur : invitation à se connecter.
+Nom, pastilles du club (des clubs pour un animateur), Mes playlists, Mes contributions (avec « 2 في الانتظار »), Proposer une chanson, Modération (« 8 للمراجعة »), Langue, Compte, Vos droits, Se déconnecter. Visiteur : passe par la connexion.
 
 | Clé | Français | العربية | Lexique |
 |---|---|---|---|
@@ -545,8 +579,6 @@ Nom, pastilles du club (des clubs pour un animateur), Mes playlists, Mes contrib
 | `me.account` | Compte | الحساب |  |
 | `me.rights` | Vos droits et le retrait de contenus | حقوقكم وسحب المحتوى |  |
 | `me.signOut` | Se déconnecter | تسجيل الخروج |  |
-| `me.visitorTitle` | Connectez-vous à Ghnaya | سجّلوا الدخول إلى غناية |  |
-| `me.visitorBody` | Retrouvez les playlists de votre club, vos playlists personnelles et vos propositions. | تجدون قوائم ناديكم وقوائمكم الشخصية واقتراحاتكم. | **Club**, **Playlist**, **Proposition** |
 | `me.accountDeleted` | Votre compte a été supprimé. Vos propositions restent dans Ghnaya, sans votre nom. | تمّ حذف حسابكم. تبقى اقتراحاتكم في غناية، دون اسمكم. | **Proposition** |
 
 **À valider par un arabophone**
@@ -581,7 +613,6 @@ Nom, e-mail (de gauche à droite), langue, suppression du compte avec confirmati
 | `account.blockedBody` | {count, plural, one {Avant de supprimer votre compte, désignez un autre animateur ou supprimez le club.} other {Avant de supprimer votre compte, désignez un autre animateur dans chacun de ces clubs ou supprimez-les.}} | {count, plural, one {قبل حذف حسابكم، عيّنوا منشّطًا آخر أو احذفوا النادي.} other {قبل حذف حسابكم، عيّنوا منشّطًا آخر في كل نادٍ من هذه النوادي أو احذفوها.}} | **Animateur**, **Club** |
 | `account.designate` | Désigner un animateur | تعيين منشّط | **Animateur** |
 | `account.deleteClub` | Supprimer le club | حذف النادي | **Club** |
-| `account.visitorBody` | Connectez-vous pour gérer votre compte. | سجّلوا الدخول لإدارة حسابكم. |  |
 
 ## Proposer une chanson `/contribuer` et une correction `/contribuer/[songId]`
 
@@ -937,6 +968,9 @@ Lien magique par e-mail et bouton Google, e-mail invalide, envoi en cours, « ت
 | `signIn.metaTitle` | Connexion | تسجيل الدخول |  |
 | `signIn.title` | Connectez-vous | سجّلوا الدخول |  |
 | `signIn.intro` | Retrouvez les séances de votre club, préparez vos playlists et proposez des chansons. | لتجدوا جلسات ناديكم، وتحضّروا قوائمكم، وتقترحوا أغاني. | **Club**, **Playlist**, **Séance** |
+| `signIn.newMetaTitle` | Créer un compte | إنشاء حساب |  |
+| `signIn.newTitle` | Créez votre compte | أنشئوا حسابكم |  |
+| `signIn.newIntro` | Préparez vos playlists, chantez en plein écran et rejoignez votre club. | حضّروا قوائمكم، وغنّوا بملء الشاشة، وانضمّوا إلى ناديكم. | **Club**, **Playlist** |
 | `signIn.google` | Continuer avec &lt;brand&gt;Google&lt;/brand&gt; | المتابعة باستخدام &lt;brand&gt;Google&lt;/brand&gt; |  |
 | `signIn.googlePending` | Connexion à &lt;brand&gt;Google&lt;/brand&gt;… | جارٍ الاتصال بـ &lt;brand&gt;Google&lt;/brand&gt;… |  |
 | `signIn.or` | ou | أو |  |
@@ -959,6 +993,8 @@ Lien magique par e-mail et bouton Google, e-mail invalide, envoi en cours, « ت
 
 **À valider par un arabophone**
 
+- **En attente de relecture** (03/12/2026, plan 7) : `signIn.newMetaTitle`, `signIn.newTitle` et `signIn.newIntro`, les textes de
+  création de compte (`nouveau=1`).
 - « المتابعة باستخدام Google » reprend la formulation officielle de Google en arabe. OK ?
 - « تفقّدوا بريدكم الإلكتروني » : OK, ou « راجعوا » ?
 

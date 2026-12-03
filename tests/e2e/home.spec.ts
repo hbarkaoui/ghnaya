@@ -74,10 +74,35 @@ test("la présentation en arabe est en miroir et montre des captures arabes", as
   await expect(page.locator("main img").first()).toHaveAttribute("src", /lecteur-ar\.png/);
 });
 
-test("la présentation ne défile jamais horizontalement", async ({ page }) => {
-  for (const width of [320, 390, 820, 1440]) {
-    await page.setViewportSize({ width, height: 800 });
+for (const [locale, signUp] of [["fr", "Créer un compte"], ["ar", "إنشاء حساب"]] as const) {
+  test(`la présentation ne défile jamais horizontalement et montre « ${signUp} » (${locale})`, async ({ page, baseURL }) => {
+    await page.context().addCookies([{ name: "locale", value: locale, url: baseURL! }]);
+    const hero = page.getByRole("main").getByRole("link", { name: signUp }).first();
+    const overflow = () => page.locator("#contenu").evaluate((el) => el.scrollWidth - el.clientWidth);
+    for (const width of [320, 390, 820, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      expect(await overflow(), `${width} px`).toBe(0);
+      await expect(hero, `${width} px`).toBeInViewport({ ratio: 1 });
+    }
+    // Texte à 200 %, sur la plus petite largeur.
+    await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/");
-    expect(await page.locator("#contenu").evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-  }
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    expect(await overflow(), "320 px, 200 %").toBe(0);
+    // Le texte agrandi repousse le lien sous la ligne de flottaison : on défile jusqu'à lui, il doit tenir en largeur.
+    await hero.scrollIntoViewIfNeeded();
+    await expect(hero, "320 px, 200 %").toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("l'accueil visiteur a son aperçu de partage, un membre garde le titre du site", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Ghnaya · Paroles de chansons arabes et tunisiennes");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toMatch(/^http:\/\/localhost:3100\/landing\/partage-fr\.png$/);
+  expect((await request.get(image!)).ok()).toBe(true);
+  await signIn(page, "titre@example.com", "/");
+  await expect(page).toHaveTitle("Ghnaya");
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
 });

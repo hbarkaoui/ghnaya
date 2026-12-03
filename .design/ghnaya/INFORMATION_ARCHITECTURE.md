@@ -17,10 +17,10 @@ Légende des rôles :
 > **Règle des clubs** (rectification du 19/11/2026) : un membre appartient à **un seul club**. Seul l'animateur peut voir, modifier et choisir **ses** clubs, et lui seul peut en créer.
 - 🛡 : modérateur
 
-- **Accueil** `/` 🔓 👤 (onglet 1)
+- **Accueil** `/` 🔓 👤 (onglet 1 ; un visiteur y voit la présentation du projet)
 - **Chercher** `/recherche?q=&page=&dialecte=` 🔓 (onglet 2)
   - Chanson `/chanson/[id]` 🔓
-    - Mode séance, pour cette seule chanson `/chanson/[id]/lecture` 🔓
+    - Mode séance, pour cette seule chanson `/chanson/[id]/lecture` 👤 (un visiteur passe par la connexion, puis y revient ; depuis la fiche, par la création de compte)
     - Proposer une correction `/contribuer/[songId]` 👤
     - Signaler `/signaler/[songId]` 🔓
   - Artiste `/artiste/[id]?page=` 🔓
@@ -30,25 +30,26 @@ Légende des rôles :
     - Membres et invitation `/clubs/[slug]/membres` 👤 (le lien d'invitation et la gestion des rôles sont réservés à 🎙)
     - Réglages `/clubs/[slug]/reglages` 🎙 (renommer, régénérer le lien, supprimer le club)
   - Rejoindre un club `/rejoindre/[code]` 🔓 (demande de se connecter avant de rejoindre ; un membre qui a déjà un club confirme qu'il change de club)
-- **Moi** `/moi` 👤 (onglet 4 ; un visiteur y voit une invitation à se connecter)
+- **Moi** `/moi` 👤 (onglet 4 ; sans vue visiteur : un visiteur passe par la connexion, puis y revient)
   - Mes playlists `/playlists` 👤
   - Playlist, personnelle ou de club `/playlists/[id]` 👤
   - Proposer une chanson `/contribuer` 👤
   - Mes contributions `/mes-contributions?statut=` 👤
+  - Apparence `/moi/apparence` 🔓 (un visiteur y arrive par le pied de page)
   - Compte `/moi/compte` 👤 (nom, e-mail, langue, supprimer le compte)
   - Modération `/moderation` 🛡 (sous-onglet Propositions)
     - Une proposition `/moderation/[revisionId]` 🛡 (vue des différences, approuver ou rejeter)
     - Signalements `/moderation/signalements` 🛡
       - Un signalement `/moderation/signalements/[id]` 🛡
 - **Lecteur de séance** `/lecture/[playlistId]/[position]` 👤 (plein écran, en dehors des onglets)
-- **Connexion** `/connexion?retour=` 🔓
+- **Connexion** `/connexion?retour=&nouveau=` 🔓 (`nouveau=1` : textes de création de compte)
   - Vérifiez vos e-mails `/connexion/verifier` 🔓
-- **Vos droits et le retrait de contenus** `/a-propos/droits` 🔓
+- **Vos droits et le retrait de contenus** `/a-propos/droits` 🔓, **Confidentialité** `/a-propos/confidentialite` 🔓, **Conditions d'utilisation** `/a-propos/conditions` 🔓
 - **Pages système** : introuvable (404, qui couvre aussi les chansons retirées) et erreur.
 
 ## Modèle de navigation
 
-- **Navigation principale** : une barre de 4 onglets **en bas de l'écran sur mobile**.
+- **Navigation principale** : une barre de 4 onglets **en bas de l'écran sur mobile**, réservée aux comptes. Un visiteur a un en-tête et un pied de page à la place.
 
   | Onglet (français) | Onglet (arabe) | Icône |
   |---|---|---|
@@ -62,14 +63,17 @@ Légende des rôles :
   - L'onglet actif est marqué par le **losange safran** au-dessus de l'icône et par un libellé de graisse 500.
   - En arabe, l'ordre s'inverse avec l'interface : Accueil se trouve à droite.
   - La barre est **masquée** dans le lecteur de séance et pendant la connexion.
+- **Navigation du visiteur**, masquée elle aussi dans le lecteur et pendant la connexion :
+  - **en-tête**, en haut de toutes les pages : le lien d'évitement, le logo (lien vers l'Accueil), la recherche, « Se connecter » (à partir de 768 px) et « Créer un compte » ;
+  - **pied de page**, à la fin du contenu : la bascule de langue **FR · ع**, Apparence, Conditions d'utilisation, Confidentialité, Vos droits et « Se connecter ».
 - **Navigation secondaire** :
   - **sous-onglets** en haut de page, par exemple Club (*Playlists · Membres · Réglages*, ce dernier pour 🎙 seulement) ou Modération (*Propositions · Signalements*) ;
   - **liens contextuels** dans le contenu : une chanson mène à son artiste, un résultat à sa fiche ;
   - **feuille « Ajouter à une playlist »**, un panneau qui monte du bas de l'écran, ouvert depuis un résultat ou une fiche chanson.
 - **Navigation utilitaire** :
-  - **en-tête des pages de premier niveau** : le logo à gauche (à droite en arabe), et sur l'Accueil la bascule de langue **FR · ع**, visible par tous, y compris les visiteurs, dès le premier écran ;
+  - **en-tête des pages de premier niveau**, pour un membre : le logo à gauche (à droite en arabe) et l'avatar, qui mène à Moi ; pour un visiteur, l'en-tête du visiteur le remplace ;
   - **en-tête des pages de second niveau** : un bouton retour, puis le titre de la page ;
-  - le compte, la langue et la modération sont regroupés dans **Moi**.
+  - le compte, la langue et la modération sont regroupés dans **Moi** ; un visiteur change de langue dans le pied de page.
 - **Mobile, la référence** : comme décrit ci-dessus, avec deux niveaux de profondeur au maximum sous un onglet (Clubs, puis un club, puis une playlist). Le lecteur est une couche plein écran au-dessus de la navigation.
 - **768 px et plus** :
   - les 4 onglets passent dans **une barre en haut de l'écran**, à côté du logo ;
@@ -89,10 +93,13 @@ Légende des rôles :
 4. **État vide**, si vous n'êtes membre d'aucun club : « Rejoignez votre club », avec un rappel sur le lien d'invitation. Le bouton « Créer un club » n'apparaît que pour un animateur.
 
 ### Accueil, visiteur
-1. Le logo, puis la phrase « Les paroles de vos chansons, pour chanter ensemble ».
-2. La barre de recherche.
-3. Une invitation : « Votre club utilise Ghnaya ? Connectez-vous pour retrouver ses playlists. »
-4. La bascule de langue, dans l'en-tête.
+Présentation du projet, en six sections :
+1. Le mot « غناية », la promesse « Les paroles pour chanter ensemble », **Créer un compte** et Chercher une chanson, avec deux téléphones.
+2. « Écrivez-la comme vous la dites » : la recherche, avec trois exemples qui mènent aux résultats.
+3. « De grandes lettres, rien autour » : le lecteur et les lettres latines.
+4. « Vos playlists, et celles de votre club ».
+5. « iPhone, Android, iPad, PC » : l'app sur quatre appareils.
+6. « Né pour les clubs de chant » : le projet, **Créer un compte**, et le rappel du lien d'invitation.
 
 ### Chercher
 1. La barre de recherche, avec le texte de la requête conservé.
@@ -181,8 +188,9 @@ Légende des rôles :
 ### 4. Chanter une chanson seule (visiteur)
 1. Le visiteur arrive sur **Accueil**, puis tape « 3la nar » dans la recherche.
 2. Il touche le résultat, ce qui ouvre la fiche **Chanson**.
-3. Il touche **Mode séance**, ce qui ouvre le lecteur en 1/1, sans connexion.
-4. Il veut l'ajouter à une playlist : on l'invite à se connecter, puis il revient à la fiche.
+3. Il lit les paroles sur la fiche, sans compte.
+4. Il touche **Chanter** : il passe par la création de compte, puis arrive dans le lecteur, en 1/1.
+5. Il veut l'ajouter à une playlist : on l'invite à se connecter, puis il revient à la fiche.
 
 ### 5. Proposer une chanson manquante
 1. La recherche ne donne **aucun résultat**, et l'état vide propose **Proposer cette chanson**.
@@ -231,8 +239,8 @@ Le principe : un mot par concept, et le même partout.
 
 | Composant | Utilisé sur | Variantes |
 |---|---|---|
-| `AppShell` (en-tête et barre d'onglets) | Toutes les pages, sauf le lecteur et la connexion | Onglets en bas sur mobile, en haut à partir de 768 px |
-| `PageHeader` | Toutes les pages sous un onglet | Premier niveau : logo (et bascule de langue sur l'Accueil). Second niveau : retour et titre |
+| Coque : `TabBar` (membre), `VisitorHeader` et `VisitorFooter` (visiteur) | Toutes les pages, sauf le lecteur et la connexion | Membre : onglets en bas sur mobile, en haut à partir de 768 px. Visiteur : en-tête en haut, pied de page en fin de contenu |
+| `PageHeader` | Toutes les pages sous un onglet | Premier niveau : logo et avatar (membre seulement). Second niveau : retour et titre |
 | `SubTabs` | Club, Modération | Le sous-onglet Réglages n'apparaît que pour 🎙 |
 | `ReaderShell` | `/lecture/…`, `/chanson/[id]/lecture` | La chanson seule s'affiche en 1/1, sans navigation précédent / suivant |
 | `SongResultItem` | Chercher, Artiste, l'encadré « existe peut-être déjà », la playlist en mode édition | Avec ou sans extrait ; actions « Ajouter » ou ↑ ↓ ✕ |

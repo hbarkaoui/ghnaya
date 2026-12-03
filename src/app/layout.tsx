@@ -12,6 +12,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { isRtl } from "@/i18n/locale";
 import { APPEARANCE_COOKIE, appearanceAttributes, resolveAppearance } from "@/lib/appearance/appearance";
 import { getCurrentUser } from "@/lib/session";
+import { siteUrl } from "@/lib/system/siteUrl";
 import { throwIfRootErrorPreview } from "@/mocks/demoPreviewsServer";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -19,6 +20,7 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
   return {
+    metadataBase: siteUrl(process.env.BETTER_AUTH_URL),
     title: { default: t("name"), template: `%s · ${t("name")}` },
     description: t("tagline"),
   };
