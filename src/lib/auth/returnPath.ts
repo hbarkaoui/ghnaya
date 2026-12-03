@@ -34,6 +34,8 @@ export function safeReturnPath(raw: unknown, fallback = "/"): string {
   }
   // Garde-fou final : le navigateur doit résoudre ce chemin sur notre propre origine.
   if (url.origin !== BASE || isSignInPath(url.pathname)) return fallback;
+  // Segments `.` et `..` résolus, le chemin peut être devenu `//hôte` (`/.//hôte`, `/a/..//hôte`).
+  if (url.pathname.startsWith("//")) return fallback;
   return `${url.pathname}${url.search}${url.hash}`;
 }
 

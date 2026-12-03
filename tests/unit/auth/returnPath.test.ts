@@ -71,6 +71,12 @@ describe("safeReturnPath : n'accepter que des chemins internes", () => {
     expect(safeReturnPath("/chanson/../../../moi")).toBe("/moi");
   });
 
+  it("refuse un chemin qui devient //hôte une fois normalisé", () => {
+    for (const raw of ["/.//evil.com", "/..//evil.com", "/a/..//evil.com", "/%2e//evil.com"]) {
+      expect(safeReturnPath(raw), raw).toBe("/");
+    }
+  });
+
   it("ne renvoie jamais vers la connexion elle-même (boucle)", () => {
     expect(safeReturnPath("/connexion")).toBe("/");
     expect(safeReturnPath("/connexion?retour=/moi")).toBe("/");
