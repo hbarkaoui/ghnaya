@@ -42,9 +42,13 @@ const STEPS = { start: SIGN_IN_PATH, verify: `${SIGN_IN_PATH}/verifier` } as con
 /**
  * Lien vers la connexion (`start`) ou vers « Vérifiez vos e-mails » (`verify`), qui revient ensuite à
  * `retour` (validé, l'accueil sinon). Les `/` restent lisibles (`/connexion?retour=/chanson/12`) ;
- * `?`, `&` et `#` sont encodés.
+ * `?`, `&` et `#` sont encodés. `isNew` : présente la même page comme une création de compte.
  */
-export function signInHref(retour: string, step: keyof typeof STEPS = "start"): string {
+export function signInHref(
+  retour: string,
+  step: keyof typeof STEPS = "start",
+  { isNew = false }: { isNew?: boolean } = {},
+): string {
   const encoded = encodeURIComponent(safeReturnPath(retour)).replace(/%2F/g, "/");
-  return `${STEPS[step]}?retour=${encoded}`;
+  return `${STEPS[step]}?retour=${encoded}${isNew ? "&nouveau=1" : ""}`;
 }

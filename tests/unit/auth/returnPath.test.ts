@@ -108,4 +108,10 @@ describe("signInHref : lien vers la connexion avec le retour", () => {
     expect(signInHref("/chanson/12", "verify")).toBe("/connexion/verifier?retour=/chanson/12");
     expect(signInHref("//exemple.com", "verify")).toBe("/connexion/verifier?retour=/");
   });
+
+  it("ajoute nouveau=1 pour une création de compte, et garde le retour sûr", () => {
+    expect(signInHref("/chanson/12", "start", { isNew: true })).toBe("/connexion?retour=/chanson/12&nouveau=1");
+    expect(signInHref("//exemple.com", "start", { isNew: true })).toBe("/connexion?retour=/&nouveau=1");
+    expect(signInHref("/chanson/12", "start", { isNew: false })).toBe("/connexion?retour=/chanson/12");
+  });
 });

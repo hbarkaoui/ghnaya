@@ -18,6 +18,13 @@ test("se connecter par lien magique, se déconnecter, et un lien ne sert qu'une 
   await expect(page.getByRole("alert").filter({ hasText: "a expiré ou a déjà servi" })).toBeVisible();
 });
 
+test("la création de compte change le titre, et une autre valeur est ignorée", async ({ page }) => {
+  await page.goto("/connexion?retour=/&nouveau=1");
+  await expect(page.getByRole("heading", { level: 1, name: "Créez votre compte" })).toBeVisible();
+  await page.goto("/connexion?retour=/&nouveau=oui");
+  await expect(page.getByRole("heading", { level: 1, name: "Connectez-vous" })).toBeVisible();
+});
+
 test("une page réservée renvoie un visiteur à la connexion, puis le ramène", async ({ page }) => {
   await page.goto("/playlists/00000000-0000-4000-8000-000000000000");
   await expect(page).toHaveURL(/\/connexion\?retour=/);
