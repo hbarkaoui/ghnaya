@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectVisitorShell } from "./support/shell";
 import { signIn } from "./support/signIn";
 
 test("se connecter par lien magique, se déconnecter, et un lien ne sert qu'une fois", async ({ page }) => {
@@ -12,10 +13,20 @@ test("se connecter par lien magique, se déconnecter, et un lien ne sert qu'une 
 
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/$/);
+  await expectVisitorShell(page);
 
   await page.goto(link!);
   // `filter` : l'annonceur de route de Next.js est aussi un `role="alert"`.
   await expect(page.getByRole("alert").filter({ hasText: "a expiré ou a déjà servi" })).toBeVisible();
+});
+
+test("supprimer son compte rend la coque du visiteur et confirme la suppression", async ({ page }) => {
+  await signIn(page, "a-supprimer@example.com", "/moi/compte");
+  await page.getByRole("button", { name: "Supprimer mon compte" }).click();
+  await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await expect(page.getByRole("status").filter({ hasText: "Votre compte a été supprimé" })).toBeVisible();
+  await expectVisitorShell(page);
 });
 
 test("la création de compte change le titre, et une autre valeur est ignorée", async ({ page }) => {

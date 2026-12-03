@@ -5,6 +5,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { getCurrentUser } from "@/lib/session";
 import { BackLink } from "./BackLink";
 import { RootHeaderBar, SUB_HEADER_CLASS } from "./RootHeaderBar";
+import { shellFor } from "./shellKind";
+import { ShellSync } from "./ShellSync";
 
 type Props =
   | { variant: "root" }
@@ -28,35 +30,46 @@ const BACK_CLASS =
  */
 export async function PageHeader(props: Props) {
   const [t, user] = await Promise.all([getTranslations(), getCurrentUser()]);
+  // La page vient d'être rendue avec la session actuelle : elle corrige une coque périmée.
+  const sync = <ShellSync kind={shellFor(user)} />;
 
   if (props.variant === "root") {
-    if (!user) return null;
+    if (!user) return sync;
     return (
-      <RootHeaderBar homeLabel={t("app.name")}>
-        <Link href="/moi" aria-label={t("nav.me")} className="-me-1.5 inline-flex size-11 items-center justify-center rounded-full">
-          <Avatar name={user.name} size="sm" />
-        </Link>
-      </RootHeaderBar>
+      <>
+        {sync}
+        <RootHeaderBar homeLabel={t("app.name")}>
+          <Link href="/moi" aria-label={t("nav.me")} className="-me-1.5 inline-flex size-11 items-center justify-center rounded-full">
+            <Avatar name={user.name} size="sm" />
+          </Link>
+        </RootHeaderBar>
+      </>
     );
   }
 
   // « Moi » demande un compte : un visiteur revient à l'accueil.
   const backHref = !user && props.backHref === "/moi" ? "/" : props.backHref;
 
+  // Un seul repère « bannière » par page : celui de `VisitorHeader` pour un visiteur.
+  const Bar = user ? "header" : "div";
+
   return (
-    <header className={SUB_HEADER_CLASS}>
-      {/* Hauteur minimale et titre sur plusieurs lignes plutôt que tronqué : il reste entier quand le texte
-          est agrandi à 200 % (WCAG 1.4.4), et les signes sous les lettres ne sont plus rognés. */}
-      <div className="mx-auto flex min-h-14 max-w-content items-center gap-1 px-2">
-        {props.backToHistory ? (
-          <BackLink fallbackHref={backHref} label={t("nav.back")} className={BACK_CLASS} />
-        ) : (
-          <Link href={backHref} aria-label={t("nav.back")} className={BACK_CLASS}>
-            <ChevronLeft aria-hidden="true" className="size-6 rtl:-scale-x-100" />
-          </Link>
-        )}
-        {props.title ? <h1 className="min-w-0 py-2 text-lg font-medium break-words">{props.title}</h1> : null}
-      </div>
-    </header>
+    <>
+      {sync}
+      <Bar className={SUB_HEADER_CLASS}>
+        {/* Hauteur minimale et titre sur plusieurs lignes plutôt que tronqué : il reste entier quand le texte
+            est agrandi à 200 % (WCAG 1.4.4), et les signes sous les lettres ne sont plus rognés. */}
+        <div className="mx-auto flex min-h-14 max-w-content items-center gap-1 px-2">
+          {props.backToHistory ? (
+            <BackLink fallbackHref={backHref} label={t("nav.back")} className={BACK_CLASS} />
+          ) : (
+            <Link href={backHref} aria-label={t("nav.back")} className={BACK_CLASS}>
+              <ChevronLeft aria-hidden="true" className="size-6 rtl:-scale-x-100" />
+            </Link>
+          )}
+          {props.title ? <h1 className="min-w-0 py-2 text-lg font-medium break-words">{props.title}</h1> : null}
+        </div>
+      </Bar>
+    </>
   );
 }
