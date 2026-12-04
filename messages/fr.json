@@ -281,6 +281,7 @@
     "propose": "Proposer une chanson",
     "moderation": "Modération",
     "moderationQueue": "{n} à relire",
+    "administration": "Administration",
     "language": "Langue",
     "account": "Compte",
     "rights": "Droits d'auteur et retrait de contenus",
@@ -936,6 +937,130 @@
         "subject": "Une chanson que vous avez proposée a été retirée",
         "body": "La chanson « {title} », que vous avez proposée sur Ghnaya, a été retirée du site par un modérateur. Elle est masquée, pas effacée : elle peut être rétablie."
       }
+    }
+  },
+  "admin": {
+    "title": "Administration",
+    "tabs": {
+      "label": "Sections de l'administration",
+      "users": "Comptes",
+      "journal": "Journal"
+    },
+    "users": {
+      "filters": {
+        "label": "Filtrer les comptes",
+        "search": "Nom ou adresse",
+        "role": "Rôle",
+        "allRoles": "Tous les rôles",
+        "state": "État",
+        "allStates": "Tous les états",
+        "submit": "Filtrer"
+      },
+      "count": "{count, plural, one {{n} compte} other {{n} comptes}}",
+      "columns": {
+        "name": "Nom",
+        "email": "Adresse",
+        "roles": "Rôles",
+        "state": "État",
+        "lastActive": "Dernière activité"
+      },
+      "empty": {
+        "title": "Aucun compte",
+        "body": "Aucun compte ne correspond à ces filtres.",
+        "action": "Effacer les filtres"
+      }
+    },
+    "journal": {
+      "filters": {
+        "label": "Filtrer le journal",
+        "all": "Tout",
+        "user": "Comptes",
+        "song": "Chansons",
+        "artist": "Artistes"
+      },
+      "actions": {
+        "roles_changed": "Rôles modifiés",
+        "user_suspended": "Compte suspendu",
+        "user_unsuspended": "Compte rétabli",
+        "user_closed": "Compte fermé",
+        "songs_removed": "Chansons retirées",
+        "songs_restored": "Chansons rétablies"
+      },
+      "by": "Par : <person>{name}</person>",
+      "cli": "Ligne de commande",
+      "songs": "{count, plural, one {{n} chanson} other {{n} chansons}}",
+      "missing": "Cible introuvable",
+      "reason": "Motif : <person>{reason}</person>",
+      "roleChange": "Rôles : {before} → {after}",
+      "empty": {
+        "title": "Rien au journal",
+        "body": "Aucune action d'administration à afficher.",
+        "action": "Voir tout le journal"
+      }
+    },
+    "roles": {
+      "member": "Membre",
+      "moderator": "Modérateur",
+      "admin": "Admin",
+      "animator": "Animateur"
+    },
+    "states": {
+      "active": "Actif",
+      "suspended": "Suspendu"
+    },
+    "user": {
+      "info": "Informations du compte",
+      "email": "Adresse",
+      "roles": "Rôles",
+      "state": "État",
+      "suspensionReason": "Motif de suspension",
+      "created": "Compte créé le",
+      "lastActive": "Dernière activité",
+      "clubs": "Clubs",
+      "noClub": "Aucun club",
+      "revisions": "Propositions",
+      "reports": "Signalements"
+    },
+    "forms": {
+      "rolesTitle": "Rôles",
+      "moderator": "Modérateur",
+      "animator": "Animateur",
+      "save": "Enregistrer",
+      "suspensionTitle": "Suspension",
+      "reason": "Motif",
+      "reasonHint": "Obligatoire : il est envoyé au membre par e-mail.",
+      "suspend": "Suspendre",
+      "liftBody": "Le compte pourra de nouveau se connecter. Le membre est prévenu par e-mail.",
+      "lift": "Rétablir",
+      "closureTitle": "Fermeture",
+      "closeOpen": "Fermer le compte",
+      "closeTitle": "Fermer ce compte ?",
+      "closeWarning": "La fermeture supprime le compte. Elle est irréversible.",
+      "closeEmail": "Adresse du compte, à retaper",
+      "closeConfirm": "Fermer définitivement",
+      "cancel": "Annuler"
+    },
+    "reauth": {
+      "body": "Votre connexion date de plus d'une heure : rien n'a été modifié. Reconnectez-vous, puis recommencez.",
+      "action": "Me reconnecter"
+    },
+    "errors": {
+      "reasonRequired": "Écrivez un motif : il est envoyé à la personne.",
+      "reasonTooLong": "Le motif dépasse {max} caractères.",
+      "emailMismatch": "L'adresse saisie n'est pas celle du compte.",
+      "isAdmin": "Les comptes admin se gèrent en ligne de commande.",
+      "alreadySuspended": "Ce compte est déjà suspendu.",
+      "notSuspended": "Ce compte n'est pas suspendu.",
+      "lastAnimator": "Ce compte est le seul animateur de : {clubs}. Nommez un autre animateur avant de le fermer."
+    },
+    "done": {
+      "rolesSaved": "Rôles enregistrés.",
+      "animatorClubs": "Ce compte n'est plus animateur mais reste dans plusieurs clubs ({count}) : {clubs}. La règle d'un seul club ne s'appliquera qu'à sa prochaine adhésion.",
+      "suspended": "Compte suspendu.",
+      "lifted": "Compte rétabli.",
+      "closed": "Compte fermé.",
+      "closedNoMail": "Compte fermé. L'e-mail qui l'annonce n'est pas parti.",
+      "mailFailed": "L'e-mail qui l'annonce n'est pas parti."
     }
   },
   "appearance": {

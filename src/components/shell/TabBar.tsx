@@ -35,7 +35,7 @@ const TABS: Tab[] = [
     key: "me",
     Icon: UserRound,
     matches: (p) =>
-      ["/moi", "/playlists", "/mes-contributions", "/contribuer", "/moderation", "/a-propos"].some((s) =>
+      ["/moi", "/playlists", "/mes-contributions", "/contribuer", "/moderation", "/admin", "/a-propos"].some((s) =>
         p.startsWith(s),
       ),
   },

@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { checkEmail } from "@/lib/auth/email";
 import { GLOBAL_ROLES, type GlobalRole } from "@/lib/auth/types";
 import type { ClubRef } from "@/lib/clubs/types";
-import type { Db } from "@/lib/db/client";
+import type { Db, Executor } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 
 /** Rôles attribués par un admin (spec §4.3, écart 5 du plan 2) : rôle global et rôle d'animateur. */
@@ -34,7 +34,7 @@ export function parseRoleArgs(argv: string[]): RoleArgs {
   return { ok: true, email: email.email, change };
 }
 
-export async function setUserRoles(db: Db, email: string, change: RoleChange) {
+export async function setUserRoles(db: Executor, email: string, change: RoleChange) {
   const [row] = await db
     .update(users)
     .set({ ...change, updatedAt: new Date() })

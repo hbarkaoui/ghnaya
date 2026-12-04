@@ -88,7 +88,7 @@ Les clubs de chant ont besoin de lire les paroles de chansons arabes et tunisien
 | Membre (compte avec e-mail vérifié) | Tout ce que fait le visiteur, plus : gérer ses playlists personnelles, proposer des ajouts et des corrections, rejoindre **un** club, activer la translittération. Un membre appartient à **un seul club** : rejoindre un autre club lui fait quitter le premier, après confirmation |
 | Animateur (rôle global attribué par un admin, puis rôle dans chaque club qu'il anime) | Créer des clubs et en animer **plusieurs** ; voir, modifier et choisir ses clubs ; gérer les playlists et les membres de ses clubs, régénérer le lien d'invitation, promouvoir un membre en animateur du club |
 | Modérateur (rôle global, attribué par un admin) | Approuver et rejeter les révisions, traiter les signalements, retirer et rétablir une chanson. **Il ne peut pas approuver sa propre révision.** |
-| Admin (rôle global) | Tout ce que fait le modérateur, plus : attribuer les rôles (modérateur, animateur) *(depuis le 22/11/2026, plan 2 : en ligne de commande, `pnpm user:role <adresse> [--animator\|--no-animator] [--role member\|moderator\|admin]`, sans page d'administration)*, approuver ses propres révisions (pour amorcer la plateforme), retirer en masse par source *(depuis le 23/11/2026, plan 3 : en ligne de commande, `pnpm songs:remove`, voir §9)*, lancer les imports |
+| Admin (rôle global) | Tout ce que fait le modérateur, plus : attribuer les rôles (modérateur, animateur) *(du 22/11/2026, plan 2, au 04/12/2026 : en ligne de commande seulement. Depuis le 04/12/2026, dashboard d'admin lot 1 : dans `/admin`, avec la suspension, le rétablissement et la fermeture des comptes ; le rôle admin reste en ligne de commande, `pnpm user:role <adresse> [--animator\|--no-animator] [--role member\|moderator\|admin]`)*, approuver ses propres révisions (pour amorcer la plateforme), retirer en masse par source *(depuis le 23/11/2026, plan 3 : en ligne de commande, `pnpm songs:remove`, voir §9)*, lancer les imports |
 
 ### 4.4 Pages
 
@@ -107,6 +107,7 @@ Les clubs de chant ont besoin de lire les paroles de chansons arabes et tunisien
 | `GET /api/artistes?q=` | Autocomplétion des artistes du formulaire de proposition, réservée aux personnes connectées *(ajoutée le 23/11/2026, plan 3, écart 4)* |
 | `/signaler/[songId]` | Formulaire de signalement |
 | `GET /api/sante` | État de la base et des migrations, pour la vérification après déploiement *(ajoutée le 24/11/2026, plan 5)* |
+| `/admin`, `/admin/comptes`, `/admin/comptes/[id]`, `/admin/journal` | Administration, réservée aux admins : `/admin` renvoie aux comptes ; liste et fiche d'un compte ; journal des actions *(ajoutées le 04/12/2026, dashboard d'admin lot 1)* |
 
 ## 5. Modèle de données
 
@@ -163,6 +164,10 @@ club_members(club_id, user_id, role: animator|member, primary key(club_id, user_
 playlists(id, name, owner_user_id null, club_id null, created_by,
   check ((owner_user_id is null) <> (club_id is null)))
 playlist_items(id, playlist_id, song_id, position, note text null, unique(playlist_id, position))
+
+admin_events(id, actor_id null,                   -- journal d'administration (04/12/2026, dashboard d'admin lot 1)
+  via: dashboard|cli, action, target_type: user|song|artist,
+  target_id null, details jsonb, created_at)
 ```
 
 **Règles**
@@ -276,7 +281,7 @@ playlist_items(id, playlist_id, song_id, position, note text null, unique(playli
   - retirer la chanson (`status = removed`, avec le motif) ;
   - corriger la chanson ;
   - classer le signalement sans suite.
-- **Retrait en masse** : un admin peut retirer d'un coup toutes les chansons d'une `source` donnée, au besoin filtrées par artiste. *(Depuis le 23/11/2026, plan 3, écarts 2 et 3 : il se lance en ligne de commande, `pnpm songs:remove --source <source> [--artist <uuid>] --reason "<motif>" [--dry-run] [--restore]`, comme `pnpm user:role`. Un retrait pose `import_locked`.)*
+- **Retrait en masse** : un admin peut retirer d'un coup toutes les chansons d'une `source` donnée, au besoin filtrées par artiste. *(Depuis le 23/11/2026, plan 3, écarts 2 et 3 : il se lance en ligne de commande, `pnpm songs:remove --source <source> [--artist <uuid>] --reason "<motif>" [--dry-run] [--restore]`, comme `pnpm user:role`. Un retrait pose `import_locked`. Depuis le 04/12/2026, dashboard d'admin lot 1 : `songs:remove` écrit dans le journal d'administration, au retrait comme au rétablissement, dans la même transaction.)*
 - **Réversibilité** : un retrait est annulable par un modérateur, puisque c'est un retrait doux. *(Depuis le 23/11/2026, plan 3, écart 3 : une chanson se rétablit depuis la page du signalement qui l'a retirée ; un retrait en masse se rétablit par `--restore`, qui ne touche pas aux retraits faits depuis un signalement (colonne `removed_by_bulk`, durcissement du 23/11/2026).)*
 - **Page publique** : `/a-propos/droits` décrit la procédure de retrait.
 

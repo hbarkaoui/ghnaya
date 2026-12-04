@@ -8,6 +8,7 @@ import {
   LogOut,
   Palette,
   Scale,
+  Settings,
   ShieldCheck,
   UserCog,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
 import { requireUser } from "@/lib/auth/gate";
+import { canAdminister } from "@/lib/auth/permissions";
 import type { CurrentUser } from "@/lib/auth/types";
 import type { ClubRef } from "@/lib/clubs/types";
 import { pendingRevisionCountOf } from "@/lib/moderation/queries";
@@ -36,8 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Moi (IA, hiérarchie du contenu, spec § 8) : l'avatar, le nom et le club ; puis le menu en cartes : Mes playlists,
- * Mes contributions, Proposer une chanson ; Modération (modérateurs) ; Apparence, Langue, Compte ; Vos droits,
- * Confidentialité, Conditions d'utilisation, Se déconnecter.
+ * Mes contributions, Proposer une chanson ; Modération (modérateurs) et Administration (admins) ; Apparence,
+ * Langue, Compte ; Vos droits, Confidentialité, Conditions d'utilisation, Se déconnecter.
  */
 export default async function MePage() {
   const user = await requireUser("/moi");
@@ -89,6 +91,7 @@ export default async function MePage() {
                   ) : undefined
                 }
               />
+              {canAdminister(user) ? <MenuLink href="/admin" Icon={Settings} label={t("administration")} /> : null}
             </MenuList>
           ) : null}
 

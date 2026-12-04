@@ -7,8 +7,9 @@ export function isIndexable(env: NodeJS.ProcessEnv): boolean {
   return env.SITE_INDEXABLE?.trim() === "true";
 }
 
-/** Espaces privés ou techniques, jamais indexés : comptes, clubs, playlists, modération, lecteur, aperçus. */
+/** Espaces privés ou techniques, jamais indexés : comptes, clubs, playlists, modération, administration, lecteur, aperçus. */
 const PRIVATE_PATHS = [
+  "/admin",
   "/api/",
   "/apercu/",
   "/clubs",

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  canActOnAccount,
+  canAdminister,
   canApproveRevision,
   canContribute,
   canCopyPlaylist,
@@ -169,5 +171,25 @@ describe("propositions et modération", () => {
     expect(canApproveRevision(userWith({ globalRole: "moderator" }), own)).toBe(false);
     expect(canApproveRevision(userWith({ globalRole: "moderator" }), deleted)).toBe(true);
     expect(canApproveRevision(userWith({ globalRole: "admin" }), own)).toBe(true);
+  });
+});
+
+describe("administration", () => {
+  it("seuls les admins administrent", () => {
+    expect(canAdminister(null)).toBe(false);
+    expect(canAdminister(userWith())).toBe(false);
+    expect(canAdminister(userWith({ globalRole: "moderator" }))).toBe(false);
+    expect(canAdminister(userWith({ isAnimator: true }))).toBe(false);
+    expect(canAdminister(userWith({ globalRole: "admin" }))).toBe(true);
+  });
+
+  it("un admin agit sur les comptes membres et modérateurs, jamais sur un admin", () => {
+    const admin = userWith({ globalRole: "admin" });
+    expect(canActOnAccount(admin, { globalRole: "member" })).toBe(true);
+    expect(canActOnAccount(admin, { globalRole: "moderator" })).toBe(true);
+    expect(canActOnAccount(admin, { globalRole: "admin" })).toBe(false);
+    expect(canActOnAccount(null, { globalRole: "member" })).toBe(false);
+    expect(canActOnAccount(userWith(), { globalRole: "member" })).toBe(false);
+    expect(canActOnAccount(userWith({ globalRole: "moderator" }), { globalRole: "member" })).toBe(false);
   });
 });

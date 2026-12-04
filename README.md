@@ -42,7 +42,7 @@ pnpm typecheck && pnpm lint
 
 ## Rôles
 
-Un admin attribue les rôles en ligne de commande. La personne doit s'être connectée une fois, pour que son compte existe.
+Un admin donne ou retire « modérateur » et « animateur » dans `/admin` ; le rôle admin ne s'attribue qu'en ligne de commande. La personne doit s'être connectée une fois, pour que son compte existe.
 
 ```bash
 pnpm user:role sami@example.com --animator

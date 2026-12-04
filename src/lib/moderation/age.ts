@@ -26,6 +26,15 @@ export function formatAge(iso: string, now: Date, locale: string): string {
   return format.format(-value, unit).replace(/(\d) (?=\S)/g, "$1 ");
 }
 
+/** Date et heure (journal d'administration), à l'heure de Tunis, dans la langue de l'interface. */
+export function formatDateTime(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-TN-u-nu-latn" : "fr-FR", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "Africa/Tunis",
+  }).format(new Date(iso));
+}
+
 /** Date d'une proposition, dans la langue de l'interface ; chiffres occidentaux en arabe (usage tunisien). */
 export function formatProposalDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-TN-u-nu-latn" : "fr-FR", {

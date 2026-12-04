@@ -78,6 +78,13 @@
       "when": 1796058096185,
       "tag": "0010_users_appearance",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796397208579,
+      "tag": "0011_admin_events",
+      "breakpoints": true
     }
   ]
 }
