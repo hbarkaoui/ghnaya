@@ -114,7 +114,9 @@ export function PrivacyFr() {
           </li>
           <li>
             <strong className="font-medium">modérer le catalogue</strong> (intérêt légitime de Ghnaya à
-            publier des paroles exactes et licites) : relire les propositions et traiter les signalements ;
+            publier des paroles exactes et licites) : relire les propositions, traiter les signalements et garder la
+            trace, dans le journal d&rsquo;administration, des retraits, rétablissements et changements de
+            dialecte ;
           </li>
           <li>
             <strong className="font-medium">traiter les signalements de contenus illicites</strong>, y compris
