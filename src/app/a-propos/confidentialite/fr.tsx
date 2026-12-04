@@ -128,7 +128,11 @@ export function PrivacyFr() {
             (envois répétés, recherche automatisée) et corriger les erreurs.
           </li>
         </List>
-        <p>Ghnaya n&rsquo;envoie pas de lettre d&rsquo;information : le seul e-mail est le lien de connexion.</p>
+        <p>
+          Ghnaya n&rsquo;envoie ni lettre d&rsquo;information ni publicité. Les seuls e-mails envoyés par le site
+          sont le lien de connexion et des avis sur votre compte (inactivité, suspension, rétablissement,
+          fermeture) ou sur le retrait d&rsquo;une chanson que vous avez proposée ou corrigée.
+        </p>
       </Section>
 
       <Section id="conf-visibilite" title="Qui voit quoi">
