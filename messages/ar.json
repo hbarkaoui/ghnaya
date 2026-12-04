@@ -944,7 +944,46 @@
     "tabs": {
       "label": "أقسام الإدارة",
       "users": "الحسابات",
-      "journal": "السجلّ"
+      "journal": "السجلّ",
+      "songs": "الأغاني"
+    },
+    "songs": {
+      "filters": {
+        "label": "تصفية الأغاني",
+        "search": "العنوان أو الفنّان",
+        "state": "الحالة",
+        "allStates": "كل الحالات",
+        "dialect": "اللهجة",
+        "allDialects": "كل اللهجات",
+        "source": "المصدر",
+        "allSources": "كل المصادر",
+        "submit": "تصفية"
+      },
+      "sources": {
+        "lrclib": "LRCLIB",
+        "public_domain": "ملك عام",
+        "contribution": "اقتراح"
+      },
+      "states": {
+        "published": "منشورة",
+        "removed": "مسحوبة"
+      },
+      "columns": {
+        "titles": "العناوين",
+        "artists": "الفنّانون",
+        "dialect": "اللهجة",
+        "source": "المصدر",
+        "state": "الحالة"
+      },
+      "count": "{count, plural, zero {لا أغاني} one {أغنية واحدة} two {أغنيتان} few {{n} أغانٍ} many {{n} أغنيةً} other {{n} أغنية}}",
+      "artist": "الفنّان: <person>{name}</person>",
+      "clearArtist": "إلغاء التصفية",
+      "tooShort": "اكتبوا حرفين أو رقمين على الأقل.",
+      "empty": {
+        "title": "لا أغاني",
+        "body": "لا توجد أغنية تطابق هذه التصفية.",
+        "action": "إلغاء التصفية"
+      }
     },
     "users": {
       "filters": {

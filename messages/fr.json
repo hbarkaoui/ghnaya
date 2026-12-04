@@ -944,7 +944,46 @@
     "tabs": {
       "label": "Sections de l'administration",
       "users": "Comptes",
-      "journal": "Journal"
+      "journal": "Journal",
+      "songs": "Chansons"
+    },
+    "songs": {
+      "filters": {
+        "label": "Filtrer les chansons",
+        "search": "Titre ou artiste",
+        "state": "Statut",
+        "allStates": "Tous les statuts",
+        "dialect": "Dialecte",
+        "allDialects": "Tous les dialectes",
+        "source": "Source",
+        "allSources": "Toutes les sources",
+        "submit": "Filtrer"
+      },
+      "sources": {
+        "lrclib": "LRCLIB",
+        "public_domain": "Domaine public",
+        "contribution": "Proposition"
+      },
+      "states": {
+        "published": "Publiée",
+        "removed": "Retirée"
+      },
+      "columns": {
+        "titles": "Titres",
+        "artists": "Artistes",
+        "dialect": "Dialecte",
+        "source": "Source",
+        "state": "Statut"
+      },
+      "count": "{count, plural, one {{n} chanson} other {{n} chansons}}",
+      "artist": "Artiste : <person>{name}</person>",
+      "clearArtist": "Retirer le filtre",
+      "tooShort": "Tapez au moins deux lettres ou chiffres.",
+      "empty": {
+        "title": "Aucune chanson",
+        "body": "Aucune chanson ne correspond à ces filtres.",
+        "action": "Effacer les filtres"
+      }
     },
     "users": {
       "filters": {

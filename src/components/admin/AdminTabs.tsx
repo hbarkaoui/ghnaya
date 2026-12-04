@@ -10,6 +10,7 @@ export async function AdminTabs() {
       items={[
         { href: "/admin/comptes", label: t("users") },
         { href: "/admin/journal", label: t("journal") },
+        { href: "/admin/chansons", label: t("songs") },
       ]}
     />
   );

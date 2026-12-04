@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { AdminTabs } from "@/components/admin/AdminTabs";
+import { SongFilters } from "@/components/admin/SongFilters";
+import { SongTable } from "@/components/admin/SongTable";
+import { PageHeader } from "@/components/shell/PageHeader";
+import { PageMain } from "@/components/shell/PageMain";
+import { artistDisplayName } from "@/components/song/artistName";
+import { Bidi } from "@/components/ui/Bidi";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
+import { requireAdmin } from "@/lib/admin/gate";
+import { adminSongsHref, parseSongFilters } from "@/lib/admin/songFilters";
+import { listAdminSongs } from "@/lib/admin/songQueries";
+import { db } from "@/lib/db/client";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin");
+  return { title: t("title"), robots: { index: false } };
+}
+
+/** Chansons (spec 2026-12-04 § 5.1) : recherche et filtres dans l'adresse, 50 par page. Réservé aux admins. */
+export default async function AdminSongsPage({ searchParams }: PageProps<"/admin/chansons">) {
+  const filters = parseSongFilters(await searchParams);
+  await requireAdmin(adminSongsHref(filters));
+  const [t, locale, { items, total, lastPage, tooShort, artist }] = await Promise.all([
+    getTranslations("admin"),
+    getLocale(),
+    listAdminSongs(db, filters),
+  ]);
+
+  return (
+    <>
+      <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
+      <PageMain width="wide">
+        <AdminTabs />
+        <div className="mt-6">
+          <SongFilters filters={filters} />
+        </div>
+        {artist ? (
+          <p className="mt-4 flex flex-wrap items-center gap-x-4">
+            <span>
+              {t.rich("songs.artist", {
+                name: artistDisplayName(artist, locale).name,
+                person: (chunks) => <Bidi>{chunks}</Bidi>,
+              })}
+            </span>
+            <Link
+              href={adminSongsHref({ ...filters, artistId: null, page: 1 })}
+              className="inline-flex min-h-11 items-center text-link underline underline-offset-4"
+            >
+              {t("songs.clearArtist")}
+            </Link>
+          </p>
+        ) : null}
+        <div className="mt-6">
+          {tooShort ? (
+            <p className="text-ink-2">{t("songs.tooShort")}</p>
+          ) : items.length === 0 ? (
+            <EmptyState
+              title={t("songs.empty.title")}
+              body={t("songs.empty.body")}
+              action={{ label: t("songs.empty.action"), href: "/admin/chansons" }}
+            />
+          ) : (
+            <>
+              <p className="text-ink-2">{t("songs.count", { count: total, n: String(total) })}</p>
+              <SongTable songs={items} filters={filters} />
+              <Pagination page={filters.page} lastPage={lastPage} hrefFor={(page) => adminSongsHref({ ...filters, page })} />
+            </>
+          )}
+        </div>
+      </PageMain>
+    </>
+  );
+}
