@@ -153,7 +153,7 @@ La fusion se lance depuis la fiche de l'artiste gardé, A (« Absorber un autre 
 5. B est supprimé ; sa clé d'identité et les clés de ses deux noms sont redirigées vers A, avec `old_artist_id = B` ;
 6. le journal garde le nom et l'identifiant de B, les identifiants des chansons déplacées et ceux des doublons (§ 6.4).
 
-`/artiste/<ancien id>` redirige vers A (redirection temporaire : un renommage ultérieur peut la défaire).
+`/artiste/<ancien id>` redirige vers A (redirection temporaire : le retrait d'un alias peut la défaire).
 
 Une proposition qui cite un artiste disparu entre-temps est corrigée à l'approbation : la chanson publiée cite celui qui l'a absorbé, sinon un artiste recréé à partir du nom proposé.
 

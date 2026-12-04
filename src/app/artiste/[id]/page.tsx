@@ -36,7 +36,7 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
   const { page } = parseArtistParams(raw);
   const data = await getArtistPage(id, page);
   if (!data) {
-    // Pas permanente : un renommage qui reprend la clé peut défaire la redirection.
+    // Pas permanente : le retrait d'un alias peut défaire la redirection.
     const target = await redirectTargetOf(db, id);
     if (target) redirect(artistHref(target, page));
     notFound();
