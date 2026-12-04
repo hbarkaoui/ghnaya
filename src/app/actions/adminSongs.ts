@@ -40,7 +40,9 @@ export async function saveSongAction(
   const result = validateProposal(proposalInputFromFormData(formData));
   if (!result.ok) return fail(result.errors);
 
-  const artists = resolveArtists(result.draft.artists, await artistCandidates(result.draft.artists));
+  // Les artistes actuels d'abord : sans relecture derrière, un homonyme de la base ne doit pas les remplacer.
+  const known = [...(song?.artists ?? []), ...(await artistCandidates(result.draft.artists))];
+  const artists = resolveArtists(result.draft.artists, known);
   const payload = { ...result.draft, artists };
   if (song && isSameAsSong(payload, song)) return fail({ form: { code: "unchanged" } });
 

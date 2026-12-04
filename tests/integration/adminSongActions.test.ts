@@ -5,10 +5,13 @@ import { createTranslator } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import fr from "../../messages/fr.json";
 import { getAdminSong } from "@/lib/admin/songQueries";
+import { artistCandidates } from "@/lib/catalog/artistSuggestions";
+import { upsertArtist } from "@/lib/catalog/artists";
+import { artistSearchColumns } from "@/lib/catalog/searchColumns";
 import { toCurrentUser, type CurrentUser } from "@/lib/auth/types";
 import { formValuesFromSong, type ContributionFormValues } from "@/lib/contribution/correction";
 import { db } from "@/lib/db/client";
-import { adminEvents, artists, songRevisions, songs, users } from "@/lib/db/schema";
+import { adminEvents, artists, songArtists, songRevisions, songs, users } from "@/lib/db/schema";
 import { REVISION_LIMIT } from "@/lib/moderation/limits";
 import { seedFixtures } from "../fixtures/seed";
 import { insertRevision, insertUser } from "./factories";
@@ -206,5 +209,35 @@ describe("saveSongAction : publication", () => {
       expect(await save(null, null, { ...NEW, titleLatin: `Chanson ${n}` })).toHaveProperty("redirect");
     }
     expect(await db.select().from(songRevisions)).toHaveLength(REVISION_LIMIT.limit + 1);
+  });
+});
+
+describe("saveSongAction : artistes homonymes", () => {
+  const NAME = "Homonyme";
+  let current: string;
+
+  /** La chanson est celle du second « Homonyme » ; le premier le précède parmi les candidats de la base. */
+  beforeEach(async () => {
+    const other = (await upsertArtist(db, { nameLatin: NAME })).id;
+    const names = { nameAr: "سميّ", nameLatin: NAME, aliases: [] };
+    [{ id: current }] = await db
+      .insert(artists)
+      .values({ ...names, ...artistSearchColumns(names), identityKey: "homonyme bis" })
+      .returning({ id: artists.id });
+    await db.update(songArtists).set({ artistId: current }).where(eq(songArtists.songId, songId));
+    expect((await artistCandidates([NAME])).map((a) => a.id)).toEqual([other, current]);
+  });
+
+  it("garde l'artiste de la chanson quand seules les paroles changent", async () => {
+    const { readAt, values } = await opened();
+    expect(await save(songId, readAt, { ...values, lyrics: `${values.lyrics} آه` })).toHaveProperty("redirect");
+    expect((await getAdminSong(db, songId))!.artists.map((a) => a.id)).toEqual([current]);
+  });
+
+  it("voit qu'un formulaire renvoyé tel quel ne change rien", async () => {
+    const { readAt, values } = await opened();
+    await nothingWritten(async () => {
+      expect(await save(songId, readAt, values)).toEqual(refused("form", "unchanged"));
+    });
   });
 });
