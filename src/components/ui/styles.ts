@@ -10,6 +10,13 @@ export const BUTTON_SECONDARY = `${BUTTON} border border-line text-ink hover:bg-
 export const BUTTON_DANGER = `${BUTTON} bg-error text-page hover:opacity-90`;
 export const BUTTON_DANGER_OUTLINE = `${BUTTON} border border-error text-error hover:bg-error-soft`;
 
+/** Colonne d'une page en grilles : celle de 640 px en mobile, tout l'écran (--max-width-page) à partir de 768 px. */
+export const WIDE_COLUMN = "max-w-content md:max-w-page";
+
+/** Listes de cartes : une colonne en mobile, 2 à partir de 768 px, 3 à partir de 1024 px pour `CARD_GRID`. */
+export const CARD_GRID_2 = "grid grid-cols-1 gap-3 md:grid-cols-2";
+export const CARD_GRID = `${CARD_GRID_2} lg:grid-cols-3`;
+
 export const FIELD =
   "min-h-11 w-full rounded-md border border-line bg-card px-4 text-base text-ink placeholder:text-ink-3 aria-invalid:border-error";
 export const LABEL = "block font-medium";

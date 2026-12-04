@@ -124,10 +124,10 @@
   --letter-spacing-wide: 0.12em;    /* petits libellés latins et « Ghnaya » dans le logo */
 
   /* ---------- Mise en page ---------- */
-  --max-width-content: 640px;   /* colonne de l'app sur tous les écrans */
+  --max-width-content: 640px;   /* colonne étroite : formulaires, textes, fiche chanson */
   --max-width-reader: 720px;    /* paroles dans le lecteur */
   --max-width-wide: 1024px;     /* vue des différences de la modération en 2 colonnes */
-  --max-width-page: 1280px;
+  --max-width-page: 1280px;     /* pages en grilles et barre du haut, à partir de 768 px */
 
   --border-radius-sm: 8px;      /* petites cibles */
   --border-radius-md: 16px;     /* champs */

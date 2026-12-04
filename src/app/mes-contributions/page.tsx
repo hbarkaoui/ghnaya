@@ -8,6 +8,7 @@ import { SentConfirmation } from "@/components/contribute/SentConfirmation";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CARD_GRID_2 } from "@/components/ui/styles";
 import { contributionsHref, loginHref, parseStatusFilter } from "@/lib/contribution/routes";
 import { getCurrentUser } from "@/lib/session";
 import { revisionsOf } from "@/lib/moderation/queries";
@@ -42,8 +43,8 @@ export default async function MyContributionsPage({ searchParams }: PageProps<"/
 
   return (
     <>
-      <PageHeader variant="sub" title={t("title")} backHref="/moi" />
-      <PageMain>
+      <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
+      <PageMain width="wide">
         {sent ? <SentConfirmation thanks={t("sent.thanks")} title={t("sent.title")} body={t("sent.body")} /> : null}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -82,7 +83,7 @@ export default async function MyContributionsPage({ searchParams }: PageProps<"/
             </nav>
 
             {shown.length > 0 ? (
-              <ul className="mt-4 flex flex-col gap-3">
+              <ul className={`mt-4 ${CARD_GRID_2}`}>
                 {shown.map((proposal) => (
                   <ProposalCard key={proposal.id} proposal={proposal} />
                 ))}

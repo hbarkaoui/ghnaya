@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Bidi } from "@/components/ui/Bidi";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusNotice } from "@/components/ui/StatusNotice";
+import { CARD_GRID_2 } from "@/components/ui/styles";
 import { readerPositionsOf } from "@/lib/catalog/read";
 import { clubHref } from "@/lib/clubs/href";
 import { membersOf } from "@/lib/clubs/queries";
@@ -98,7 +99,7 @@ export default async function ClubPlaylistsPage({ params, searchParams }: PagePr
           <summary className="flex min-h-11 cursor-pointer items-center font-medium text-link">
             {t("playlists.older", { n: String(playlists.length - VISIBLE) })}
           </summary>
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className={`mt-3 ${CARD_GRID_2}`}>
             {playlists.slice(VISIBLE).map((playlist) => (
               <PlaylistCard key={playlist.id} playlist={playlist} />
             ))}

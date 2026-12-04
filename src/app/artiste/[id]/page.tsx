@@ -9,6 +9,7 @@ import { PageMain } from "@/components/shell/PageMain";
 import { artistDisplayName } from "@/components/song/artistName";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
+import { CARD_GRID } from "@/components/ui/styles";
 import { artistHref, parseArtistParams } from "@/lib/artist/routes";
 import { getArtistPage } from "@/lib/catalog/read";
 
@@ -38,8 +39,8 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
 
   return (
     <>
-      <PageHeader variant="sub" backHref="/recherche" backToHistory />
-      <PageMain>
+      <PageHeader variant="sub" backHref="/recherche" backToHistory wide />
+      <PageMain width="wide">
         <header>
           <h1>
             {artist.nameAr ? (
@@ -79,7 +80,7 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
             <>
               {/* Une seule feuille « Ajouter à une playlist » pour la page ; après un ajout, la page reste affichée. */}
               <AddToPlaylistScope returnTo={artistHref(artist.id, page)}>
-                <ul className="mt-3 flex flex-col gap-3">
+                <ul className={`mt-3 ${CARD_GRID}`}>
                   {items.map((hit) => (
                     <SongResultItem
                       key={hit.id}

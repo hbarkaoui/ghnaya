@@ -24,7 +24,7 @@ export default async function ClubSettingsPage({ params }: PageProps<"/clubs/[sl
   const t = await getTranslations("clubs.settings");
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-content flex-col gap-6">
       <section className={SECTION}>
         <RenameClubForm slug={club.slug} name={club.name} />
       </section>

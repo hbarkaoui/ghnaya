@@ -10,7 +10,7 @@ export default async function SearchLoading() {
   return (
     <>
       <PageHeader variant="root" />
-      <PageMain>
+      <PageMain width="wide">
         <h1 className="sr-only">{t("title")}</h1>
         <SearchBarSkeleton />
         <ResultsSkeleton label={t("loading")} />

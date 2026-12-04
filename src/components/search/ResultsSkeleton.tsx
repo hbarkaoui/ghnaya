@@ -1,4 +1,5 @@
 import { LoadingStatus, SkeletonBar, SkeletonRows } from "@/components/ui/Skeleton";
+import { CARD_GRID } from "@/components/ui/styles";
 
 /**
  * Squelette de la liste de résultats, pendant la recherche. Il reprend la forme d'un SongResultItem
@@ -12,7 +13,7 @@ export function ResultsSkeleton({ label, rows = 4 }: { label: string; rows?: num
         <SkeletonBar className="h-11 w-28 rounded-full" />
       </div>
       <div className="mt-3">
-        <SkeletonRows rows={rows} lines={3} />
+        <SkeletonRows rows={rows} lines={3} layout={CARD_GRID} />
       </div>
     </LoadingStatus>
   );

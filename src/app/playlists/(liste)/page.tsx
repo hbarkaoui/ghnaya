@@ -5,6 +5,7 @@ import { PlaylistCard } from "@/components/playlist/PlaylistCard";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CARD_GRID } from "@/components/ui/styles";
 import { requireUser } from "@/lib/auth/gate";
 import { personalPlaylistsOf } from "@/lib/playlist/queries";
 import { waitDemoLatency } from "@/mocks/demoPreviewsServer";
@@ -23,8 +24,8 @@ export default async function MyPlaylistsPage() {
 
   return (
     <>
-      <PageHeader variant="sub" title={t("title")} backHref="/moi" />
-      <PageMain>
+      <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
+      <PageMain width="wide">
         {playlists.length === 0 ? (
           <EmptyState
             title={t("emptyTitle")}
@@ -34,7 +35,7 @@ export default async function MyPlaylistsPage() {
         ) : (
           <>
             <p className="mb-4 text-ink-2">{t("intro")}</p>
-            <ul className="flex flex-col gap-3">
+            <ul className={CARD_GRID}>
               {playlists.map((playlist) => (
                 <PlaylistCard key={playlist.id} playlist={playlist} />
               ))}

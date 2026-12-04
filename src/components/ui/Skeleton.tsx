@@ -52,12 +52,14 @@ type RowsProps = {
   lines?: 1 | 2 | 3;
   /** `button` : un bouton en bout de ligne (« Lire » d'une PlaylistCard). */
   trailing?: "button" | "none";
+  /** Disposition des lignes : celle de la vraie liste, pour que rien ne saute à l'arrivée du contenu. */
+  layout?: string;
 };
 
 /** Lignes en squelette, sans annonce (à mettre dans un `LoadingStatus`, ou passer par `ListSkeleton`). */
-export function SkeletonRows({ rows = 4, leading = "none", lines = 2, trailing = "none" }: RowsProps) {
+export function SkeletonRows({ rows = 4, leading = "none", lines = 2, trailing = "none", layout = "flex flex-col gap-3" }: RowsProps) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className={layout}>
       {Array.from({ length: rows }, (_, row) => (
         <li key={row} className="flex flex-wrap items-center gap-3 rounded-lg bg-card p-3">
           {leading === "none" ? null : <SkeletonBar className={`shrink-0 ${LEADING[leading]}`} />}

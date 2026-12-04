@@ -15,6 +15,7 @@ import {
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CARD_GRID_2 } from "@/components/ui/styles";
 import { requireModerator } from "@/lib/moderation/gate";
 import { moderationCounts, pendingRevisions } from "@/lib/moderation/queries";
 
@@ -36,8 +37,8 @@ export default async function ModerationPage({ searchParams }: PageProps<"/moder
 
   return (
     <>
-      <PageHeader variant="sub" title={t("title")} backHref="/moi" />
-      <PageMain>
+      <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
+      <PageMain width="wide">
         <DoneToast message={done} />
         <ModerationTabs />
         <div className="mt-6">
@@ -50,7 +51,7 @@ export default async function ModerationPage({ searchParams }: PageProps<"/moder
           ) : (
             <>
               <p className="text-ink-2">{t("queue.proposalsIntro", { count: queue.length, n: String(queue.length) })}</p>
-              <ol className="mt-4 flex flex-col gap-3">
+              <ol className={`mt-4 ${CARD_GRID_2}`}>
                 {await Promise.all(
                   queue.map(async (proposal) => (
                     <ModerationItem

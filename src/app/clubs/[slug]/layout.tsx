@@ -28,8 +28,8 @@ export default async function ClubLayout({ children, params }: LayoutProps<"/clu
 
   return (
     <>
-      {user.isAnimator ? <PageHeader variant="sub" backHref="/clubs" /> : <PageHeader variant="root" />}
-      <PageMain>
+      {user.isAnimator ? <PageHeader variant="sub" backHref="/clubs" wide /> : <PageHeader variant="root" />}
+      <PageMain width="wide">
         <header>
           {/* Même construction que l'en-tête de la playlist : le voile uniforme --hero-scrim couvre tout le texte blanc. */}
           <CoverBackdrop name={club.name} className="rounded-xl">

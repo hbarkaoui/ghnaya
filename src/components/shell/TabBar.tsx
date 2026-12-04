@@ -76,7 +76,7 @@ export type TabBarRole = "animator" | "member";
 /**
  * Barre de 4 onglets (IA, modèle de navigation).
  *  - En dessous de 768 px : fixée en bas de l'écran, au-dessus de la zone de sécurité.
- *  - À partir de 768 px : une barre en haut de l'écran, collante, dans la colonne de 640 px : le logo
+ *  - À partir de 768 px : une barre en haut de l'écran, collante, large comme les pages en grilles : le logo
  *    (lien vers l'accueil), puis les onglets. L'en-tête des pages de premier niveau (`RootHeaderBar`),
  *    qui porte le logo en mobile, est alors masqué ; celui des pages de second niveau (retour, titre) se place dessous.
  * Une seule navigation dans la page, placée avant le contenu : l'ordre de lecture et de tabulation suit
@@ -97,7 +97,7 @@ export function TabBar({ role }: { role: TabBarRole }) {
     // En mobile, ce bloc n'a pas de hauteur : la navigation est fixée en bas et le reste est masqué.
     <div className="md:sticky md:top-0 md:z-(--z-tabbar) md:border-b md:border-line-subtle md:bg-page/90 md:backdrop-blur md:pt-[env(safe-area-inset-top)]">
       <SkipLink />
-      <div className="md:mx-auto md:flex md:max-w-content md:items-center md:gap-4 md:px-4">
+      <div className="md:mx-auto md:flex md:max-w-page md:items-center md:gap-4 md:px-4">
         <nav
           aria-label={t("nav.label")}
           className={`${typing ? "max-md:pointer-coarse:hidden " : ""}fixed inset-x-0 bottom-0 z-(--z-tabbar) border-t border-line-subtle bg-card pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:flex md:min-w-0 md:flex-1 md:items-center md:gap-6 md:border-t-0 md:bg-transparent md:pb-0`}
