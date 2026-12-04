@@ -29,7 +29,11 @@ export async function addRedirect(
     ON CONFLICT DO NOTHING`);
 }
 
-/** L'artiste qui a absorbé `oldArtistId` ; nul s'il n'y en a pas, ou si l'identifiant est mal formé. */
+/**
+ * L'artiste qui a absorbé `oldArtistId` ; nul s'il n'y en a pas, ou si l'identifiant est mal formé. Toutes les
+ * lignes d'un même `old_artist_id` visent le même artiste : n'importe laquelle suffit, et les écritures
+ * (`lib/admin/artists`) les déplacent ensemble.
+ */
 export async function redirectTargetOf(db: Executor, oldArtistId: string): Promise<string | null> {
   if (!isUuid(oldArtistId)) return null;
   const [row] = await db

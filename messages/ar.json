@@ -1091,7 +1091,11 @@
         "user_closed": "إغلاق حساب",
         "songs_removed": "سحب أغانٍ",
         "songs_restored": "إعادة أغانٍ",
-        "songs_dialect_changed": "تغيير اللهجة"
+        "songs_dialect_changed": "تغيير اللهجة",
+        "artist_renamed": "تغيير اسم فنّان",
+        "artist_alias_added": "إضافة اسم بديل",
+        "artist_alias_removed": "حذف اسم بديل",
+        "artists_merged": "دمج فنّانَين"
       },
       "by": "بواسطة: <person>{name}</person>",
       "cli": "سطر الأوامر",
@@ -1100,6 +1104,11 @@
       "reason": "السبب: <person>{reason}</person>",
       "roleChange": "الأدوار: {before} ← {after}",
       "dialect": "اللهجة: {dialect}",
+      "renamed": "قبل: <person>{before}</person> — بعد: <person>{after}</person>",
+      "alias": "الاسم البديل: <person>{alias}</person>",
+      "absorbed": "الفنّان المدمج: <person>{name}</person>",
+      "moved": "{count, plural, zero {لم تُنقل أيّ أغنية} one {نُقلت أغنية واحدة} two {نُقلت أغنيتان} few {نُقلت {n} أغانٍ} many {نُقلت {n} أغنيةً} other {نُقلت {n} أغنية}}",
+      "duplicates": "{count, plural, zero {لا تكرار محتمل} one {تكرار محتمل واحد} two {تكراران محتملان} few {{n} تكرارات محتملة} many {{n} تكرارًا محتملًا} other {{n} تكرار محتمل}}",
       "empty": {
         "title": "لا شيء في السجلّ",
         "body": "لا يوجد أيّ عمل إداري لعرضه.",

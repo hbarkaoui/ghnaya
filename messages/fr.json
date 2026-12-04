@@ -1091,7 +1091,11 @@
         "user_closed": "Compte fermé",
         "songs_removed": "Chansons retirées",
         "songs_restored": "Chansons rétablies",
-        "songs_dialect_changed": "Dialecte changé"
+        "songs_dialect_changed": "Dialecte changé",
+        "artist_renamed": "Artiste renommé",
+        "artist_alias_added": "Alias ajouté",
+        "artist_alias_removed": "Alias retiré",
+        "artists_merged": "Artistes fusionnés"
       },
       "by": "Par : <person>{name}</person>",
       "cli": "Ligne de commande",
@@ -1100,6 +1104,11 @@
       "reason": "Motif : <person>{reason}</person>",
       "roleChange": "Rôles : {before} → {after}",
       "dialect": "Dialecte : {dialect}",
+      "renamed": "Avant : <person>{before}</person> — après : <person>{after}</person>",
+      "alias": "Alias : <person>{alias}</person>",
+      "absorbed": "Absorbé : <person>{name}</person>",
+      "moved": "{count, plural, one {{n} chanson déplacée} other {{n} chansons déplacées}}",
+      "duplicates": "{count, plural, one {{n} doublon probable} other {{n} doublons probables}}",
       "empty": {
         "title": "Rien au journal",
         "body": "Aucune action d'administration à afficher.",
