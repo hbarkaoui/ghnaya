@@ -48,7 +48,7 @@ Entrée : un lien « Administration » dans « Moi », pour les admins. `/admin`
 | `/admin/chansons`, `/admin/chansons/nouvelle`, `/admin/chansons/[id]` | 2 | Liste, ajout, modification et retrait |
 | `/admin/artistes`, `/admin/artistes/[id]` | 3 | Liste, renommage, alias, fusion |
 
-**Mise en page** : `PageMain width="wide"`, tableaux à partir de 768 px, cartes en dessous. Filtres et page dans l'adresse (`?q=&statut=&page=`), 50 lignes par page. Textes dans `messages/fr.json` et `ar.json`.
+**Mise en page** : `PageMain width="wide"`, tableaux à partir de 768 px, cartes en dessous. Filtres et page dans l'adresse (pour les comptes, `?q=&role=&etat=&page=` ; `statut` y est réservé aux messages de confirmation), 50 lignes par page. Textes dans `messages/fr.json` et `ar.json`.
 
 ## 4. Lot 1 — Comptes, journal, connexion récente
 

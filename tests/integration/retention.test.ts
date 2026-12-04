@@ -107,6 +107,22 @@ describe("durées de conservation", () => {
     expect(await userRow(sami.id)).toBeDefined();
   });
 
+  it("supprime et prévient même si la purge du journal échoue (table pas encore migrée)", async () => {
+    const warned = await insertUser({ lastActiveAt: daysAgo(3 * YEAR + 1), inactivityNoticeAt: daysAgo(31) });
+    const neverWarned = await insertUser({ lastActiveAt: daysAgo(4 * YEAR) });
+    const box = mailbox();
+    await db.execute(sql`ALTER TABLE admin_events RENAME TO admin_events_absente`);
+
+    try {
+      await expect(runRetention(db, { now: NOW, send: box.send })).rejects.toThrow();
+    } finally {
+      await db.execute(sql`ALTER TABLE admin_events_absente RENAME TO admin_events`);
+    }
+
+    expect(await userRow(warned.id)).toBeUndefined();
+    expect(box.sent.map((m) => m.to)).toEqual([neverWarned.email]);
+  });
+
   it("une connexion remet le compte à zéro : date d'activité et avertissement", async () => {
     const leila = await insertUser({ lastActiveAt: daysAgo(3 * YEAR), inactivityNoticeAt: daysAgo(5) });
 

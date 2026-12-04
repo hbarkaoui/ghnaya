@@ -78,11 +78,6 @@ export async function runRetention(db: Db, options: RetentionOptions = {}): Prom
     )
     .returning({ id: reports.id });
 
-  const oldAdminEvents = await db
-    .delete(adminEvents)
-    .where(lt(adminEvents.createdAt, before(now, RETENTION_DAYS.adminEvents)))
-    .returning({ id: adminEvents.id });
-
   // Suppression d'abord : un compte averti cette nuit ne peut pas être supprimé dans la même passe.
   const toDelete = await db
     .select({ id: users.id })
@@ -128,6 +123,12 @@ export async function runRetention(db: Db, options: RetentionOptions = {}): Prom
       failedNotices += 1;
     }
   }
+
+  // En dernier : un échec ici (table pas encore migrée) ne doit bloquer ni suppressions ni avertissements.
+  const oldAdminEvents = await db
+    .delete(adminEvents)
+    .where(lt(adminEvents.createdAt, before(now, RETENTION_DAYS.adminEvents)))
+    .returning({ id: adminEvents.id });
 
   return {
     expiredSessions: expiredSessions.length,

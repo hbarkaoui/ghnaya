@@ -91,9 +91,11 @@ export function PrivacyFr() {
           </li>
         </List>
         <p>
-          Les gestes d&rsquo;administration (rôle, suspension, fermeture, retrait, rétablissement d&rsquo;un
-          compte ou d&rsquo;une chanson) sont notés dans un journal : qui les a faits, quand, sur quel compte ou
-          quelle chanson, et avec quel motif.
+          Certains gestes d&rsquo;administration sont notés dans un journal : le changement des rôles d&rsquo;un
+          compte, sa suspension, son rétablissement et sa fermeture, ainsi que le retrait et le rétablissement
+          en masse de chansons. Le journal garde le geste, sa date, le compte ou les chansons concernés, le motif
+          quand il y en a un, et l&rsquo;administrateur qui l&rsquo;a fait (pour un geste lancé en ligne de
+          commande, il note seulement ce mode, sans nom).
         </p>
         <p>
           Enfin, votre navigateur garde vos préférences du lecteur (taille du texte, mode sombre, affichage) dans
@@ -172,7 +174,8 @@ export function PrivacyFr() {
           </li>
           <li>
             <strong className="font-medium">Resend</strong> envoie les e-mails du site depuis l&rsquo;Irlande :
-            il reçoit votre adresse e-mail et le message (lien de connexion ou avertissement) ;
+            il reçoit votre adresse e-mail et le message (lien de connexion, ou avis sur votre compte
+            ou sur vos propositions) ;
           </li>
           <li>
             <strong className="font-medium">Anthropic</strong> génère la translittération automatique : il
@@ -219,7 +222,7 @@ export function PrivacyFr() {
           <li>un lien de connexion : 15 minutes, puis effacé dans la nuit ;</li>
           <li>les compteurs des limites de requêtes : effacés après un jour environ ;</li>
           <li>l&rsquo;adresse de contact d&rsquo;un signalement : effacée un an après sa clôture ;</li>
-          <li>le journal des gestes d&rsquo;administration (rôle, suspension, fermeture, retrait, rétablissement d&rsquo;un compte ou d&rsquo;une chanson) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
+          <li>le journal d&rsquo;administration (rôles, suspension, rétablissement et fermeture d&rsquo;un compte ; retrait et rétablissement en masse de chansons) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
           <li>
             vos propositions et vos signalements : conservés après la suppression de votre compte, mais sans
             lien avec vous ;
