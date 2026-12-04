@@ -110,19 +110,34 @@ test("un admin ajoute, modifie, retire et rétablit une chanson, agit en lot et 
   await box.press("Enter");
   await expect(box).toBeChecked();
   expect(await dialect()).toBe("maghreb_other");
-  await confirm.click();
+  // Deux clics dans le même tour, avant que « Confirmer » soit désactivé.
+  await confirm.evaluate((button: HTMLElement) => {
+    button.click();
+    button.click();
+  });
   await expect(done("1 chanson modifiée, aucune ignorée.")).toBeVisible();
-  // Un seul envoi : celui de « Confirmer ».
+  // Un seul envoi.
   expect(sent).toHaveLength(1);
   expect(await dialect()).toBe("tn");
   await expect(rows.nth(1)).toContainText("Tunisien");
 
   // Lot : le retrait. La chanson ne reste pas publiée après le parcours.
   await expect(box).not.toBeChecked();
+  // Sans le message du lot précédent, identique à celui attendu.
+  await page.reload({ waitUntil: "networkidle" });
   await box.check();
   await page.getByLabel("Action", { exact: true }).selectOption({ label: "Retirer" });
+  // Motif manquant : refus, puis un nouvel envoi reste possible.
+  await proceed.click();
+  await confirm.click();
+  await expect(main.getByRole("alert").filter({ hasText: "Écrivez un motif" })).toBeVisible();
   await page.getByRole("textbox", { name: "Motif commun" }).fill("Fin du parcours.");
   await proceed.click();
+  // Réseau coupé : la confirmation reste, et « Confirmer » renvoie.
+  await page.context().setOffline(true);
+  await confirm.click();
+  await expect(page.getByText("Connexion impossible.")).toBeVisible();
+  await page.context().setOffline(false);
   await confirm.click();
   await expect(done("1 chanson modifiée, aucune ignorée.")).toBeVisible();
   await expect(rows.nth(1)).toContainText("Retirée");

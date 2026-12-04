@@ -41,6 +41,8 @@ export function SongBulk({ rows, reasonMax, children }: { rows: number; reasonMa
   const trigger = useRef<HTMLButtonElement>(null);
   // Ne rendre le focus à « Continuer » qu'après « Annuler ».
   const cancelled = useRef(false);
+  // `disabled={pending}` arrive trop tard pour un second envoi dans le même tour.
+  const sending = useRef(false);
   const submit = submitWithButton(formAction);
   const numbers = { count, n: String(count) };
 
@@ -50,6 +52,11 @@ export function SongBulk({ rows, reasonMax, children }: { rows: number; reasonMa
     // Le bouton cliqué a disparu : le motif refusé reprend le focus, sinon le résultat.
     (state.error && reason.current ? reason : result).current?.focus();
   }, [state]);
+
+  // Sur `pending` et non `state` : après un échec réseau, l'état reste le même.
+  useEffect(() => {
+    if (!pending) sending.current = false;
+  }, [pending]);
 
   useEffect(() => {
     if (confirming) confirmTitle.current?.focus();
@@ -61,7 +68,11 @@ export function SongBulk({ rows, reasonMax, children }: { rows: number; reasonMa
     <form
       ref={form}
       noValidate
-      onSubmit={(event) => (confirming ? submit(event) : event.preventDefault())}
+      onSubmit={(event) => {
+        if (!confirming || sending.current) return event.preventDefault();
+        sending.current = true;
+        submit(event);
+      }}
       // « Entrée » sur une case cliquerait « Confirmer » : un bouton désactivé placé avant lui ne l'empêche pas (Chrome).
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();

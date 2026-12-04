@@ -94,10 +94,10 @@ export function PrivacyFr() {
         <p>
           Certains gestes d&rsquo;administration sont notés dans un journal : le changement des rôles d&rsquo;un
           compte, sa suspension, son rétablissement et sa fermeture ; le retrait et le rétablissement de
-          chansons, ainsi que le changement de dialecte de plusieurs chansons à la fois. Le journal garde le
-          geste, sa date, le compte ou les chansons concernés, le motif quand il y en a un, et
-          l&rsquo;administrateur qui l&rsquo;a fait (pour un geste lancé en ligne de commande, il note seulement
-          ce mode, sans nom).
+          chansons depuis l&rsquo;espace d&rsquo;administration ou en ligne de commande, ainsi que le changement de
+          dialecte de plusieurs chansons à la fois. Le journal garde le geste, sa date, le compte ou les
+          chansons concernés, le motif quand il y en a un, et l&rsquo;administrateur qui l&rsquo;a fait (pour un
+          geste lancé en ligne de commande, il note seulement ce mode, sans nom).
         </p>
         <p>
           Enfin, votre navigateur garde vos préférences du lecteur (taille du texte, mode sombre, affichage) dans
@@ -224,7 +224,7 @@ export function PrivacyFr() {
           <li>un lien de connexion : 15 minutes, puis effacé dans la nuit ;</li>
           <li>les compteurs des limites de requêtes : effacés après un jour environ ;</li>
           <li>l&rsquo;adresse de contact d&rsquo;un signalement : effacée un an après sa clôture ;</li>
-          <li>le journal d&rsquo;administration (rôles, suspension, rétablissement et fermeture d&rsquo;un compte ; retrait et rétablissement de chansons, ainsi que changement de dialecte de plusieurs chansons à la fois) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
+          <li>le journal d&rsquo;administration (rôles, suspension, rétablissement et fermeture d&rsquo;un compte ; retrait et rétablissement de chansons depuis l&rsquo;espace d&rsquo;administration ou en ligne de commande, ainsi que changement de dialecte de plusieurs chansons à la fois) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
           <li>
             vos propositions et vos signalements : conservés après la suppression de votre compte, mais sans
             lien avec vous ;

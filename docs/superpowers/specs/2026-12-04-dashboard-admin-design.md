@@ -117,7 +117,7 @@ Cases à cocher sur la page affichée. Actions : changer le dialecte, retirer (m
 
 ### 5.5 Journal
 
-Le journal garde les retraits, les rétablissements et les lots (un lot de dialecte note le nouveau dialecte, pas les anciens). L'ajout et la modification n'y écrivent rien : ils sont tracés par la proposition (§ 5.2).
+Le journal garde les retraits, les rétablissements et les lots, faits depuis `/admin/chansons` ou `songs:remove` ; depuis la page d'un signalement, rien n'est écrit au journal. Par exception au § 4.4, un lot de dialecte note le nouveau dialecte, pas les anciens. L'ajout et la modification n'y écrivent rien : ils sont tracés par la proposition (§ 5.2).
 
 ## 6. Lot 3 — Artistes
 
