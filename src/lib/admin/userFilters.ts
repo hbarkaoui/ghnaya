@@ -10,19 +10,24 @@ export interface AdminUserFilters {
   page: number;
 }
 
-const first = (value: string | string[] | undefined): string | undefined =>
+export const first = (value: string | string[] | undefined): string | undefined =>
   Array.isArray(value) ? value[0] : value;
+
+/** Numéro de page lu dans l'adresse : un entier d'au moins 1, sinon la première page. */
+export function parsePage(value: string | string[] | undefined): number {
+  const page = Number(first(value));
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
 
 /** Paramètres `q`, `role`, `etat` (`actif` ou `suspendu`) et `page` ; une valeur inconnue est ignorée. */
 export function parseUserFilters(raw: Record<string, string | string[] | undefined>): AdminUserFilters {
   const state = first(raw.etat);
-  const page = Number(first(raw.page));
   return {
     // PostgreSQL refuse l'octet nul.
     q: (first(raw.q) ?? "").replaceAll("\u0000", "").trim(),
     role: ROLES.find((role) => role === first(raw.role)) ?? null,
     state: state === "actif" ? "active" : state === "suspendu" ? "suspended" : null,
-    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    page: parsePage(raw.page),
   };
 }
 

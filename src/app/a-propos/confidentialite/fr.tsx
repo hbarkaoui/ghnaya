@@ -10,7 +10,7 @@ export const PRIVACY_META_FR = {
  * Politique de confidentialité, tirée de ce que fait le code (schéma `lib/db/schema`, Better Auth,
  * limites de requêtes, suppression de compte) et du guide de mise en production, puis relue par une
  * juriste le 27/11/2026. Points « À valider » réglés et version arabe relue le 29/11/2026 : version définitive.
- * Journal d'administration ajouté le 04/12/2026.
+ * Journal et espace d'administration ajoutés le 04/12/2026.
  */
 export function PrivacyFr() {
   return (
@@ -91,8 +91,9 @@ export function PrivacyFr() {
           </li>
         </List>
         <p>
-          Les gestes d&rsquo;administration (rôle, suspension, fermeture, retrait) sont notés dans un journal :
-          qui les a faits, quand, sur quel compte ou quelle chanson, et avec quel motif.
+          Les gestes d&rsquo;administration (rôle, suspension, fermeture, retrait, rétablissement d&rsquo;un
+          compte ou d&rsquo;une chanson) sont notés dans un journal : qui les a faits, quand, sur quel compte ou
+          quelle chanson, et avec quel motif.
         </p>
         <p>
           Enfin, votre navigateur garde vos préférences du lecteur (taille du texte, mode sombre, affichage) dans
@@ -117,6 +118,12 @@ export function PrivacyFr() {
             l&rsquo;hébergeur) ;
           </li>
           <li>
+            <strong className="font-medium">administrer les comptes</strong> (intérêt légitime de Ghnaya à faire
+            respecter ses conditions et à pouvoir répondre à une contestation) : attribuer les rôles, suspendre,
+            rétablir ou fermer un compte, et garder la trace de ces gestes dans le journal
+            d&rsquo;administration ;
+          </li>
+          <li>
             <strong className="font-medium">protéger le site</strong> (intérêt légitime) : limiter les abus
             (envois répétés, recherche automatisée) et corriger les erreurs.
           </li>
@@ -132,7 +139,16 @@ export function PrivacyFr() {
             Les modérateurs voient le nom de l&rsquo;auteur d&rsquo;une proposition, et l&rsquo;auteur ou
             l&rsquo;adresse de contact d&rsquo;un signalement. Les paroles publiées ne portent pas votre nom.
           </li>
-          <li>Votre adresse e-mail n&rsquo;est affichée qu&rsquo;à vous, dans Compte.</li>
+          <li>
+            Votre adresse e-mail vous est affichée dans Compte. Les autres membres et les modérateurs ne voient
+            pas l&rsquo;adresse de votre compte.
+          </li>
+          <li>
+            Les administrateurs voient, dans l&rsquo;espace d&rsquo;administration, chaque compte : nom, adresse
+            e-mail, rôles, état (avec le motif d&rsquo;une suspension), dates de création et de dernière
+            activité, clubs, nombre de propositions et de signalements. Ils y consultent aussi le journal
+            d&rsquo;administration.
+          </li>
         </List>
       </Section>
 
@@ -199,7 +215,7 @@ export function PrivacyFr() {
           <li>un lien de connexion : 15 minutes, puis effacé dans la nuit ;</li>
           <li>les compteurs des limites de requêtes : effacés après un jour environ ;</li>
           <li>l&rsquo;adresse de contact d&rsquo;un signalement : effacée un an après sa clôture ;</li>
-          <li>le journal des gestes d&rsquo;administration (rôle, suspension, fermeture, retrait) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
+          <li>le journal des gestes d&rsquo;administration (rôle, suspension, fermeture, retrait, rétablissement d&rsquo;un compte ou d&rsquo;une chanson) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
           <li>
             vos propositions et vos signalements : conservés après la suppression de votre compte, mais sans
             lien avec vous ;
@@ -220,6 +236,11 @@ export function PrivacyFr() {
           avec lui : votre adresse, votre nom, vos sessions, votre liaison avec Google, vos playlists
           personnelles et votre place dans votre club. Restent, sans votre nom : vos propositions, vos
           signalements, et les clubs et playlists de club que vous avez créés en tant qu&rsquo;animateur.
+        </p>
+        <p>
+          Les lignes du journal d&rsquo;administration qui concernent votre compte restent aussi, jusqu&rsquo;à leur
+          effacement un an après le geste : elles vous désignent par un identifiant, sans votre nom ni votre
+          adresse.
         </p>
         <p>
           Si vous êtes le seul animateur d&rsquo;un club, désignez d&rsquo;abord un autre animateur ou supprimez

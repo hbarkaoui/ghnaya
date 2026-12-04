@@ -943,7 +943,8 @@
     "title": "Administration",
     "tabs": {
       "label": "Sections de l'administration",
-      "users": "Comptes"
+      "users": "Comptes",
+      "journal": "Journal"
     },
     "users": {
       "filters": {
@@ -967,6 +968,34 @@
         "title": "Aucun compte",
         "body": "Aucun compte ne correspond à ces filtres.",
         "action": "Effacer les filtres"
+      }
+    },
+    "journal": {
+      "filters": {
+        "label": "Filtrer le journal",
+        "all": "Tout",
+        "user": "Comptes",
+        "song": "Chansons",
+        "artist": "Artistes"
+      },
+      "actions": {
+        "roles_changed": "Rôles modifiés",
+        "user_suspended": "Compte suspendu",
+        "user_unsuspended": "Compte rétabli",
+        "user_closed": "Compte fermé",
+        "songs_removed": "Chansons retirées",
+        "songs_restored": "Chansons rétablies"
+      },
+      "by": "Par : <person>{name}</person>",
+      "cli": "Ligne de commande",
+      "songs": "{count, plural, one {{n} chanson} other {{n} chansons}}",
+      "missing": "Cible introuvable",
+      "reason": "Motif : <person>{reason}</person>",
+      "roleChange": "Rôles : {before} → {after}",
+      "empty": {
+        "title": "Rien au journal",
+        "body": "Aucune action d'administration à afficher.",
+        "action": "Voir tout le journal"
       }
     },
     "roles": {

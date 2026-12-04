@@ -1,12 +1,38 @@
-// Dashboard d'administration, lot 1 (spec 2026-12-04) : un compte de bout en bout sur PC, puis la liste en arabe
-// sur un téléphone.
+// Dashboard d'administration, lot 1 (spec 2026-12-04) : un compte et le journal de bout en bout sur PC, puis les
+// listes en arabe sur un téléphone.
 import { execSync } from "node:child_process";
 import { devices, expect, test, type Page } from "@playwright/test";
+import { Client } from "pg";
 import { signIn } from "./support/signIn";
 
 test.use({ ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } });
 
 const DATABASE_URL = process.env.DATABASE_URL_TEST ?? "postgres://ghanni:ghanni@localhost:5433/ghanni_test";
+
+/**
+ * Les lignes de journal que ce parcours ne produit pas : une chanson, un retrait en masse et une fermeture de
+ * compte, de la plus ancienne à la plus récente. Renvoie le titre de la chanson.
+ */
+async function insertOtherEvents(): Promise<string> {
+  const client = new Client({ connectionString: DATABASE_URL });
+  await client.connect();
+  const song = (await client.query("SELECT id, title_latin FROM songs WHERE title_latin IS NOT NULL AND title_ar IS NULL LIMIT 1")).rows[0];
+  await client.query(
+    "INSERT INTO admin_events (via, action, target_type, target_id, created_at) VALUES ('dashboard', 'songs_removed', 'song', $1, now() - interval '1 second')",
+    [song.id],
+  );
+  await client.query(
+    `INSERT INTO admin_events (via, action, target_type, target_id, details, created_at) VALUES
+       ('cli', 'songs_removed', 'song', NULL, $1, now()),
+       ('dashboard', 'user_closed', 'user', gen_random_uuid(), $2, now())`,
+    [
+      { reason: "Source retirée.", count: 3 },
+      { reason: `<b>Contenus illicites.</b> ${"x".repeat(120)}`, email: "compte.ferme.avec.une.longue.adresse@example.com" },
+    ],
+  );
+  await client.end();
+  return song.title_latin;
+}
 
 /** La zone qui défile (main) ne déborde pas en largeur. */
 async function expectNoSideScroll(page: Page) {
@@ -14,9 +40,10 @@ async function expectNoSideScroll(page: Page) {
 }
 
 // Une seule connexion, avec un compte qu'aucun autre parcours n'ouvre (5 liens par adresse et par quart d'heure).
-test("un admin gère un compte depuis « Administration » ; la liste tient sur un téléphone en arabe", async ({ page }) => {
+test("un admin gère un compte depuis « Administration » et le retrouve au journal ; les listes tiennent en arabe", async ({ page }) => {
   await signIn(page, "admin-e2e@example.com", "/");
   // Un compte qui n'est pas admin ne voit rien.
+  expect((await page.goto("/admin/journal"))?.status()).toBe(404);
   expect((await page.goto("/admin"))?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Cette page est introuvable" })).toBeVisible();
 
@@ -78,10 +105,52 @@ test("un admin gère un compte depuis « Administration » ; la liste tient sur 
   await expect(moderator).not.toBeChecked();
   await expectNoSideScroll(page);
 
+  // Le journal : les gestes ci-dessus, le plus récent en premier.
+  const fiche = new URL(page.url()).pathname;
+  await page.goto("/admin/comptes");
+  await page.getByRole("link", { name: "Journal", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/journal$/);
+  const entries = page.getByRole("list", { name: "Journal" }).getByRole("listitem");
+  await expect(entries.nth(0)).toContainText("Rôles modifiés");
+  await expect(entries.nth(0)).toContainText("Modérateur → Membre");
+  await expect(entries.nth(1)).toContainText("Compte rétabli");
+  await expect(entries.nth(2)).toContainText("Compte suspendu");
+  await expect(entries.nth(2)).toContainText("Propos injurieux répétés.");
+  await expect(entries.nth(2)).toContainText("admin-e2e");
+  await expect(entries.nth(2).getByRole("link", { name: "Hédi Jaziri" })).toHaveAttribute("href", fiche);
+  await expect(entries.nth(3)).toContainText("Membre → Modérateur");
+  // La commande `user:role` du début.
+  await expect(entries.nth(4)).toContainText("Ligne de commande");
+  await expect(entries.nth(4)).toContainText("Membre → Admin");
+
+  const filter = page.getByRole("navigation", { name: "Filtrer le journal" });
+  await filter.getByRole("link", { name: "Chansons" }).click();
+  await expect(page).toHaveURL(/\/admin\/journal\?cible=song$/);
+  await expect(page.getByRole("heading", { name: "Rien au journal" })).toBeVisible();
+
+  const title = await insertOtherEvents();
+  await page.reload();
+  await expect(entries).toHaveCount(2);
+  await expect(entries.first()).toContainText("3 chansons");
+  await expect(entries.nth(1)).toContainText(title);
+  await filter.getByRole("link", { name: "Comptes" }).click();
+  await expect(page).toHaveURL(/\/admin\/journal\?cible=user$/);
+  await expect(entries.first()).toContainText("un compte supprimé");
+  await expect(entries.first()).toContainText("compte.ferme.avec.une.longue.adresse@example.com");
+  // Un motif reste du texte, balises comprises.
+  await expect(entries.first()).toContainText("<b>Contenus illicites.</b>");
+  // Des paramètres absurdes valent la première page, sans filtre.
+  expect((await page.goto("/admin/journal?cible=rien&page=-1.5"))?.status()).toBe(200);
+  await expect(entries.first()).toBeVisible();
+  await expectNoSideScroll(page);
+
   await page.setViewportSize({ width: 375, height: 800 });
   await page.context().addCookies([{ name: "locale", value: "ar", url: new URL("/", page.url()).href }]);
   await page.goto("/admin/comptes");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("table").getByRole("row").nth(1)).toBeVisible();
+  await expectNoSideScroll(page);
+  await page.goto("/admin/journal");
+  await expect(page.getByRole("list", { name: "السجلّ" }).getByRole("listitem").first()).toBeVisible();
   await expectNoSideScroll(page);
 });

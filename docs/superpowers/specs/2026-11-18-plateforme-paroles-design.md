@@ -88,7 +88,7 @@ Les clubs de chant ont besoin de lire les paroles de chansons arabes et tunisien
 | Membre (compte avec e-mail vérifié) | Tout ce que fait le visiteur, plus : gérer ses playlists personnelles, proposer des ajouts et des corrections, rejoindre **un** club, activer la translittération. Un membre appartient à **un seul club** : rejoindre un autre club lui fait quitter le premier, après confirmation |
 | Animateur (rôle global attribué par un admin, puis rôle dans chaque club qu'il anime) | Créer des clubs et en animer **plusieurs** ; voir, modifier et choisir ses clubs ; gérer les playlists et les membres de ses clubs, régénérer le lien d'invitation, promouvoir un membre en animateur du club |
 | Modérateur (rôle global, attribué par un admin) | Approuver et rejeter les révisions, traiter les signalements, retirer et rétablir une chanson. **Il ne peut pas approuver sa propre révision.** |
-| Admin (rôle global) | Tout ce que fait le modérateur, plus : attribuer les rôles (modérateur, animateur) *(depuis le 22/11/2026, plan 2 : en ligne de commande, `pnpm user:role <adresse> [--animator\|--no-animator] [--role member\|moderator\|admin]`, sans page d'administration)*, approuver ses propres révisions (pour amorcer la plateforme), retirer en masse par source *(depuis le 23/11/2026, plan 3 : en ligne de commande, `pnpm songs:remove`, voir §9)*, lancer les imports |
+| Admin (rôle global) | Tout ce que fait le modérateur, plus : attribuer les rôles (modérateur, animateur) *(du 22/11/2026, plan 2, au 04/12/2026 : en ligne de commande seulement. Depuis le 04/12/2026, dashboard d'admin lot 1 : dans `/admin`, avec la suspension, le rétablissement et la fermeture des comptes ; le rôle admin reste en ligne de commande, `pnpm user:role <adresse> [--animator\|--no-animator] [--role member\|moderator\|admin]`)*, approuver ses propres révisions (pour amorcer la plateforme), retirer en masse par source *(depuis le 23/11/2026, plan 3 : en ligne de commande, `pnpm songs:remove`, voir §9)*, lancer les imports |
 
 ### 4.4 Pages
 
@@ -107,6 +107,7 @@ Les clubs de chant ont besoin de lire les paroles de chansons arabes et tunisien
 | `GET /api/artistes?q=` | Autocomplétion des artistes du formulaire de proposition, réservée aux personnes connectées *(ajoutée le 23/11/2026, plan 3, écart 4)* |
 | `/signaler/[songId]` | Formulaire de signalement |
 | `GET /api/sante` | État de la base et des migrations, pour la vérification après déploiement *(ajoutée le 24/11/2026, plan 5)* |
+| `/admin`, `/admin/comptes`, `/admin/comptes/[id]`, `/admin/journal` | Administration, réservée aux admins : `/admin` renvoie aux comptes ; liste et fiche d'un compte ; journal des actions *(ajoutées le 04/12/2026, dashboard d'admin lot 1)* |
 
 ## 5. Modèle de données
 

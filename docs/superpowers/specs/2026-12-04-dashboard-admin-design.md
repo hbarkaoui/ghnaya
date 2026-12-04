@@ -1,7 +1,7 @@
 # Dashboard d'administration — Design
 
 - **Date** : 2026-12-04
-- **Statut** : décisions prises en entretien le 04/12/2026, en attente de relecture de ce document.
+- **Statut** : validée le 04/12/2026 ; lot 1 implémenté.
 - **Remplace** : au § 4.3 de `2026-11-18-plateforme-paroles-design.md`, la décision du 22/11/2026 « sans page d'administration ».
 
 ## 1. Objectif

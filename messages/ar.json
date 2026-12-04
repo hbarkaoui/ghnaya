@@ -943,7 +943,8 @@
     "title": "الإدارة",
     "tabs": {
       "label": "أقسام الإدارة",
-      "users": "الحسابات"
+      "users": "الحسابات",
+      "journal": "السجلّ"
     },
     "users": {
       "filters": {
@@ -967,6 +968,34 @@
         "title": "لا حسابات",
         "body": "لا يوجد حساب يطابق هذه التصفية.",
         "action": "إلغاء التصفية"
+      }
+    },
+    "journal": {
+      "filters": {
+        "label": "تصفية السجلّ",
+        "all": "الكل",
+        "user": "الحسابات",
+        "song": "الأغاني",
+        "artist": "الفنّانون"
+      },
+      "actions": {
+        "roles_changed": "تغيير الأدوار",
+        "user_suspended": "تعليق حساب",
+        "user_unsuspended": "إعادة تفعيل حساب",
+        "user_closed": "إغلاق حساب",
+        "songs_removed": "سحب أغانٍ",
+        "songs_restored": "إعادة أغانٍ"
+      },
+      "by": "بواسطة: <person>{name}</person>",
+      "cli": "سطر الأوامر",
+      "songs": "{count, plural, zero {لا أغاني} one {أغنية واحدة} two {أغنيتان} few {{n} أغانٍ} many {{n} أغنيةً} other {{n} أغنية}}",
+      "missing": "الهدف غير موجود",
+      "reason": "السبب: <person>{reason}</person>",
+      "roleChange": "الأدوار: {before} ← {after}",
+      "empty": {
+        "title": "لا شيء في السجلّ",
+        "body": "لا يوجد أيّ عمل إداري لعرضه.",
+        "action": "عرض السجلّ كاملًا"
       }
     },
     "roles": {
