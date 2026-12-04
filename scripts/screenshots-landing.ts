@@ -1,9 +1,12 @@
 // Images de la page de présentation : public/landing/<écran>-<fr|ar>.png, et l'aperçu de partage partage-<fr|ar>.png.
 // Préparation : voir scripts/screenshots-scene.ts (base locale, pnpm seed:demo, serveur de production), de préférence
 // avec une base dédiée. DATABASE_URL est obligatoire ; SCENE_BASE_URL change l'adresse du serveur.
+// `--partage` ne refait que les aperçus de partage, à partir des captures du lecteur déjà présentes (serveur de
+// développement en https accepté : certificat local).
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { POSTER } from "@/components/landing/poster";
 import { DENSITY, SCREENS, screenSrc, shareSrc, type ScreenName } from "@/components/landing/screens";
 import fr from "../messages/fr.json";
 import ar from "../messages/ar.json";
@@ -60,6 +63,12 @@ async function settle(page: Page): Promise<void> {
 async function main(): Promise<void> {
   assertLocalReview();
   mkdirSync(join(PUBLIC, "landing"), { recursive: true });
+  if (process.argv.includes("--partage")) {
+    const browser = await chromium.launch();
+    for (const locale of LOCALES) await shareImage(browser, locale);
+    await browser.close();
+    return;
+  }
   await dateFeaturedSession();
   const browser = await chromium.launch();
   const state = await signIn(browser, demoEmails().membre);
@@ -92,38 +101,43 @@ async function main(): Promise<void> {
   await browser.close();
 }
 
-/** Aperçu de partage (1200 × 630) : la promesse et le lecteur, avec les polices déjà chargées par l'app. */
+/**
+ * Aperçu de partage (1200 × 630), aux couleurs de l'affiche (spec § 10) : « غناية » en rouge, la promesse à l'encre
+ * (en capitales en français), le lecteur dans un iPhone devant un soleil ; les polices sont celles déjà chargées par l'app.
+ */
 async function shareImage(browser: Browser, locale: Locale): Promise<void> {
-  const context = await browser.newContext({ baseURL: BASE, viewport: { width: 1200, height: 630 } });
-  await context.addCookies([
-    { name: "locale", value: locale, url: BASE },
-    { name: "ghnaya-apparence", value: "soleil.dark", url: BASE },
-  ]);
+  const context = await browser.newContext({ baseURL: BASE, ignoreHTTPSErrors: true, viewport: { width: 1200, height: 630 } });
+  await context.addCookies([{ name: "locale", value: locale, url: BASE }]);
   const page = await context.newPage();
   await page.goto("/");
   await settle(page);
   const title = (locale === "ar" ? ar : fr).home.visitorTitle;
   const image = `data:image/png;base64,${readFileSync(join(PUBLIC, screenSrc("lecteur", locale))).toString("base64")}`;
   await page.evaluate(
-    ({ title, image }) => {
+    ({ title, image, arabic, poster }) => {
       const box = document.createElement("div");
       box.style.cssText =
-        "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;gap:60px;padding:0 80px;overflow:hidden;color:#F4F1EA;" +
-        "background:radial-gradient(90% 70% at 100% 0%,#FF6B4A55,transparent 70%),#0E0D12;font-family:var(--font-family-body)";
+        `position:fixed;inset:0;z-index:99999;display:flex;align-items:center;gap:40px;padding:0 70px;overflow:hidden;` +
+        `background:${poster.paper};color:${poster.ink};font-family:var(--font-family-body)`;
+      const sun = document.createElement("div");
+      sun.style.cssText =
+        `position:absolute;inset-inline-end:-70px;top:70px;width:560px;height:560px;border-radius:50%;background:${poster.sun}`;
       const text = document.createElement("div");
-      text.style.cssText = "flex:1;font-size:64px;font-weight:700;line-height:1.35";
+      text.style.cssText = `position:relative;flex:1;font-weight:700;font-size:${arabic ? 66 : 62}px;line-height:${arabic ? 1.35 : 1.02};` +
+        (arabic ? "" : "text-transform:uppercase;");
       const word = document.createElement("div");
       word.textContent = "غناية";
-      word.style.cssText =
-        "font-family:var(--font-family-graphic);font-size:120px;background:var(--gradient-text);background-clip:text;color:transparent;width:max-content";
+      word.style.cssText = `font-family:var(--font-family-graphic);font-size:150px;line-height:1.25;color:${poster.red};width:max-content`;
       text.append(word, title);
       const img = document.createElement("img");
       img.src = image;
-      img.style.cssText = "width:290px;align-self:flex-start;margin-top:70px;border:10px solid #2b2930;border-radius:44px";
-      box.append(text, img);
+      img.style.cssText =
+        "position:relative;width:300px;align-self:flex-start;margin-top:60px;border:10px solid #2b2930;border-radius:44px;" +
+        "box-shadow:0 24px 60px rgba(23,21,28,0.35)";
+      box.append(sun, text, img);
       document.body.append(box);
     },
-    { title, image },
+    { title, image, arabic: locale === "ar", poster: POSTER },
   );
   await settle(page);
   await page.screenshot({ path: join(PUBLIC, shareSrc(locale)) });

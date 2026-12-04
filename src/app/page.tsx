@@ -1,10 +1,11 @@
 import { Plus } from "lucide-react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { JoinClubCard } from "@/components/home/JoinClubCard";
 import { NewTile, PlaylistRail, RAIL_MAX } from "@/components/home/PlaylistRail";
 import { SessionHero } from "@/components/home/SessionHero";
 import { LandingHome } from "@/components/landing/LandingHome";
+import { POSTER } from "@/components/landing/poster";
 import { shareSrc } from "@/components/landing/screens";
 import { SearchBar } from "@/components/search/SearchBar";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -29,6 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: { type: "website", siteName: "Ghnaya", url: "/", title, description, images },
     twitter: { card: "summary_large_image", title, description, images },
   };
+}
+
+/** Visiteur : barre d'état du téléphone au papier de l'affiche (spec § 10). Un membre garde celle du layout. */
+export async function generateViewport(): Promise<Viewport> {
+  return (await getCurrentUser()) ? {} : { themeColor: POSTER.paper };
 }
 
 /**

@@ -151,6 +151,53 @@
   --device-shadow: 0 1.25rem 2.75rem -0.5rem rgba(23, 21, 28, 0.38);
 }
 
+/* Affiche de concert : accueil du visiteur, son en-tête et son pied de page (spec § 10). Les tokens du thème y sont
+   redéfinis sur l'élément [data-poster] lui-même : ils l'emportent sur ceux de <html>, quels que soient le mode et
+   l'ambiance. Les couleurs viennent de src/components/landing/poster.ts (POSTER_VARS, posé en style sur l'élément).
+   [data-band] : bandes de couleur de la page (rouge, encre, soleil), chacune avec ses couleurs de texte et de bouton. */
+[data-poster] {
+  color-scheme: light;
+  --color-bg-primary: var(--poster-paper);
+  --color-bg-tertiary: var(--poster-paper-dark);
+  --color-bg-inverse: var(--poster-ink);
+  --color-text-primary: var(--poster-ink);
+  --color-text-secondary: var(--poster-ink-soft);
+  --color-text-inverse: var(--poster-paper);
+  --color-text-link: var(--poster-ink);
+  --color-border-primary: var(--poster-ink);
+  --color-border-secondary: transparent;
+  --color-border-focus: var(--poster-ink);
+  --color-accent-primary: var(--poster-red);
+  --color-accent-primary-hover: var(--poster-red-dark);
+  --color-on-accent: var(--poster-white);
+  /* Confirmation de suppression du compte : valeurs du mode clair, l'affiche étant toujours claire. */
+  --color-status-success: #1A5E40;
+  --color-status-success-bg: #DDF1E6;
+}
+[data-poster] [data-band="red"] {
+  --color-bg-primary: var(--poster-red);
+  --color-bg-tertiary: var(--poster-red-dark);
+  --color-text-primary: var(--poster-white);
+  --color-text-secondary: var(--poster-white);
+  --color-border-primary: var(--poster-white);
+  --color-border-focus: var(--poster-white);
+  /* Bouton soleil de la section finale. */
+  --color-accent-primary: var(--poster-sun);
+  --color-accent-primary-hover: var(--poster-sun-light);
+  --color-on-accent: var(--poster-ink);
+}
+[data-poster] [data-band="ink"] {
+  --color-bg-primary: var(--poster-ink);
+  --color-text-primary: var(--poster-paper);
+  --color-text-secondary: var(--poster-paper);
+  --color-border-focus: var(--poster-sun);
+}
+[data-poster] [data-band="sun"] {
+  --color-bg-primary: var(--poster-sun);
+  --color-text-primary: var(--poster-ink);
+  --color-text-secondary: var(--poster-ink);
+}
+
 /* Place prise par la coque : barre d'onglets du membre (bas, puis haut à 768 px) ou en-tête du visiteur. */
 :root {
   --tabbar-space: calc(var(--size-tabbar) + env(safe-area-inset-bottom));

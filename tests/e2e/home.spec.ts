@@ -112,3 +112,45 @@ test("l'accueil visiteur a son aperçu de partage, un membre garde le titre du s
   await expect(page).toHaveTitle("Ghnaya");
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
 });
+
+// Affiche de concert (spec § 10) : l'accueil visiteur a les mêmes couleurs quels que soient le mode et l'ambiance choisis.
+const PAPER = "rgb(250, 241, 222)";
+const INK = "rgb(23, 21, 28)";
+for (const [appearance, scheme] of [
+  ["soleil.light", "light"],
+  ["soleil.dark", "dark"],
+  ["sidi_bou_said.light", "light"],
+  ["sidi_bou_said.dark", "dark"],
+  ["sidi_bou_said.system", "dark"],
+] as const) {
+  test(`l'affiche garde ses couleurs (${appearance}, système ${scheme})`, async ({ page, baseURL }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.context().addCookies([{ name: "ghnaya-apparence", value: appearance, url: baseURL! }]);
+    await page.goto("/");
+    const background = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await background("main")).toBe(PAPER);
+    expect(await background("header")).toBe(PAPER);
+    const color = (selector: string) => page.locator(selector).evaluate((el) => getComputedStyle(el).color);
+    expect(await color("h1")).toBe(INK);
+    expect(await color('header a[href="/recherche"]')).toBe(INK);
+  });
+}
+
+test("la barre d'état prend le papier de l'affiche ; le pied de page de l'accueil n'a pas de lien « Apparence »", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#FAF1DE");
+  const footer = page.getByTestId("visitor-footer");
+  await expect(footer.getByRole("link", { name: "Conditions d'utilisation" })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Apparence" })).toHaveCount(0);
+  await page.goto("/recherche");
+  await expect(page.getByTestId("visitor-footer").getByRole("link", { name: "Apparence" })).toBeVisible();
+});
+
+test("les titres de l'affiche sont en capitales en français, jamais en arabe", async ({ page, baseURL }) => {
+  const transform = () => page.locator("h1").evaluate((el) => getComputedStyle(el).textTransform);
+  await page.goto("/");
+  expect(await transform()).toBe("uppercase");
+  await page.context().addCookies([{ name: "locale", value: "ar", url: baseURL! }]);
+  await page.goto("/");
+  expect(await transform()).toBe("none");
+});
