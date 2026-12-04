@@ -259,6 +259,8 @@ Contenu :
 - `/admin/journal?cible=user|song|artist&page=` : du plus récent au plus ancien, 50 par page. Chaque ligne : date et heure, acteur (nom ; « Ligne de commande » si `via = cli` ; « un compte supprimé » sinon), action traduite, cible (lien vers la fiche si c'est un compte existant ; « un compte supprimé » s'il n'existe plus, suivi de `details.email` pour `user_closed` ; titre de la chanson ; pour un lot, « n chansons » d'après `details.count`), et détails utiles : motif, rôles avant → après. Les valeurs de `details` sont rendues en texte brut (`Bidi`). Filtre par type de cible (liens ou formulaire GET). État vide.
 - Spec principale § 4.3 : la ligne Admin renvoie à `/admin` (le rôle admin restant en ligne de commande), mention *(04/12/2026)*. § 4.4 : routes `/admin`, `/admin/comptes`, `/admin/comptes/[id]`, `/admin/journal`.
 - Spec du dashboard : statut « validée le 04/12/2026 ; lot 1 implémenté ».
+- Confidentialité (`fr.tsx` et `ar.tsx`, ajouté après la revue de la tâche 1) : « Qui voit quoi » ne doit plus dire que l'adresse n'est affichée qu'à son titulaire (les administrateurs la voient dans `/admin`) ; « Pourquoi, et sur quelle base » et « Supprimer votre compte » mentionnent le journal (les lignes gardent un identifiant, sans nom, après la suppression) ; la puce de durée couvre aussi le rétablissement d'un compte ou d'une chanson. `tests/e2e/legal.spec.ts` reste vert.
+- `/admin/journal` valide `page` (entier ≥ 1) avant `listAdminEvents`.
 
 - [ ] **Step 1:** compléter `admin.spec.ts` : après les gestes sur Hédi, ouvrir l'onglet « Journal » : les lignes de suspension (avec son motif), de rétablissement et de changement de rôles sont là, la plus récente en premier. → FAIL.
 - [ ] **Step 2:** implémenter.
