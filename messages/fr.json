@@ -938,6 +938,24 @@
       }
     }
   },
+  "admin": {
+    "errors": {
+      "reasonRequired": "Écrivez un motif : il est envoyé à la personne.",
+      "reasonTooLong": "Le motif dépasse {max} caractères.",
+      "emailMismatch": "L'adresse saisie n'est pas celle du compte.",
+      "isAdmin": "Les comptes admin se gèrent en ligne de commande.",
+      "lastAnimator": "Ce compte est le seul animateur de : {clubs}. Nommez un autre animateur avant de le fermer."
+    },
+    "done": {
+      "rolesSaved": "Rôles enregistrés.",
+      "animatorClubs": "Ce compte n'est plus animateur mais reste dans plusieurs clubs ({count}) : {clubs}. La règle d'un seul club ne s'appliquera qu'à sa prochaine adhésion.",
+      "suspended": "Compte suspendu.",
+      "lifted": "Compte rétabli.",
+      "closed": "Compte fermé.",
+      "closedNoMail": "Compte fermé. L'e-mail qui l'annonce n'est pas parti.",
+      "mailFailed": "L'e-mail qui l'annonce n'est pas parti."
+    }
+  },
   "appearance": {
     "title": "Apparence",
     "ambiance": "Ambiance",

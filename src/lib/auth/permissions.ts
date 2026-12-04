@@ -1,7 +1,7 @@
 import type { ClubRole } from "@/lib/clubs/membership";
 import type { ClubRef } from "@/lib/clubs/types";
 import type { Playlist } from "@/types/catalog";
-import type { CurrentUser } from "./types";
+import type { CurrentUser, GlobalRole } from "./types";
 
 /**
  * Qui peut faire quoi (spec §4.2 et §4.3) : le seul endroit où l'on en décide. Les pages s'en servent pour
@@ -66,3 +66,10 @@ export function canApproveRevision(user: CurrentUser | null, revision: { authorI
   if (!user?.isModerator) return false;
   return revision.authorId !== user.id || user.globalRole === "admin";
 }
+
+/** Administrer (spec 2026-12-04 § 3) : les admins seuls. */
+export const canAdminister = (user: CurrentUser | null): boolean => user?.globalRole === "admin";
+
+/** Rôles, suspension, fermeture depuis `/admin` : jamais sur un compte admin, le sien compris (spec § 4.2). */
+export const canActOnAccount = (user: CurrentUser | null, target: { globalRole: GlobalRole }): boolean =>
+  canAdminister(user) && target.globalRole !== "admin";
