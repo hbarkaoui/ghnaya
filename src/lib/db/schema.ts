@@ -51,6 +51,20 @@ export const artists = pgTable(
   (t) => [uniqueIndex("artists_identity_key_uq").on(t.identityKey)],
 );
 
+// Dashboard d'admin, lot 3 : une ancienne clé d'identité mène à l'artiste qui la reconnaît (spec 2026-12-04 § 6.1).
+export const artistRedirects = pgTable(
+  "artist_redirects",
+  {
+    identityKey: text("identity_key").primaryKey(),
+    artistId: uuid("artist_id")
+      .notNull()
+      .references(() => artists.id, { onDelete: "cascade" }),
+    /** Artiste absorbé par une fusion : son adresse `/artiste/<id>` renvoie vers `artistId`. */
+    oldArtistId: uuid("old_artist_id"),
+  },
+  (t) => [index("artist_redirects_artist_idx").on(t.artistId), index("artist_redirects_old_idx").on(t.oldArtistId)],
+);
+
 export const songs = pgTable(
   "songs",
   {

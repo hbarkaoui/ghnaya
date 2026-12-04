@@ -169,11 +169,8 @@ describe("publishSong", () => {
   });
 
   it("ne laisse rien quand l'approbation échoue en cours de route", async () => {
-    // L'artiste inédit est créé, puis l'artiste inconnu fait échouer l'approbation.
-    const payload: ProposalPayload = {
-      ...PAYLOAD,
-      artists: [...NEW_ARTIST.artists, { id: randomUUID(), nameAr: null, nameLatin: "Fantôme" }],
-    };
+    // L'artiste inédit est créé, puis le dialecte inconnu, refusé par PostgreSQL, fait échouer l'écriture de la chanson.
+    const payload: ProposalPayload = { ...PAYLOAD, ...NEW_ARTIST, dialect: "inconnu" as ProposalPayload["dialect"] };
     await nothingWritten(async () => {
       await expect(publishSong(db, { adminId: admin.id, songId: null, readAt: null, payload })).rejects.toThrow();
     });
