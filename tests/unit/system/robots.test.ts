@@ -14,7 +14,7 @@ describe("robotsRules", () => {
     const { rules } = robotsRules(env({ SITE_INDEXABLE: "true" }));
     expect(rules).toMatchObject({ userAgent: "*", allow: "/" });
     const disallow = (rules as { disallow: string[] }).disallow;
-    for (const path of ["/api/", "/moderation", "/moi", "/connexion", "/rejoindre/", "/playlists", "/clubs", "/lecture/", "/apercu/"]) {
+    for (const path of ["/admin", "/api/", "/moderation", "/moi", "/connexion", "/rejoindre/", "/playlists", "/clubs", "/lecture/", "/apercu/"]) {
       expect(disallow).toContain(path);
     }
     expect(disallow).not.toContain("/chanson/");

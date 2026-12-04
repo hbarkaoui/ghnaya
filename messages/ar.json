@@ -281,6 +281,7 @@
     "propose": "اقتراح أغنية",
     "moderation": "الإشراف",
     "moderationQueue": "{n} للمراجعة",
+    "administration": "الإدارة",
     "language": "اللغة",
     "account": "الحساب",
     "rights": "حقوق المؤلّف وسحب المحتوى",
@@ -939,6 +940,81 @@
     }
   },
   "admin": {
+    "title": "الإدارة",
+    "tabs": {
+      "label": "أقسام الإدارة",
+      "users": "الحسابات"
+    },
+    "users": {
+      "filters": {
+        "label": "تصفية الحسابات",
+        "search": "الاسم أو العنوان",
+        "role": "الدور",
+        "allRoles": "كل الأدوار",
+        "state": "الحالة",
+        "allStates": "كل الحالات",
+        "submit": "تصفية"
+      },
+      "count": "{count, plural, one {حساب واحد} two {حسابان} few {{n} حسابات} many {{n} حسابًا} other {{n} حساب}}",
+      "columns": {
+        "name": "الاسم",
+        "email": "العنوان",
+        "roles": "الأدوار",
+        "state": "الحالة",
+        "lastActive": "آخر نشاط"
+      },
+      "empty": {
+        "title": "لا حسابات",
+        "body": "لا يوجد حساب يطابق هذه التصفية.",
+        "action": "إلغاء التصفية"
+      }
+    },
+    "roles": {
+      "member": "عضو",
+      "moderator": "مشرف",
+      "admin": "مسؤول",
+      "animator": "منشّط"
+    },
+    "states": {
+      "active": "نشط",
+      "suspended": "معلّق"
+    },
+    "user": {
+      "info": "معلومات الحساب",
+      "email": "العنوان",
+      "roles": "الأدوار",
+      "state": "الحالة",
+      "suspensionReason": "سبب التعليق",
+      "created": "تاريخ إنشاء الحساب",
+      "lastActive": "آخر نشاط",
+      "clubs": "النوادي",
+      "noClub": "لا نادي",
+      "revisions": "الاقتراحات",
+      "reports": "الإبلاغات"
+    },
+    "forms": {
+      "rolesTitle": "الأدوار",
+      "moderator": "مشرف",
+      "animator": "منشّط",
+      "save": "حفظ",
+      "suspensionTitle": "التعليق",
+      "reason": "السبب",
+      "reasonHint": "إلزامي: يُرسَل إلى العضو بالبريد الإلكتروني.",
+      "suspend": "تعليق",
+      "liftBody": "يستطيع صاحب الحساب الدخول من جديد، ويُعلَم بذلك بالبريد الإلكتروني.",
+      "lift": "إعادة التفعيل",
+      "closureTitle": "الإغلاق",
+      "closeOpen": "إغلاق الحساب",
+      "closeTitle": "إغلاق هذا الحساب؟",
+      "closeWarning": "يحذف الإغلاقُ الحسابَ، ولا يمكن التراجع عنه.",
+      "closeEmail": "أعيدوا كتابة عنوان الحساب",
+      "closeConfirm": "إغلاق نهائي",
+      "cancel": "إلغاء"
+    },
+    "reauth": {
+      "body": "مضى على تسجيل دخولكم أكثر من ساعة: لم يتغيّر شيء. سجّلوا الدخول من جديد ثم أعيدوا المحاولة.",
+      "action": "تسجيل الدخول من جديد"
+    },
     "errors": {
       "reasonRequired": "اكتبوا السبب: يُرسَل إلى صاحب الحساب.",
       "reasonTooLong": "يتجاوز السبب {max} حرف.",
