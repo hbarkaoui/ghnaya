@@ -51,7 +51,7 @@ async function openAccount(userId: string, previous: AdminFormState) {
 
 async function refused(
   state: AdminFormState,
-  error: AccountError | "reasonRequired" | "reasonTooLong" | "emailMismatch",
+  error: AccountError | "alreadySuspended" | "notSuspended" | "reasonRequired" | "reasonTooLong" | "emailMismatch",
 ): Promise<AdminFormState> {
   // Compte supprimé entre la lecture et l'écriture.
   if (error === "notFound") notFound();

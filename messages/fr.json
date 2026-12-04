@@ -944,6 +944,8 @@
       "reasonTooLong": "Le motif dépasse {max} caractères.",
       "emailMismatch": "L'adresse saisie n'est pas celle du compte.",
       "isAdmin": "Les comptes admin se gèrent en ligne de commande.",
+      "alreadySuspended": "Ce compte est déjà suspendu.",
+      "notSuspended": "Ce compte n'est pas suspendu.",
       "lastAnimator": "Ce compte est le seul animateur de : {clubs}. Nommez un autre animateur avant de le fermer."
     },
     "done": {

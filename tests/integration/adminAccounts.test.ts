@@ -124,6 +124,55 @@ describe("suspendAccount et liftAccount", () => {
     expect(await userRow(leila.id)).toMatchObject({ suspendedAt: null, suspensionReason: null });
     expect(await journal()).toEqual([entry("user_unsuspended", leila.id, {})]);
   });
+
+  it("depuis le dashboard, refuse de suspendre un compte déjà suspendu, sans rien changer", async () => {
+    const leila = await insertUser({ suspendedAt: new Date(), suspensionReason: "Avant." });
+    await openSession(leila.id);
+    const before = await userRow(leila.id);
+
+    expect(await suspendAccount(db, dashboard, leila.id, REASON)).toEqual({ ok: false, error: "alreadySuspended" });
+
+    expect(await userRow(leila.id)).toEqual(before);
+    expect(await db.select().from(sessions)).toHaveLength(1);
+    expect(await journal()).toEqual([]);
+  });
+
+  it("depuis le dashboard, refuse de rétablir un compte qui n'est pas suspendu, sans rien changer", async () => {
+    const leila = await insertUser();
+    const before = await userRow(leila.id);
+
+    expect(await liftAccount(db, dashboard, leila.id)).toEqual({ ok: false, error: "notSuspended" });
+
+    expect(await userRow(leila.id)).toEqual(before);
+    expect(await journal()).toEqual([]);
+  });
+
+  it("relit la suspension sous verrou : suspendu pendant l'attente, le compte n'est pas suspendu une seconde fois", async () => {
+    const leila = await insertUser();
+    let pending: Promise<unknown> | undefined;
+    await db.transaction(async (tx) => {
+      await tx.update(users).set({ suspendedAt: new Date(), suspensionReason: "Avant." }).where(eq(users.id, leila.id));
+      pending = suspendAccount(db, dashboard, leila.id, REASON);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+
+    expect(await pending).toEqual({ ok: false, error: "alreadySuspended" });
+    expect(await userRow(leila.id)).toMatchObject({ suspensionReason: "Avant." });
+    expect(await journal()).toEqual([]);
+  });
+
+  it("la ligne de commande remplace le motif d'une suspension, et rétablit un compte non suspendu", async () => {
+    const leila = await insertUser({ suspendedAt: new Date(), suspensionReason: "Avant." });
+    expect(await suspendAccount(db, CLI, leila.id, REASON)).toMatchObject({ ok: true });
+    expect(await userRow(leila.id)).toMatchObject({ suspensionReason: REASON });
+    expect(await liftAccount(db, CLI, leila.id)).toMatchObject({ ok: true });
+    expect(await liftAccount(db, CLI, leila.id)).toMatchObject({ ok: true });
+    expect(await journal()).toMatchObject([
+      { action: "user_suspended" },
+      { action: "user_unsuspended" },
+      { action: "user_unsuspended" },
+    ]);
+  });
 });
 
 describe("closeAccount", () => {
@@ -158,7 +207,7 @@ const ACTIONS: [string, (actor: Actor, userId: string) => Promise<unknown>][] = 
   ["closeAccount", (actor, id) => closeAccount(db, actor, id, REASON)],
 ];
 
-describe.each(ACTIONS)("gardes de %s", (_name, act) => {
+describe.each(ACTIONS)("gardes de %s", (name, act) => {
   it("depuis le dashboard, ne touche pas un compte admin, le sien compris", async () => {
     const other = await insertUser({ globalRole: "admin", suspendedAt: new Date(), suspensionReason: "Avant." });
     await openSession(other.id);
@@ -184,7 +233,8 @@ describe.each(ACTIONS)("gardes de %s", (_name, act) => {
   });
 
   it("annule l'action si le journal ne peut pas être écrit", async () => {
-    const leila = await insertUser({ suspendedAt: new Date(), suspensionReason: "Avant." });
+    // Un compte déjà suspendu ne peut pas l'être de nouveau depuis le dashboard.
+    const leila = await insertUser(name === "suspendAccount" ? {} : { suspendedAt: new Date(), suspensionReason: "Avant." });
     await openSession(leila.id);
     const before = await userRow(leila.id);
 

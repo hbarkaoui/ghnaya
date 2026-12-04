@@ -250,6 +250,15 @@ describe("suspendAction", () => {
     expect(await run(suspendAction, leila.id, { reason: longest })).toEqual(done("suspended"));
   });
 
+  it("refuse un compte déjà suspendu : ni écriture, ni journal, ni e-mail", async () => {
+    await db.update(users).set({ suspendedAt: new Date(), suspensionReason: "Avant." }).where(eq(users.id, leila.id));
+    const before = await userRow(leila.id);
+    expect(await run(suspendAction, leila.id, { reason: REASON })).toEqual(error("alreadySuspended"));
+    expect(await userRow(leila.id)).toEqual(before);
+    expect(await journal()).toEqual([]);
+    expect(await readOutbox(leila.email)).toBeNull();
+  });
+
   it("reste faite quand l'e-mail ne part pas, et le dit", async () => {
     const log = await breakMail();
     expect(await run(suspendAction, leila.id, { reason: REASON })).toEqual(done("suspended mailFailed"));
@@ -268,6 +277,15 @@ describe("liftAction", () => {
     expect(await userRow(leila.id)).toMatchObject({ suspendedAt: null, suspensionReason: null });
     expect(await journal()).toEqual(event("user_unsuspended", {}));
     expect(await readOutbox(leila.email)).not.toBeNull();
+  });
+
+  it("refuse un compte qui n'est pas suspendu : ni écriture, ni journal, ni e-mail", async () => {
+    const sami = await insertUser();
+    const before = await userRow(sami.id);
+    expect(await run(liftAction, sami.id)).toEqual(error("notSuspended"));
+    expect(await userRow(sami.id)).toEqual(before);
+    expect(await journal()).toEqual([]);
+    expect(await readOutbox(sami.email)).toBeNull();
   });
 
   it("reste faite quand l'e-mail ne part pas, et le dit", async () => {

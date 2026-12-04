@@ -25,7 +25,12 @@ export async function userIdByEmail(db: Executor, email: string): Promise<string
 /** Verrouille le compte visé. Depuis `/admin`, un compte admin est intouchable (spec § 4.2). */
 async function lockTarget(tx: Tx, actor: Actor, userId: string) {
   const [row] = await tx
-    .select({ email: users.email, globalRole: users.globalRole, isAnimator: users.isAnimator })
+    .select({
+      email: users.email,
+      globalRole: users.globalRole,
+      isAnimator: users.isAnimator,
+      suspendedAt: users.suspendedAt,
+    })
     .from(users)
     .where(eq(users.id, userId))
     .for("update");
@@ -45,7 +50,8 @@ export function changeRoles(
     if (!target.ok) return target;
     // Le rôle admin ne s'attribue qu'en ligne de commande.
     if (actor.via === "dashboard" && change.globalRole === "admin") return { ok: false as const, error: "isAdmin" as const };
-    const { email, ...before } = target.row;
+    const { email, globalRole: previousRole, isAnimator: wasAnimator } = target.row;
+    const before: RoleState = { globalRole: previousRole, isAnimator: wasAnimator };
     // La ligne est verrouillée : elle existe forcément.
     const { globalRole, isAnimator } = (await setUserRoles(tx, email, change))!;
     const after = { globalRole, isAnimator };
@@ -61,20 +67,27 @@ export function suspendAccount(
   actor: Actor,
   userId: string,
   reason: string,
-): Promise<{ ok: true; user: SanctionedUser } | Refused> {
+): Promise<{ ok: true; user: SanctionedUser } | Refused | { ok: false; error: "alreadySuspended" }> {
   return db.transaction(async (tx) => {
     const target = await lockTarget(tx, actor, userId);
     if (!target.ok) return target;
+    // Depuis `/admin` (page périmée, double envoi), rien à refaire ; la ligne de commande peut changer le motif.
+    if (actor.via === "dashboard" && target.row.suspendedAt) return { ok: false as const, error: "alreadySuspended" as const };
     const user = (await suspendUser(tx, target.row.email, reason))!;
     await logAdminEvent(tx, actor, { action: "user_suspended", targetType: "user", targetId: userId, details: { reason } });
     return { ok: true as const, user };
   });
 }
 
-export function liftAccount(db: Db, actor: Actor, userId: string): Promise<{ ok: true; user: SanctionedUser } | Refused> {
+export function liftAccount(
+  db: Db,
+  actor: Actor,
+  userId: string,
+): Promise<{ ok: true; user: SanctionedUser } | Refused | { ok: false; error: "notSuspended" }> {
   return db.transaction(async (tx) => {
     const target = await lockTarget(tx, actor, userId);
     if (!target.ok) return target;
+    if (actor.via === "dashboard" && !target.row.suspendedAt) return { ok: false as const, error: "notSuspended" as const };
     const user = (await liftSuspension(tx, target.row.email))!;
     await logAdminEvent(tx, actor, { action: "user_unsuspended", targetType: "user", targetId: userId });
     return { ok: true as const, user };
