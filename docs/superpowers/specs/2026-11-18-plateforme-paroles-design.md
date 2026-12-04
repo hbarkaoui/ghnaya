@@ -88,7 +88,7 @@ Les clubs de chant ont besoin de lire les paroles de chansons arabes et tunisien
 | Membre (compte avec e-mail vérifié) | Tout ce que fait le visiteur, plus : gérer ses playlists personnelles, proposer des ajouts et des corrections, rejoindre **un** club, activer la translittération. Un membre appartient à **un seul club** : rejoindre un autre club lui fait quitter le premier, après confirmation |
 | Animateur (rôle global attribué par un admin, puis rôle dans chaque club qu'il anime) | Créer des clubs et en animer **plusieurs** ; voir, modifier et choisir ses clubs ; gérer les playlists et les membres de ses clubs, régénérer le lien d'invitation, promouvoir un membre en animateur du club |
 | Modérateur (rôle global, attribué par un admin) | Approuver et rejeter les révisions, traiter les signalements, retirer et rétablir une chanson. **Il ne peut pas approuver sa propre révision.** |
-| Admin (rôle global) | Tout ce que fait le modérateur, plus : attribuer les rôles (modérateur, animateur) *(du 22/11/2026, plan 2, au 04/12/2026 : en ligne de commande seulement. Depuis le 04/12/2026, dashboard d'admin lot 1 : dans `/admin`, avec la suspension, le rétablissement et la fermeture des comptes ; le rôle admin reste en ligne de commande, `pnpm user:role <adresse> [--animator\|--no-animator] [--role member\|moderator\|admin]`)*, approuver ses propres révisions (pour amorcer la plateforme), retirer en masse par source *(depuis le 23/11/2026, plan 3 : en ligne de commande, `pnpm songs:remove`, voir §9)*, lancer les imports ; ajouter et modifier une chanson, publiée dès l'enregistrement, la retirer et la rétablir, une à une ou par lots (dialecte, retrait, rétablissement), dans `/admin/chansons` *(04/12/2026, dashboard d'admin lot 2)* |
+| Admin (rôle global) | Tout ce que fait le modérateur, plus : attribuer les rôles (modérateur, animateur) *(du 22/11/2026, plan 2, au 04/12/2026 : en ligne de commande seulement. Depuis le 04/12/2026, dashboard d'admin lot 1 : dans `/admin`, avec la suspension, le rétablissement et la fermeture des comptes ; le rôle admin reste en ligne de commande, `pnpm user:role <adresse> [--animator\|--no-animator] [--role member\|moderator\|admin]`)*, approuver ses propres révisions (pour amorcer la plateforme), retirer en masse par source *(depuis le 23/11/2026, plan 3 : en ligne de commande, `pnpm songs:remove`, voir §9)*, lancer les imports ; ajouter et modifier une chanson, publiée dès l'enregistrement, la retirer et la rétablir, une à une ou par lots (dialecte, retrait, rétablissement), dans `/admin/chansons` *(04/12/2026, dashboard d'admin lot 2)* ; renommer un artiste, gérer ses alias et fusionner deux artistes, dans `/admin/artistes` *(04/12/2026, dashboard d'admin lot 3)* |
 
 ### 4.4 Pages
 
@@ -109,6 +109,7 @@ Les clubs de chant ont besoin de lire les paroles de chansons arabes et tunisien
 | `GET /api/sante` | État de la base et des migrations, pour la vérification après déploiement *(ajoutée le 24/11/2026, plan 5)* |
 | `/admin`, `/admin/comptes`, `/admin/comptes/[id]`, `/admin/journal` | Administration, réservée aux admins : `/admin` renvoie aux comptes ; liste et fiche d'un compte ; journal des actions *(ajoutées le 04/12/2026, dashboard d'admin lot 1)* |
 | `/admin/chansons`, `/admin/chansons/nouvelle`, `/admin/chansons/[id]` | Chansons, réservées aux admins : liste filtrable et actions en lot ; ajout ; modification, retrait et rétablissement *(ajoutées le 04/12/2026, dashboard d'admin lot 2)* |
+| `/admin/artistes`, `/admin/artistes/[id]` | Artistes, réservés aux admins : liste avec recherche sur les noms et alias ; renommage, alias, doublons probables et fusion. `/artiste/[id]` d'un artiste absorbé redirige vers celui qui reste *(ajoutées le 04/12/2026, dashboard d'admin lot 3)* |
 
 ## 5. Modèle de données
 
@@ -171,6 +172,9 @@ admin_events(id, actor_id null,                   -- journal d'administration (0
   target_id null, details jsonb, created_at)
   -- action `songs_dialect_changed` : changement de dialecte en lot ; comme les retraits et rétablissements en
   -- lot, target_id nul et identifiants dans `details` (04/12/2026, dashboard d'admin lot 2)
+
+artist_redirects(identity_key primary key,       -- clé redirigée vers un artiste (04/12/2026, dashboard d'admin lot 3)
+  artist_id (ON DELETE CASCADE), old_artist_id null)  -- old_artist_id : l'artiste absorbé par une fusion
 ```
 
 **Règles**
