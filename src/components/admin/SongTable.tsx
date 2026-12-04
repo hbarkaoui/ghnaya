@@ -12,7 +12,7 @@ const CELL = "md:table-cell md:px-2 md:py-2 md:align-middle lg:px-3";
 /**
  * Chansons : un tableau à partir de 768 px, une carte par ligne en dessous. Les lignes passant en `block`/`flex`,
  * les rôles ARIA sont écrits pour que le tableau reste un tableau pour les lecteurs d'écran ; les en-têtes sont
- * alors masqués à l'écran seulement. Un nom d'artiste filtre la liste sur cet artiste.
+ * alors masqués à l'écran seulement. Un titre mène à la chanson ; un nom d'artiste filtre la liste sur cet artiste.
  */
 export async function SongTable({ songs, filters }: { songs: AdminSongRow[]; filters: AdminSongFilters }) {
   const [t, tDialects, locale] = await Promise.all([getTranslations("admin"), getTranslations("dialects"), getLocale()]);
@@ -43,14 +43,17 @@ export async function SongTable({ songs, filters }: { songs: AdminSongRow[]; fil
             >
               <td role="cell" className={CELL}>
                 {/* `items-start` : chaque titre, quelle que soit son écriture, reste du côté du début de la ligne. */}
-                <span className="flex flex-col items-start font-medium wrap-anywhere">
+                <Link
+                  href={`/admin/chansons/${song.id}`}
+                  className="flex min-h-11 flex-col items-start justify-center font-medium text-link underline-offset-4 wrap-anywhere hover:underline"
+                >
                   {song.titleAr ? (
                     <span lang="ar" dir="rtl">
                       {song.titleAr}
                     </span>
                   ) : null}
                   {song.titleLatin ? <span dir="ltr">{song.titleLatin}</span> : null}
-                </span>
+                </Link>
               </td>
               <td role="cell" className={CELL}>
                 <span className="flex flex-wrap gap-x-3">
@@ -77,18 +80,23 @@ export async function SongTable({ songs, filters }: { songs: AdminSongRow[]; fil
                 {t(`songs.sources.${song.source}`)}
               </td>
               <td role="cell" className={CELL}>
-                {song.status === "removed" ? (
-                  <Badge tone="error" icon={<Ban aria-hidden="true" className="size-3.5" />}>
-                    {t("songs.states.removed")}
-                  </Badge>
-                ) : (
-                  <span className="text-ink-2">{t("songs.states.published")}</span>
-                )}
+                <SongState status={song.status} />
               </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+export async function SongState({ status }: { status: AdminSongRow["status"] }) {
+  const t = await getTranslations("admin.songs.states");
+  return status === "removed" ? (
+    <Badge tone="error" icon={<Ban aria-hidden="true" className="size-3.5" />}>
+      {t("removed")}
+    </Badge>
+  ) : (
+    <span className="text-ink-2">{t("published")}</span>
   );
 }

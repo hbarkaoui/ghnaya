@@ -58,14 +58,14 @@ export function prefillFromParams(params: { titre?: RawParam; artiste?: RawParam
 }
 
 /**
- * Adresse de /contribuer avec les titres et artistes saisis. Le formulaire la tient à jour pendant la
- * saisie : l'encadré « existe peut-être déjà » est rendu par le serveur à partir de ces paramètres,
- * et un retour arrière depuis une chanson proche retrouve le titre et les artistes.
+ * Adresse de /contribuer (ou d'une autre page de saisie, `base`) avec les titres et artistes saisis. Le
+ * formulaire la tient à jour pendant la saisie : l'encadré « existe peut-être déjà » est rendu par le serveur
+ * à partir de ces paramètres, et un retour arrière depuis une chanson proche retrouve le titre et les artistes.
  */
-export function contributeHref({ titleAr, titleLatin, artists }: ContributePrefill): string {
+export function contributeHref({ titleAr, titleLatin, artists }: ContributePrefill, base = "/contribuer"): string {
   const params = new URLSearchParams();
   for (const title of [titleAr, titleLatin].map((t) => t.trim())) if (title) params.append("titre", title);
   for (const artist of artists.map((a) => a.trim())) if (artist) params.append("artiste", artist);
   const query = params.toString();
-  return query ? `/contribuer?${query}` : "/contribuer";
+  return query ? `${base}?${query}` : base;
 }

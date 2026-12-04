@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -10,6 +11,7 @@ import { artistDisplayName } from "@/components/song/artistName";
 import { Bidi } from "@/components/ui/Bidi";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
+import { BUTTON_PRIMARY } from "@/components/ui/styles";
 import { requireAdmin } from "@/lib/admin/gate";
 import { adminSongsHref, parseSongFilters } from "@/lib/admin/songFilters";
 import { listAdminSongs } from "@/lib/admin/songQueries";
@@ -35,6 +37,10 @@ export default async function AdminSongsPage({ searchParams }: PageProps<"/admin
       <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
       <PageMain width="wide">
         <AdminTabs />
+        <Link href="/admin/chansons/nouvelle" className={`mt-6 ${BUTTON_PRIMARY}`}>
+          <Plus aria-hidden="true" className="size-5" />
+          {t("songs.add")}
+        </Link>
         <div className="mt-6">
           <SongFilters filters={filters} />
         </div>

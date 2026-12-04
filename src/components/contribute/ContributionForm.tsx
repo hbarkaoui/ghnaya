@@ -4,6 +4,7 @@ import { Plus, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { saveSongAction } from "@/app/actions/adminSongs";
 import { submitProposal, type ContributeState } from "@/app/actions/contribute";
 import { Checkbox } from "@/components/form/Checkbox";
 import { FieldGroup } from "@/components/form/Field";
@@ -45,20 +46,31 @@ type ArtistRow = { key: number; value: string };
  *
  * Ajout : le formulaire recopie titres et artistes dans l'adresse (?titre=&artiste=) pendant la
  * saisie ; la page rend alors côté serveur l'encadré « existe peut-être déjà », reçu ici dans `similar`.
+ *
+ * `admin` : le même formulaire dans `/admin/chansons`, publié sans relecture. `readAt` est l'`updatedAt` de
+ * la chanson à l'ouverture (nul à l'ajout).
  */
 export function ContributionForm({
   songId,
   initial,
   similar,
+  admin,
 }: {
   songId: string | null;
   initial: ContributionFormValues;
   similar?: ReactNode;
+  admin?: { readAt: string | null };
 }) {
   const t = useTranslations("contribute");
+  const tAdmin = useTranslations("admin.songs.form");
   const tDialects = useTranslations("dialects");
   const router = useRouter();
-  const action = useMemo(() => submitProposal.bind(null, songId), [songId]);
+  const isAdmin = admin !== undefined;
+  const readAt = admin?.readAt ?? null;
+  const action = useMemo(
+    () => (isAdmin ? saveSongAction.bind(null, songId, readAt) : submitProposal.bind(null, songId)),
+    [isAdmin, songId, readAt],
+  );
   // Sans JavaScript : l'action serveur est inscrite dans le HTML du formulaire, l'état revient du serveur.
   const [noScriptState, noScriptAction] = useActionState(action, INITIAL_STATE);
   // Avec JavaScript : la même action, gardée. Un échec réseau affiche un toast et garde la saisie
@@ -104,12 +116,15 @@ export function ContributionForm({
   // Ajout : l'adresse suit les titres et artistes saisis, ce qui met à jour l'encadré des chansons proches.
   useEffect(() => {
     if (songId) return;
-    const href = contributeHref({ titleAr, titleLatin, artists: artistRows.map((row) => row.value) });
+    const href = contributeHref(
+      { titleAr, titleLatin, artists: artistRows.map((row) => row.value) },
+      isAdmin ? "/admin/chansons/nouvelle" : undefined,
+    );
     const timer = setTimeout(() => {
       if (href !== `${window.location.pathname}${window.location.search}`) router.replace(href, { scroll: false });
     }, SIMILAR_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [songId, titleAr, titleLatin, artistRows, router]);
+  }, [songId, isAdmin, titleAr, titleLatin, artistRows, router]);
 
   const setArtist = (index: number, value: string) =>
     setArtistRows((rows) => rows.map((row, i) => (i === index ? { ...row, value } : row)));
@@ -285,9 +300,9 @@ export function ContributionForm({
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 font-medium text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
         >
           <Send aria-hidden="true" className="size-5 rtl:-scale-x-100" />
-          {pending ? t("submitting") : t("submit")}
+          {pending ? t("submitting") : isAdmin ? tAdmin(songId ? "save" : "publish") : t("submit")}
         </button>
-        <p className="text-center text-sm text-ink-2">{t("afterSubmit")}</p>
+        <p className="text-center text-sm text-ink-2">{isAdmin ? tAdmin("afterSubmit") : t("afterSubmit")}</p>
       </div>
     </form>
   );

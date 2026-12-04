@@ -66,6 +66,12 @@ describe("contributeHref", () => {
     expect(contributeHref({ titleAr: "", titleLatin: " ", artists: [] })).toBe("/contribuer");
   });
 
+  it("sert aussi une autre page de saisie", () => {
+    const base = "/admin/chansons/nouvelle";
+    expect(contributeHref({ titleAr: "", titleLatin: "Sidi", artists: [] }, base)).toBe(`${base}?titre=Sidi`);
+    expect(contributeHref({ titleAr: "", titleLatin: "", artists: [] }, base)).toBe(base);
+  });
+
   it("se relit avec prefillFromParams", () => {
     const values = { titleAr: "سيدي منصور", titleLatin: "Sidi Mansour", artists: ["Saber Rebai", "لطفي بوشناق"] };
     const params = new URLSearchParams(contributeHref(values).split("?")[1]);

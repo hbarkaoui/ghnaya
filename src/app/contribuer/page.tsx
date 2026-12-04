@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 import { ContributionForm } from "@/components/contribute/ContributionForm";
-import { SimilarSongs } from "@/components/contribute/SimilarSongs";
+import { similarSongsFor } from "@/components/contribute/SimilarSongs";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { contributeHref, loginHref, prefillFromParams } from "@/lib/contribution/routes";
@@ -27,14 +26,6 @@ export default async function ContributePage({ searchParams }: PageProps<"/contr
   if (!user) redirect(loginHref(contributeHref(prefill)));
 
   const t = await getTranslations("contribute");
-  const titles = [prefill.titleAr, prefill.titleLatin].filter(Boolean);
-  // L'encadré apparaît dès qu'un titre et un artiste sont saisis (IA, « Proposer une chanson »).
-  const similar =
-    titles.length > 0 && prefill.artists.length > 0 ? (
-      <Suspense fallback={null}>
-        <SimilarSongs titles={titles} artists={prefill.artists} />
-      </Suspense>
-    ) : null;
 
   return (
     <>
@@ -44,7 +35,7 @@ export default async function ContributePage({ searchParams }: PageProps<"/contr
         <ContributionForm
           songId={null}
           initial={{ ...prefill, lyrics: "", dialect: "", translit: "" }}
-          similar={similar}
+          similar={similarSongsFor(prefill)}
         />
       </PageMain>
     </>

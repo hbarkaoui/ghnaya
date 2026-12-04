@@ -1,0 +1,210 @@
+// Dashboard d'admin, lot 2 : l'action « publier une chanson » (spec 2026-12-04 § 5.2 ; le serveur refuse).
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { createTranslator } from "next-intl";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import fr from "../../messages/fr.json";
+import { getAdminSong } from "@/lib/admin/songQueries";
+import { toCurrentUser, type CurrentUser } from "@/lib/auth/types";
+import { formValuesFromSong, type ContributionFormValues } from "@/lib/contribution/correction";
+import { db } from "@/lib/db/client";
+import { adminEvents, artists, songRevisions, songs, users } from "@/lib/db/schema";
+import { REVISION_LIMIT } from "@/lib/moderation/limits";
+import { seedFixtures } from "../fixtures/seed";
+import { insertRevision, insertUser } from "./factories";
+import { resetDb } from "./helpers";
+
+const session = vi.hoisted(() => ({ user: null as CurrentUser | null }));
+
+vi.mock("@/lib/session", () => ({ getCurrentUser: async () => session.user }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  },
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+  RedirectType: { push: "push", replace: "replace" },
+}));
+// Les messages sont rendus sous la forme de leur clé ; chacun est aussi formaté avec le vrai texte français,
+// pour qu'une clé ou une valeur manquante fasse échouer le test.
+vi.mock("next-intl/server", () => ({
+  getTranslations: async (namespace: "contribute.errors") => {
+    const real = createTranslator({
+      locale: "fr",
+      messages: fr,
+      namespace,
+      onError: (error) => {
+        throw error;
+      },
+    });
+    return (key: string, values?: Record<string, string>) => {
+      real(key as never, values as never);
+      return key;
+    };
+  },
+  getLocale: async () => "fr",
+}));
+
+const { saveSongAction } = await import("@/app/actions/adminSongs");
+
+const INITIAL = { errors: {}, attempt: 0 };
+const NEW: ContributionFormValues = {
+  titleAr: "",
+  titleLatin: "Lamma Bada",
+  artists: ["Artiste Inédit"],
+  lyrics: "يا نسيم الليل سلّم\nعلى الحبايب في الدار",
+  dialect: "tn",
+  translit: "",
+};
+
+function form(values: ContributionFormValues): FormData {
+  const data = new FormData();
+  for (const [name, value] of Object.entries(values)) {
+    if (name !== "artists") data.set(name, value as string);
+  }
+  for (const artist of values.artists) data.append("artist", artist);
+  data.set("rights", "on");
+  return data;
+}
+
+/** Soit l'état renvoyé au formulaire, soit l'adresse de la redirection, soit « introuvable ». */
+async function save(songId: string | null, readAt: string | null, values: ContributionFormValues) {
+  try {
+    return { state: await saveSongAction(songId, readAt, INITIAL, form(values)) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "NOT_FOUND") return { notFound: true };
+    const match = /^REDIRECT (.+)$/.exec(message);
+    if (!match) throw error;
+    return { redirect: match[1] };
+  }
+}
+
+const refused = (field: string, code: string) => ({ state: { errors: { [field]: code }, attempt: 1 } });
+
+async function signIn(userId: string): Promise<void> {
+  const [row] = await db.select().from(users).where(eq(users.id, userId));
+  session.user = toCurrentUser(row, []);
+}
+
+let admin: { id: string };
+let songId: string;
+
+beforeEach(async () => {
+  await resetDb();
+  songId = (await seedFixtures(db)).get("s-sidi-mansour")!;
+  admin = await insertUser({ name: "Amel", globalRole: "admin" });
+  await signIn(admin.id);
+});
+
+/** La chanson, et le formulaire de modification tel qu'il s'ouvre. */
+async function opened() {
+  const song = (await getAdminSong(db, songId))!;
+  return { readAt: song.updatedAt, values: formValuesFromSong(song, "fr") };
+}
+
+const state = async () => [
+  await db.select().from(songRevisions),
+  await db.$count(artists),
+  await db.$count(songs),
+  await getAdminSong(db, songId),
+];
+
+async function nothingWritten(attempt: () => Promise<void>) {
+  const before = await state();
+  await attempt();
+  expect(await state()).toEqual(before);
+}
+
+describe("saveSongAction : refus", () => {
+  it("renvoie un visiteur à la connexion", async () => {
+    const { readAt } = await opened();
+    session.user = null;
+    await nothingWritten(async () => {
+      expect(await save(null, null, NEW)).toEqual({ redirect: "/connexion?retour=/admin/chansons/nouvelle" });
+      expect(await save(songId, readAt, NEW)).toEqual({ redirect: `/connexion?retour=/admin/chansons/${songId}` });
+    });
+  });
+
+  it.each(["member", "moderator"] as const)("répond introuvable à un %s", async (globalRole) => {
+    const { readAt } = await opened();
+    await signIn((await insertUser({ globalRole })).id);
+    await nothingWritten(async () => {
+      expect(await save(null, null, NEW)).toEqual({ notFound: true });
+      expect(await save(songId, readAt, NEW)).toEqual({ notFound: true });
+    });
+  });
+
+  it("refuse un formulaire invalide", async () => {
+    await nothingWritten(async () => {
+      expect(await save(null, null, { ...NEW, lyrics: "" })).toEqual(refused("lyrics", "lyricsMissing"));
+    });
+  });
+
+  it("refuse une modification qui ne change rien", async () => {
+    const { readAt, values } = await opened();
+    await nothingWritten(async () => {
+      expect(await save(songId, readAt, values)).toEqual(refused("form", "unchanged"));
+    });
+  });
+
+  it("refuse une chanson inconnue, ou désignée par autre chose qu'un identifiant", async () => {
+    await nothingWritten(async () => {
+      for (const id of ["", "pas-un-uuid", randomUUID(), [songId] as unknown as string]) {
+        expect(await save(id, "", NEW)).toEqual(refused("form", "songMissing"));
+      }
+    });
+  });
+
+  it("refuse une chanson retirée", async () => {
+    const { readAt } = await opened();
+    await db.update(songs).set({ status: "removed" }).where(eq(songs.id, songId));
+    await nothingWritten(async () => {
+      expect(await save(songId, readAt, NEW)).toEqual(refused("form", "songRemoved"));
+    });
+  });
+
+  it("refuse tant que l'admin a une proposition en attente sur la chanson", async () => {
+    const { readAt } = await opened();
+    await insertRevision({ authorId: admin.id, songId });
+    await nothingWritten(async () => {
+      expect(await save(songId, readAt, NEW)).toEqual(refused("form", "pendingExists"));
+    });
+  });
+
+  it("refuse une lecture dépassée ou qui n'est pas une chaîne", async () => {
+    const { readAt, values } = await opened();
+    await nothingWritten(async () => {
+      for (const stale of ["2020-01-01 00:00:00+00", null, [readAt] as unknown as string]) {
+        expect(await save(songId, stale, { ...values, titleLatin: "Autre" })).toEqual(refused("form", "changedMeanwhile"));
+      }
+    });
+  });
+});
+
+describe("saveSongAction : publication", () => {
+  it("ajoute une chanson et mène à sa fiche, sans trace au journal", async () => {
+    const result = await save(null, null, NEW);
+    const [revision] = await db.select().from(songRevisions);
+    expect(revision).toMatchObject({ status: "approved", authorId: admin.id, reviewerId: admin.id });
+    expect(result).toEqual({ redirect: `/admin/chansons/${revision.publishedSongId}?statut=created` });
+    expect(await db.select().from(adminEvents)).toEqual([]);
+  });
+
+  it("modifie une chanson et revient à sa fiche", async () => {
+    const { readAt, values } = await opened();
+    expect(await save(songId, readAt, { ...values, titleLatin: "Sidi Mansour (live)" })).toEqual({
+      redirect: `/admin/chansons/${songId}?statut=saved`,
+    });
+    expect(await getAdminSong(db, songId)).toMatchObject({ titleLatin: "Sidi Mansour (live)" });
+  });
+
+  it("n'applique pas la limite de propositions du jour", async () => {
+    for (let n = 0; n <= REVISION_LIMIT.limit; n += 1) {
+      expect(await save(null, null, { ...NEW, titleLatin: `Chanson ${n}` })).toHaveProperty("redirect");
+    }
+    expect(await db.select().from(songRevisions)).toHaveLength(REVISION_LIMIT.limit + 1);
+  });
+});

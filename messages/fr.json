@@ -856,6 +856,8 @@
       "unchanged": "Vous n'avez rien modifié. Corrigez au moins un champ avant d'envoyer.",
       "pendingExists": "Vous avez déjà une correction en attente pour cette chanson.",
       "songMissing": "Cette chanson est introuvable ou a été retirée.",
+      "songRemoved": "Cette chanson est retirée : rétablissez-la avant de la modifier.",
+      "changedMeanwhile": "La chanson a changé depuis l'ouverture de ce formulaire : rien n'a été enregistré. Copiez votre saisie si besoin, puis rechargez la page.",
       "emailNotVerified": "Votre adresse e-mail n'est pas vérifiée. Connectez-vous avec le lien reçu par e-mail pour proposer une chanson.",
       "tooMany": "Vous avez atteint la limite de {max} propositions par jour. Réessayez demain."
     }
@@ -948,6 +950,24 @@
       "songs": "Chansons"
     },
     "songs": {
+      "add": "Ajouter une chanson",
+      "form": {
+        "publish": "Publier la chanson",
+        "save": "Enregistrer et publier",
+        "afterSubmit": "La chanson est publiée dès l'enregistrement, sans relecture."
+      },
+      "edit": {
+        "title": "Modifier la chanson",
+        "seeSong": "Voir la chanson",
+        "pendingTitle": "Vous avez une proposition en attente sur cette chanson",
+        "pendingBody": "Relisez-la avant de modifier la chanson.",
+        "pendingAction": "Voir la proposition",
+        "removedTitle": "Cette chanson est retirée"
+      },
+      "done": {
+        "saved": "Chanson enregistrée et publiée.",
+        "created": "Chanson publiée."
+      },
       "filters": {
         "label": "Filtrer les chansons",
         "search": "Titre ou artiste",

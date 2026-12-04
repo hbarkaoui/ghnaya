@@ -100,9 +100,14 @@ export async function getRevision(id: string): Promise<Revision | null> {
 
 /** L'auteur a déjà une correction de cette chanson en attente (spec §8.3 : une seule à la fois). */
 export async function hasPendingRevision(authorId: string, songId: string): Promise<boolean> {
-  const res = await db.execute(sql`
-    SELECT 1 FROM song_revisions WHERE author_id = ${authorId} AND song_id = ${songId} AND status = 'pending'`);
-  return res.rows.length > 0;
+  return (await pendingRevisionIdOf(authorId, songId)) !== null;
+}
+
+/** La correction de cette chanson que l'auteur a en attente, s'il en a une. */
+export async function pendingRevisionIdOf(authorId: string, songId: string): Promise<string | null> {
+  const res = await db.execute<{ id: string }>(sql`
+    SELECT id FROM song_revisions WHERE author_id = ${authorId} AND song_id = ${songId} AND status = 'pending'`);
+  return res.rows[0]?.id ?? null;
 }
 
 /** Propositions en attente de l'auteur : la pastille de Mes contributions sur la page Moi. */

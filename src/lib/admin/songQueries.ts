@@ -3,11 +3,12 @@
 import "server-only";
 import { eq, sql, type SQL } from "drizzle-orm";
 import { ARTISTS_OF } from "@/lib/catalog/queries";
-import type { Db } from "@/lib/db/client";
+import type { Db, Executor } from "@/lib/db/client";
 import { artists } from "@/lib/db/schema";
+import { isUuid } from "@/lib/db/uuid";
 import { MIN_SIGNIFICANT, prepareQuery, WORD_SIMILARITY_THRESHOLD } from "@/lib/search/query";
 import { searchClauses } from "@/lib/search/searchSongs";
-import type { ArtistRef, Dialect, SongSource } from "@/types/catalog";
+import type { ArtistRef, Dialect, Song, SongSource, TranslitStatus } from "@/types/catalog";
 import { ADMIN_PAGE_SIZE } from "./events";
 import type { AdminSongFilters } from "./songFilters";
 
@@ -103,5 +104,50 @@ export async function listAdminSongs(
     lastPage: Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE)),
     tooShort: false,
     artist,
+  };
+}
+
+export interface AdminSong extends Song {
+  status: "published" | "removed";
+  removedReason: string | null;
+  updatedAt: string; // updated_at::text, comparé tel quel (précision de PostgreSQL)
+}
+
+/** Une chanson, retirée comprise. Nul : identifiant mal formé ou inconnu. */
+export async function getAdminSong(db: Executor, id: string): Promise<AdminSong | null> {
+  if (typeof id !== "string" || !isUuid(id)) return null;
+  const res = await db.execute<{
+    id: string;
+    title_ar: string | null;
+    title_latin: string | null;
+    lyrics: string;
+    lyrics_translit: string | null;
+    translit_status: TranslitStatus;
+    dialect: Dialect;
+    source: SongSource;
+    status: "published" | "removed";
+    removed_reason: string | null;
+    updated_at: string;
+    artists: ArtistRef[];
+  }>(sql`
+    SELECT s.id, s.title_ar, s.title_latin, s.lyrics, s.lyrics_translit, s.translit_status, s.dialect, s.source,
+      s.status, s.removed_reason, s.updated_at::text AS updated_at, ${ARTISTS_OF("s")} AS artists
+    FROM songs s
+    WHERE s.id = ${id}`);
+  const r = res.rows[0];
+  if (!r) return null;
+  return {
+    id: r.id,
+    titleAr: r.title_ar,
+    titleLatin: r.title_latin,
+    lyrics: r.lyrics,
+    lyricsTranslit: r.lyrics_translit,
+    translitStatus: r.translit_status,
+    dialect: r.dialect,
+    source: r.source,
+    artists: r.artists,
+    status: r.status,
+    removedReason: r.removed_reason,
+    updatedAt: r.updated_at,
   };
 }
