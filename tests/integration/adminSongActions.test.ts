@@ -1,9 +1,14 @@
-// Dashboard d'admin, lot 2 : l'action « publier une chanson » (spec 2026-12-04 § 5.2 ; le serveur refuse).
+// Dashboard d'admin, lot 2 : les actions « publier », « retirer » et « rétablir une chanson » (spec 2026-12-04
+// § 5.2 et § 5.3 ; le serveur refuse).
 import { randomUUID } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { createTranslator } from "next-intl";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import fr from "../../messages/fr.json";
+import type { AdminFormState } from "@/app/actions/admin";
 import { getAdminSong } from "@/lib/admin/songQueries";
 import { artistCandidates } from "@/lib/catalog/artistSuggestions";
 import { upsertArtist } from "@/lib/catalog/artists";
@@ -12,12 +17,26 @@ import { toCurrentUser, type CurrentUser } from "@/lib/auth/types";
 import { formValuesFromSong, type ContributionFormValues } from "@/lib/contribution/correction";
 import { db } from "@/lib/db/client";
 import { adminEvents, artists, songArtists, songRevisions, songs, users } from "@/lib/db/schema";
+import { readOutbox } from "@/lib/mail/transport";
 import { REVISION_LIMIT } from "@/lib/moderation/limits";
+import { NOTE_MAX } from "@/lib/moderation/review";
 import { seedFixtures } from "../fixtures/seed";
 import { insertRevision, insertUser } from "./factories";
 import { resetDb } from "./helpers";
 
 const session = vi.hoisted(() => ({ user: null as CurrentUser | null }));
+/** Vrai : la préparation des e-mails aux contributeurs lève, avant tout envoi. */
+const notice = vi.hoisted(() => ({ throws: false }));
+
+vi.mock("@/lib/moderation/removalNotice", async (original) => {
+  const real = await original<typeof import("@/lib/moderation/removalNotice")>();
+  return {
+    notifySongRemoved: async (...args: Parameters<typeof real.notifySongRemoved>) => {
+      if (notice.throws) throw new Error("base indisponible");
+      return real.notifySongRemoved(...args);
+    },
+  };
+});
 
 vi.mock("@/lib/session", () => ({ getCurrentUser: async () => session.user }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), refresh: vi.fn() }));
@@ -50,7 +69,7 @@ vi.mock("next-intl/server", () => ({
   getLocale: async () => "fr",
 }));
 
-const { saveSongAction } = await import("@/app/actions/adminSongs");
+const { removeSongAction, restoreSongAdminAction, saveSongAction } = await import("@/app/actions/adminSongs");
 
 const INITIAL = { errors: {}, attempt: 0 };
 const NEW: ContributionFormValues = {
@@ -239,5 +258,140 @@ describe("saveSongAction : artistes homonymes", () => {
     await nothingWritten(async () => {
       expect(await save(songId, readAt, values)).toEqual(refused("form", "unchanged"));
     });
+  });
+});
+
+describe("retirer et rétablir", () => {
+  const REASON = "Retrait demandé par les ayants droit.";
+  const ACTION_INITIAL: AdminFormState = { error: null, done: null, reauth: false, attempt: 0 };
+  let dir: string;
+  let outbox = 0;
+  let contributor: { id: string; email: string };
+
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), "ghnaya-admin-songs-"));
+    process.env.MAIL_TRANSPORT = "outbox";
+  });
+  afterAll(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+  /** Une boîte vide : « rien n'est parti » se lit sûrement. */
+  const emptyOutbox = () => {
+    process.env.OUTBOX_DIR = join(dir, String((outbox += 1)));
+  };
+  beforeEach(async () => {
+    emptyOutbox();
+    notice.throws = false;
+    contributor = await insertUser({ name: "Leïla" });
+    const revisionId = await insertRevision({ authorId: contributor.id, songId });
+    await db
+      .update(songRevisions)
+      .set({ status: "approved", publishedSongId: songId, reviewedAt: new Date() })
+      .where(eq(songRevisions.id, revisionId));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  type Action = (songId: string, previous: AdminFormState, formData: FormData) => Promise<AdminFormState>;
+  async function run(action: Action, id: string, fields: Record<string, string> = {}) {
+    const data = new FormData();
+    for (const [name, value] of Object.entries(fields)) data.set(name, value);
+    try {
+      return { state: await action(id, ACTION_INITIAL, data) };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message === "NOT_FOUND") return { notFound: true };
+      const match = /^REDIRECT (.+)$/.exec(message);
+      if (!match) throw error;
+      return { redirect: match[1] };
+    }
+  }
+  const remove = (reason = REASON) => run(removeSongAction, songId, { reason });
+  const restore = () => run(restoreSongAdminAction, songId);
+  const done = (message: string) => ({ state: { error: null, done: message, reauth: false, attempt: 1 } });
+  const error = (message: string) => ({ state: { error: message, done: null, reauth: false, attempt: 1 } });
+  const songRow = async () => (await db.select().from(songs).where(eq(songs.id, songId)))[0];
+
+  async function untouched(attempt: () => Promise<void>) {
+    const before = [await songRow(), await db.select().from(adminEvents)];
+    await attempt();
+    expect([await songRow(), await db.select().from(adminEvents)]).toEqual(before);
+    expect(await readOutbox(contributor.email)).toBeNull();
+  }
+
+  describe.each([
+    ["removeSongAction", removeSongAction],
+    ["restoreSongAdminAction", restoreSongAdminAction],
+  ] as const)("%s : refus", (_, action) => {
+    it("renvoie un visiteur à la connexion", async () => {
+      session.user = null;
+      await untouched(async () => {
+        expect(await run(action, songId, { reason: REASON })).toEqual({
+          redirect: `/connexion?retour=/admin/chansons/${songId}`,
+        });
+      });
+    });
+
+    it.each(["member", "moderator"] as const)("répond introuvable à un %s", async (globalRole) => {
+      await signIn((await insertUser({ globalRole })).id);
+      await untouched(async () => {
+        expect(await run(action, songId, { reason: REASON })).toEqual({ notFound: true });
+      });
+    });
+
+    it("répond introuvable pour un identifiant mal formé, inconnu ou qui n'est pas une chaîne", async () => {
+      await untouched(async () => {
+        for (const id of ["pas-un-uuid", randomUUID(), [songId] as unknown as string]) {
+          expect(await run(action, id, { reason: REASON })).toEqual({ notFound: true });
+        }
+      });
+    });
+  });
+
+  it("refuse un motif absent, vide ou trop long", async () => {
+    await untouched(async () => {
+      expect(await run(removeSongAction, songId)).toEqual(error("errors.reasonRequired"));
+      expect(await remove(" \r\n \n")).toEqual(error("errors.reasonRequired"));
+      expect(await remove("x".repeat(NOTE_MAX + 1))).toEqual(error("reasonTooLong"));
+    });
+  });
+
+  it("retire avec le motif nettoyé et prévient le contributeur une seule fois", async () => {
+    expect(await remove(`\n${REASON}  \r\n`)).toEqual(done("done.removed"));
+    expect(await songRow()).toMatchObject({ status: "removed", removedReason: REASON });
+    expect((await readOutbox(contributor.email))?.text).toContain(REASON);
+
+    emptyOutbox();
+    expect(await remove()).toEqual(error("errors.alreadyRemoved"));
+    expect(await readOutbox(contributor.email)).toBeNull();
+    expect(await db.select().from(adminEvents)).toHaveLength(1);
+  });
+
+  it("retire la chanson même quand l'e-mail ne part pas, et le dit", async () => {
+    // Un dossier d'envoi impossible à créer : chaque e-mail échoue.
+    const file = join(dir, "occupe");
+    await writeFile(file, "");
+    process.env.OUTBOX_DIR = join(file, "boite");
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await remove()).toEqual(done("done.removed done.mailFailed"));
+    expect((await songRow()).status).toBe("removed");
+    expect(logged).toHaveBeenCalledWith(JSON.stringify({ event: "removal_notice_failed", songId, failed: 1 }));
+  });
+
+  it("compte comme un échec une préparation des e-mails qui lève", async () => {
+    notice.throws = true;
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await remove()).toEqual(done("done.removed done.mailFailed"));
+    expect((await songRow()).status).toBe("removed");
+    expect(logged).toHaveBeenCalledWith(JSON.stringify({ event: "removal_notice_failed", songId }));
+  });
+
+  it("rétablit une chanson retirée, une seule fois", async () => {
+    await remove();
+    expect(await restore()).toEqual(done("done.restored"));
+    expect(await songRow()).toMatchObject({ status: "published", importLocked: true });
+    expect(await restore()).toEqual(error("errors.notRemoved"));
+    expect(await db.select().from(adminEvents)).toHaveLength(2);
   });
 });

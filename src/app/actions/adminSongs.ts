@@ -1,17 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import type { Actor } from "@/lib/admin/events";
 import { requireAdmin } from "@/lib/admin/gate";
 import { getAdminSong } from "@/lib/admin/songQueries";
-import { publishSong } from "@/lib/admin/songs";
+import { publishSong, removeSong, restoreSongByAdmin } from "@/lib/admin/songs";
 import { artistCandidates } from "@/lib/catalog/artistSuggestions";
 import { resolveArtists } from "@/lib/contribution/artists";
 import { isSameAsSong } from "@/lib/contribution/correction";
 import { translateErrors } from "@/lib/contribution/translateErrors";
-import { proposalInputFromFormData, validateProposal, type ProposalErrors } from "@/lib/contribution/validate";
+import { normalizeMultiline, proposalInputFromFormData, validateProposal, type ProposalErrors } from "@/lib/contribution/validate";
 import { db } from "@/lib/db/client";
 import { pendingRevisionIdOf } from "@/lib/moderation/queries";
+import { notifySongRemoved } from "@/lib/moderation/removalNotice";
+import { NOTE_MAX } from "@/lib/moderation/review";
+import type { AdminFormState } from "./admin";
 import type { ContributeState } from "./contribute";
 
 /**
@@ -55,4 +60,57 @@ export async function saveSongAction(
   if (!published.ok) return fail({ form: { code: published.error } });
   revalidatePath("/", "layout");
   redirect(`/admin/chansons/${published.songId}?statut=${song ? "saved" : "created"}`);
+}
+
+/** Le droit, puis la chanson, avant de lire le formulaire. Pas de connexion récente exigée pour les chansons. */
+async function openSong(songId: string, previous: AdminFormState) {
+  const admin = await requireAdmin(`/admin/chansons/${songId}`);
+  const song = await getAdminSong(db, songId);
+  if (!song) notFound();
+  const actor: Actor = { via: "dashboard", actorId: admin.id };
+  const state: AdminFormState = { error: null, done: null, reauth: false, attempt: (Number(previous?.attempt) || 0) + 1 };
+  return { actor, songId: song.id, state };
+}
+
+/** Un envoi raté n'annule pas le retrait : faux, et l'écran le dit. */
+async function notifyContributors(songId: string, reason: string): Promise<boolean> {
+  try {
+    return (await notifySongRemoved(db, { songId, reason })).failed === 0;
+  } catch {
+    console.error(JSON.stringify({ event: "removal_notice_failed", songId }));
+    return false;
+  }
+}
+
+/** Retire la chanson (spec 2026-12-04 § 5.3) : le motif est envoyé à ses contributeurs. */
+export async function removeSongAction(songId: string, previous: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const { actor, songId: id, state } = await openSong(songId, previous);
+  const t = await getTranslations("admin.songs");
+  const raw = formData.get("reason");
+  const reason = typeof raw === "string" ? normalizeMultiline(raw).trim() : "";
+  if (!reason) return { ...state, error: t("errors.reasonRequired") };
+  if (reason.length > NOTE_MAX) {
+    const tAdmin = await getTranslations("admin.errors");
+    return { ...state, error: tAdmin("reasonTooLong", { max: String(NOTE_MAX) }) };
+  }
+  const result = await removeSong(db, actor, id, reason);
+  if (result === "notFound") notFound();
+  if (result === "notPublished") return { ...state, error: t("errors.alreadyRemoved") };
+  revalidatePath("/", "layout");
+  const mailed = await notifyContributors(id, reason);
+  return { ...state, done: mailed ? t("done.removed") : `${t("done.removed")} ${t("done.mailFailed")}` };
+}
+
+// `useActionState` passe aussi le formulaire, sans champ à lire ici.
+export async function restoreSongAdminAction(
+  songId: string,
+  previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  void formData;
+  const { actor, songId: id, state } = await openSong(songId, previous);
+  const t = await getTranslations("admin.songs");
+  if ((await restoreSongByAdmin(db, actor, id)) === "notRemoved") return { ...state, error: t("errors.notRemoved") };
+  revalidatePath("/", "layout");
+  return { ...state, done: t("done.restored") };
 }

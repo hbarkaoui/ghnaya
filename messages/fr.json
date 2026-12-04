@@ -966,7 +966,23 @@
       },
       "done": {
         "saved": "Chanson enregistrée et publiée.",
-        "created": "Chanson publiée."
+        "created": "Chanson publiée.",
+        "removed": "Chanson retirée.",
+        "restored": "Chanson rétablie.",
+        "mailFailed": "Certains e-mails aux contributeurs ne sont pas partis."
+      },
+      "removal": {
+        "title": "Retrait",
+        "reason": "Motif",
+        "reasonHint": "Obligatoire : il est envoyé aux contributeurs de la chanson.",
+        "remove": "Retirer la chanson",
+        "restoreBody": "La chanson sera de nouveau publiée. Elle reste protégée des imports.",
+        "restore": "Rétablir la chanson"
+      },
+      "errors": {
+        "reasonRequired": "Écrivez un motif : il est envoyé aux contributeurs de la chanson.",
+        "alreadyRemoved": "Cette chanson est déjà retirée.",
+        "notRemoved": "Cette chanson n'est pas retirée."
       },
       "filters": {
         "label": "Filtrer les chansons",

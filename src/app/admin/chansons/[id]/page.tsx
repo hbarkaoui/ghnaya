@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { SongRemoval } from "@/components/admin/SongRemoval";
 import { SongState } from "@/components/admin/SongTable";
 import { ContributionForm } from "@/components/contribute/ContributionForm";
 import { SongTitles } from "@/components/moderation/parts";
@@ -17,6 +18,7 @@ import { getAdminSong } from "@/lib/admin/songQueries";
 import { formValuesFromSong } from "@/lib/contribution/correction";
 import { db } from "@/lib/db/client";
 import { pendingRevisionIdOf } from "@/lib/moderation/queries";
+import { NOTE_MAX } from "@/lib/moderation/review";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.songs.edit");
@@ -24,8 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Fiche d'une chanson (spec 2026-12-04 § 5.2) : son identité, puis le formulaire de modification. Pas de
- * formulaire pour une chanson retirée, ni tant que l'admin a une proposition en attente sur elle. Réservé aux admins.
+ * Fiche d'une chanson (spec 2026-12-04 § 5.2 et § 5.3) : son identité, le formulaire de modification, puis le retrait
+ * ou le rétablissement. Pas de formulaire de modification pour une chanson retirée, ni tant que l'admin a une
+ * proposition en attente sur elle. Réservé aux admins.
  */
 export default async function AdminSongPage({ params, searchParams }: PageProps<"/admin/chansons/[id]">) {
   const { id } = await params;
@@ -104,6 +107,11 @@ export default async function AdminSongPage({ params, searchParams }: PageProps<
               admin={{ readAt: song.updatedAt }}
             />
           )}
+        </div>
+
+        {/* Hors du bloc qui change et sans `key` : le message du résultat reste après le retrait ou le rétablissement. */}
+        <div className="mt-6">
+          <SongRemoval songId={song.id} removed={!published} reasonMax={NOTE_MAX} />
         </div>
       </PageMain>
     </>

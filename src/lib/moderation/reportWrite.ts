@@ -1,6 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
-import type { Db } from "@/lib/db/client";
+import type { Db, Executor } from "@/lib/db/client";
 import { reports } from "@/lib/db/schema";
 import { statusAfter } from "@/lib/moderation/review";
 import type { ReportReason, ReportStatus } from "@/types/report";
@@ -70,7 +70,7 @@ export function resolveReport(
 }
 
 /** Annule un retrait doux (spec §9, « Réversibilité ») : la chanson est de nouveau publiée, son motif effacé. */
-export async function restoreSong(db: Db, songId: string): Promise<"restored" | "notRemoved"> {
+export async function restoreSong(db: Executor, songId: string): Promise<"restored" | "notRemoved"> {
   const res = await db.execute(sql`
     UPDATE songs SET status = 'published', removed_reason = NULL, removed_by_bulk = false, updated_at = now()
     WHERE id = ${songId} AND status = 'removed'

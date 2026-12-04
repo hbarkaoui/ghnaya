@@ -1,10 +1,12 @@
-// Écritures des chansons depuis `/admin/chansons` (spec 2026-12-04 § 5.2). L'appelant (Server Action) a vérifié
-// le droit (`requireAdmin`) et le formulaire (`validateProposal`).
+// Écritures des chansons depuis `/admin/chansons` (spec 2026-12-04 § 5.2 et § 5.3). L'appelant (Server Action) a
+// vérifié le droit (`requireAdmin`) et les entrées (`validateProposal`, motif).
 import "server-only";
 import { sql, TransactionRollbackError } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
+import { restoreSong } from "@/lib/moderation/reportWrite";
 import { approveRevision, createRevision } from "@/lib/moderation/revisionWrite";
 import type { ProposalPayload } from "@/types/proposal";
+import { type Actor, logAdminEvent } from "./events";
 
 export type PublishResult =
   | { ok: true; songId: string }
@@ -41,4 +43,40 @@ export async function publishSong(
     if (error instanceof TransactionRollbackError) return { ok: false, error: "pendingExists" };
     throw error;
   }
+}
+
+/**
+ * Retrait doux, protégé des imports et hors du rétablissement en masse, tracé au journal dans la même
+ * transaction. Les signalements ouverts restent à traiter.
+ */
+export function removeSong(
+  db: Db,
+  actor: Actor,
+  songId: string,
+  reason: string,
+): Promise<"removed" | "notPublished" | "notFound"> {
+  return db.transaction(async (tx) => {
+    const updated = await tx.execute(sql`
+      UPDATE songs SET status = 'removed', removed_reason = ${reason}, removed_by_bulk = false, import_locked = true,
+        updated_at = now()
+      WHERE id = ${songId} AND status = 'published'
+      RETURNING id`);
+    if (updated.rows.length === 0) {
+      const found = await tx.execute(sql`SELECT 1 FROM songs WHERE id = ${songId}`);
+      return found.rows.length > 0 ? "notPublished" : "notFound";
+    }
+    await logAdminEvent(tx, actor, { action: "songs_removed", targetType: "song", targetId: songId, details: { reason } });
+    return "removed";
+  });
+}
+
+/** Annule un retrait (le verrou d'import reste posé), tracé au journal dans la même transaction. */
+export function restoreSongByAdmin(db: Db, actor: Actor, songId: string): Promise<"restored" | "notRemoved"> {
+  return db.transaction(async (tx) => {
+    const result = await restoreSong(tx, songId);
+    if (result === "restored") {
+      await logAdminEvent(tx, actor, { action: "songs_restored", targetType: "song", targetId: songId, details: {} });
+    }
+    return result;
+  });
 }
