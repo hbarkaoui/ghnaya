@@ -947,7 +947,8 @@
       "label": "Sections de l'administration",
       "users": "Comptes",
       "journal": "Journal",
-      "songs": "Chansons"
+      "songs": "Chansons",
+      "artists": "Artistes"
     },
     "songs": {
       "add": "Ajouter une chanson",
@@ -1050,6 +1051,36 @@
         "title": "Aucune chanson",
         "body": "Aucune chanson ne correspond à ces filtres.",
         "action": "Effacer les filtres"
+      }
+    },
+    "artists": {
+      "search": {
+        "label": "Filtrer les artistes",
+        "field": "Nom ou alias",
+        "submit": "Filtrer"
+      },
+      "count": "{count, plural, one {{n} artiste} other {{n} artistes}}",
+      "columns": {
+        "nameAr": "Nom arabe",
+        "nameLatin": "Nom latin",
+        "aliases": "Alias",
+        "songs": "Chansons"
+      },
+      "aliasCount": "{count, plural, =0 {Aucun alias} one {{n} alias} other {{n} alias}}",
+      "songCount": "{count, plural, =0 {Aucune chanson} one {{n} chanson} other {{n} chansons}}",
+      "empty": {
+        "title": "Aucun artiste",
+        "body": "Aucun artiste ne répond à cette recherche.",
+        "action": "Effacer la recherche"
+      },
+      "page": {
+        "aliases": "Alias",
+        "fromMerge": "Issu d'une fusion",
+        "songs": "Chansons",
+        "seeSongs": "Voir ses chansons",
+        "publicPage": "Voir la page publique",
+        "duplicates": "Doublons probables",
+        "duplicatesHint": "Retirez à la main la version en trop."
       }
     },
     "users": {

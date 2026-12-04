@@ -22,7 +22,7 @@ const contains = (column: "search_ar" | "search_latin" | "search_key", value: st
   sql`${sql.raw(column)} LIKE ${`%${value}%`}`;
 
 /** Conditions qui retrouvent un nom dans l'une ou l'autre écriture ; la clé de consonnes rapproche l'arabizi de l'arabe. */
-function matches(name: string, withKey: boolean): SQL[] {
+export function matches(name: string, withKey: boolean): SQL[] {
   const script = detectScript(name);
   const clauses: SQL[] = [];
   const ar = script !== "latin" ? normalizeArabic(name) : "";
