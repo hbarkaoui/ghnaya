@@ -8,7 +8,7 @@ import { artistIdentityKey } from "@/lib/catalog/artists";
 import { artistSearchColumns } from "@/lib/catalog/searchColumns";
 import { computeSongIndex, SONG_INDEX_COLUMNS, type SongIndexRow } from "@/lib/catalog/songIndex";
 import type { Db, Tx } from "@/lib/db/client";
-import { artistRedirects, artists, songRevisions } from "@/lib/db/schema";
+import { artistRedirects, artists, songArtists, songRevisions } from "@/lib/db/schema";
 import { inList } from "@/lib/db/sqlList";
 import { isUuid } from "@/lib/db/uuid";
 import { ARTIST_NAME_MAX_LENGTH } from "@/lib/contribution/validate";
@@ -62,13 +62,31 @@ async function writeArtist(
     .where(eq(artists.id, artist.id));
 }
 
-/** Verrouille, par identifiant croissant, toutes les chansons qui citent l'un des artistes, retirées comprises. */
-async function lockSongsOf(tx: Tx, ...artistIds: string[]): Promise<string[]> {
+/**
+ * Verrouille, par identifiant croissant, les chansons qui citent l'un des artistes, retirées comprises. Avec
+ * `keyOwner` (clé d'identité qui change), aussi celles, hors contributions, qui ne le citent plus mais dont la clé de
+ * dédoublonnage en dérive encore : sans elles, l'import sous l'ancien nom les créerait en double ou échouerait.
+ */
+async function lockSongs(tx: Tx, artistIds: string[], keyOwner?: string): Promise<string[]> {
+  const derived =
+    keyOwner === undefined
+      ? sql``
+      : sql`OR (s.source <> 'contribution' AND starts_with(s.dedupe_key, ${`${keyOwner}|`}))`;
   const res = await tx.execute<{ id: string }>(sql`
     SELECT s.id FROM songs s
-    WHERE s.id IN (SELECT song_id FROM song_artists WHERE artist_id IN (${inList(artistIds)}))
+    WHERE s.id IN (SELECT song_id FROM song_artists WHERE artist_id IN (${inList(artistIds)})) ${derived}
     ORDER BY s.id FOR UPDATE`);
   return res.rows.map((row) => row.id);
+}
+
+/** Les chansons qui citent l'artiste, par identifiant croissant. */
+async function songsCiting(tx: Tx, artistId: string): Promise<string[]> {
+  const rows = await tx
+    .select({ id: songArtists.songId })
+    .from(songArtists)
+    .where(eq(songArtists.artistId, artistId))
+    .orderBy(songArtists.songId);
+  return rows.map((row) => row.id);
 }
 
 /**
@@ -141,13 +159,15 @@ export function renameArtist(db: Db, actor: Actor, artistId: string, names: Arti
       if (key !== identityKey) await addRedirect(tx, key, artist.id, null);
     }
 
-    const songIds = await lockSongsOf(tx, artist.id);
-    const collisions = await refreshSongs(tx, songIds, { from: artist.identityKey, to: identityKey });
+    const rekey = { from: artist.identityKey, to: identityKey };
+    const toRefresh = await lockSongs(tx, [artist.id], rekey.from === rekey.to ? undefined : rekey.from);
+    const count = (await songsCiting(tx, artist.id)).length;
+    const collisions = await refreshSongs(tx, toRefresh, rekey);
     await logAdminEvent(tx, actor, {
       action: "artist_renamed",
       targetType: "artist",
       targetId: artist.id,
-      details: { before, after, count: songIds.length, collisions },
+      details: { before, after, count, collisions },
     });
     return { ok: true, collisions };
   });
@@ -162,7 +182,7 @@ async function saveAliases(
   event: { action: "artist_alias_added" | "artist_alias_removed"; alias: string },
 ): Promise<void> {
   await writeArtist(tx, artist, { aliases });
-  await refreshSongs(tx, await lockSongsOf(tx, artist.id));
+  await refreshSongs(tx, await lockSongs(tx, [artist.id]));
   await logAdminEvent(tx, actor, {
     action: event.action,
     targetType: "artist",
@@ -248,13 +268,10 @@ export function mergeArtists(db: Db, actor: Actor, input: { keepId: string; merg
     const merged = locked.get(mergedId);
     if (!keep || !merged) return { ok: false, error: "notFound" };
 
-    // Les chansons avant leurs lignes `song_artists`, comme l'import. Celles des deux artistes : toutes sont
-    // recalculées, mais seules celles qui citaient l'absorbé comptent comme déplacées.
-    const cited = await lockSongsOf(tx, keep.id, merged.id);
-    const moved = await tx.execute<{ id: string }>(
-      sql`SELECT song_id AS id FROM song_artists WHERE artist_id = ${merged.id} ORDER BY song_id`,
-    );
-    const songIds = moved.rows.map((row) => row.id);
+    // Les chansons avant leurs lignes `song_artists`, comme l'import. Toutes celles verrouillées sont recalculées,
+    // mais seules celles qui citaient l'absorbé comptent comme déplacées.
+    const toRefresh = await lockSongs(tx, [keep.id, merged.id], merged.identityKey);
+    const songIds = await songsCiting(tx, merged.id);
     // Une chanson qui cite les deux : la ligne gardée prend le meilleur rôle et la première place.
     await tx.execute(sql`
       UPDATE song_artists k SET role = CASE WHEN m.role = 'main' THEN m.role ELSE k.role END,
@@ -284,7 +301,7 @@ export function mergeArtists(db: Db, actor: Actor, input: { keepId: string; merg
       await addRedirect(tx, key, keep.id, merged.id);
     }
 
-    const collisions = await refreshSongs(tx, cited, { from: merged.identityKey, to: keep.identityKey });
+    const collisions = await refreshSongs(tx, toRefresh, { from: merged.identityKey, to: keep.identityKey });
     await logAdminEvent(tx, actor, {
       action: "artists_merged",
       targetType: "artist",
