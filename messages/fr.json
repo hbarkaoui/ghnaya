@@ -44,6 +44,11 @@
     "me": "Moi",
     "back": "Retour"
   },
+  "visitor": {
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "footerLabel": "Réglages et informations"
+  },
   "locale": {
     "label": "Langue de l'interface",
     "fr": "Français",
@@ -60,9 +65,6 @@
     "noClubBodyAnimator": "Créez votre club, ou rejoignez-en un avec un lien d'invitation.",
     "createClub": "Créer un club",
     "joinClub": "Rejoindre avec un lien",
-    "visitorInviteTitle": "Votre club utilise Ghnaya ?",
-    "visitorInviteBody": "Connectez-vous pour retrouver ses playlists et les lire en séance.",
-    "signIn": "Se connecter",
       "otherSessions": "Autres séances",
       "sing": "Chanter",
       "program": "Voir la playlist",
@@ -76,11 +78,41 @@
       "tomorrow": "Demain · {time}",
       "weekday": "{day} · {time}",
       "haveInvite": "J'ai un lien d'invitation",
-      "visitorTitle": "Les paroles pour chanter ensemble",
-      "visitorSearch": "Cherchez en arabe ou en arabizi",
-      "promise1": "Trouvez une chanson, même écrite en arabizi ou sans voyelles.",
-      "promise2": "Votre club prépare la séance, vous l'ouvrez en un toucher.",
-      "promise3": "Les paroles en grand, avec le latin si vous ne lisez pas l'arabe."
+      "visitorTitle": "Les paroles pour chanter ensemble"
+  },
+  "landing": {
+    "metaTitle": "Ghnaya · Paroles de chansons arabes et tunisiennes",
+    "heroBody": "Trouvez une chanson en arabe ou en arabizi, préparez vos playlists, chantez en plein écran.",
+    "search": "Chercher une chanson",
+    "find": {
+      "title": "Écrivez-la comme vous la dites",
+      "body": "La recherche comprend l'arabe, l'arabizi et l'arabe sans voyelles."
+    },
+    "sing": {
+      "title": "De grandes lettres, rien autour",
+      "body": "L'écran reste allumé, vous réglez la taille du texte, et vous pouvez afficher les paroles en lettres latines."
+    },
+    "gather": {
+      "title": "Vos playlists, et celles de votre club",
+      "body": "Préparez votre liste. Si votre club utilise Ghnaya, sa séance vous attend : un toucher, et vous chantez."
+    },
+    "devices": {
+      "title": "iPhone, Android, iPad, PC",
+      "body": "Dans le navigateur, rien à installer."
+    },
+    "project": {
+      "title": "Né pour les clubs de chant",
+      "body": "Fini les photocopies et les captures d'écran perdues dans WhatsApp : Ghnaya réunit les paroles arabes et tunisiennes au même endroit, et chacun peut proposer une chanson manquante.",
+      "invite": "Vous avez reçu un lien de club ? Ouvrez-le pour le rejoindre."
+    },
+    "alt": {
+      "reader": "iPhone : les paroles d'une chanson en plein écran",
+      "home": "Téléphone Android : l'accueil, avec la séance de ce soir",
+      "search": "Téléphone Android : les résultats d'une recherche en arabe",
+      "latin": "iPhone : les paroles en arabe, avec les lettres latines en dessous",
+      "playlist": "iPad : la playlist d'une séance de club",
+      "scene": "Ghnaya sur un PC, un iPad, un iPhone et un téléphone Android"
+    }
   },
   "search": {
     "title": "Chercher une chanson",
@@ -129,9 +161,6 @@
     "open": "Ouvrir {name}",
     "emptyAnimatorTitle": "Créez votre premier club",
     "emptyAnimatorBody": "Un club réunit vos membres autour des playlists de séance. Vous les inviterez ensuite avec un lien.",
-    "visitorTitle": "Retrouvez votre club",
-    "visitorBody": "Connectez-vous pour voir les playlists de votre club et les lire en séance.",
-    "signIn": "Se connecter",
     "noClub": {
       "title": "Rejoignez votre club",
       "body": "Pour rejoindre un club, il faut le lien d'invitation que partage son animateur, souvent par WhatsApp. Ouvrez ce lien sur ce téléphone, ou collez-le ici.",
@@ -258,8 +287,6 @@
     "privacy": "Politique de confidentialité",
     "terms": "Conditions d'utilisation",
     "signOut": "Se déconnecter",
-    "visitorTitle": "Connectez-vous à Ghnaya",
-    "visitorBody": "Retrouvez les playlists de votre club, vos playlists personnelles et vos propositions.",
     "accountDeleted": "Votre compte a été supprimé. Vos propositions restent dans Ghnaya, sans votre nom.",
     "appearance": "Apparence",
     "appearanceDiscoverTitle": "Nouvelle ambiance : Sidi Bou Saïd",
@@ -428,7 +455,6 @@
     "blockedBody": "{count, plural, one {Avant de supprimer votre compte, désignez un autre animateur ou supprimez le club.} other {Avant de supprimer votre compte, désignez un autre animateur dans chacun de ces clubs ou supprimez-les.}}",
     "designate": "Désigner un animateur",
     "deleteClub": "Supprimer le club",
-    "visitorBody": "Connectez-vous pour gérer votre compte.",
     "editName": "Modifier",
     "nameSave": "Enregistrer",
     "nameCancel": "Annuler",
@@ -547,8 +573,7 @@
     "intro": "Vos playlists personnelles. Elles ne sont visibles que par vous.",
     "emptyTitle": "Pas encore de playlist personnelle",
     "emptyBody": "Depuis une chanson, touchez « Ajouter à une playlist » pour créer la vôtre, ou copiez une playlist de votre club.",
-    "emptyAction": "Chercher une chanson",
-    "visitorBody": "Connectez-vous pour retrouver vos playlists."
+    "emptyAction": "Chercher une chanson"
   },
   "reader": {
     "close": "Fermer le lecteur",
@@ -728,6 +753,9 @@
     "metaTitle": "Connexion",
     "title": "Connectez-vous",
     "intro": "Retrouvez les séances de votre club, préparez vos playlists et proposez des chansons.",
+    "newMetaTitle": "Créer un compte",
+    "newTitle": "Créez votre compte",
+    "newIntro": "Préparez vos playlists, chantez en plein écran et rejoignez votre club.",
     "google": "Continuer avec <brand>Google</brand>",
     "googlePending": "Connexion à <brand>Google</brand>…",
     "or": "ou",

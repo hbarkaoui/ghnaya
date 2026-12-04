@@ -1,9 +1,12 @@
 import { Plus } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import type { Metadata, Viewport } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { JoinClubCard } from "@/components/home/JoinClubCard";
 import { NewTile, PlaylistRail, RAIL_MAX } from "@/components/home/PlaylistRail";
 import { SessionHero } from "@/components/home/SessionHero";
-import { VisitorHome } from "@/components/home/VisitorHome";
+import { LandingHome } from "@/components/landing/LandingHome";
+import { POSTER } from "@/components/landing/poster";
+import { shareSrc } from "@/components/landing/screens";
 import { SearchBar } from "@/components/search/SearchBar";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
@@ -14,16 +17,36 @@ import { clubPlaylistsOf, personalPlaylistsOf } from "@/lib/playlist/queries";
 import { featuredSession } from "@/lib/playlist/session";
 import { getCurrentUser } from "@/lib/session";
 
+/** Visiteur : titre, description et aperçu de partage de la présentation. Un membre garde le titre du site. */
+export async function generateMetadata(): Promise<Metadata> {
+  if (await getCurrentUser()) return {};
+  const [t, locale] = await Promise.all([getTranslations("landing"), getLocale()]);
+  const title = t("metaTitle");
+  const description = t("heroBody");
+  const images = [{ url: shareSrc(locale), width: 1200, height: 630, alt: t("alt.reader") }];
+  return {
+    title: { absolute: title },
+    description,
+    openGraph: { type: "website", siteName: "Ghnaya", url: "/", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
+
+/** Visiteur : barre d'état du téléphone au papier de l'affiche (spec § 10). Un membre garde celle du layout. */
+export async function generateViewport(): Promise<Viewport> {
+  return (await getCurrentUser()) ? {} : { themeColor: POSTER.paper };
+}
+
 /**
  * Accueil (spec § 5) : recherche, carte de la séance mise en avant (chanter en un toucher), rail « Autres séances »,
- * rail « Vos playlists ». Sans club : une invitation à la place de la carte. Visiteur : `VisitorHome`.
+ * rail « Vos playlists ». Sans club : une invitation à la place de la carte. Visiteur : `LandingHome`.
  */
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: PageProps<"/">) {
   const t = await getTranslations("home");
   const tClubs = await getTranslations("clubs.playlists");
   const user = await getCurrentUser();
 
-  if (!user) return <VisitorHome />;
+  if (!user) return <LandingHome accountDeleted={(await searchParams).compte === "supprime"} />;
 
   const [sessions, personal] = await Promise.all([clubPlaylistsOf(user.clubSlugs), personalPlaylistsOf(user.id)]);
 

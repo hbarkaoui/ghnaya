@@ -23,18 +23,21 @@ function legalLink(href: string) {
   };
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: PageProps<"/connexion">): Promise<Metadata> {
   const t = await getTranslations("signIn");
-  return { title: t("metaTitle"), robots: { index: false } };
+  const isNew = (await searchParams).nouveau === "1";
+  return { title: t(isNew ? "newMetaTitle" : "metaTitle"), robots: { index: false } };
 }
 
 /**
  * Connexion (IA) : Google, puis le lien magique par e-mail. Pas de « Créer un compte » séparé : le compte
- * est créé à la première connexion (spec, §4.1). `retour` n'est suivi que s'il est un chemin interne.
+ * est créé à la première connexion (spec, §4.1) ; `nouveau=1` change seulement les textes, pour une
+ * création de compte. `retour` n'est suivi que s'il est un chemin interne.
  * Déjà connecté : on revient directement à `retour`.
  */
 export default async function SignInPage({ searchParams }: PageProps<"/connexion">) {
-  const { retour: rawRetour, error } = await searchParams;
+  const { retour: rawRetour, error, nouveau } = await searchParams;
+  const isNew = nouveau === "1";
   const retour = safeReturnPath(rawRetour);
   const errorKey = signInErrorKey(error);
   if (await getCurrentUser()) redirect(retour);
@@ -43,8 +46,8 @@ export default async function SignInPage({ searchParams }: PageProps<"/connexion
   return (
     <SignInLayout backHref="/" backToHistory wordmark>
       <div className="mt-2 flex flex-col items-center gap-3 text-center">
-        <h1 className="font-display text-3xl font-semibold text-balance">{t("title")}</h1>
-        <p className="text-ink-2 text-pretty">{t("intro")}</p>
+        <h1 className="font-display text-3xl font-semibold text-balance">{t(isNew ? "newTitle" : "title")}</h1>
+        <p className="text-ink-2 text-pretty">{t(isNew ? "newIntro" : "intro")}</p>
       </div>
 
       <div className="mt-8 flex flex-col gap-6">
@@ -67,7 +70,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/connexion
         <MagicLinkForm retour={retour} />
       </div>
 
-      <p className="mt-8 text-center text-sm text-ink-2 text-pretty">{t("noAccount")}</p>
+      {isNew ? null : <p className="mt-8 text-center text-sm text-ink-2 text-pretty">{t("noAccount")}</p>}
       {/* Acceptation des conditions : le compte naît à la première connexion, la phrase est donc ici. */}
       <p className="mt-3 text-center text-sm text-ink-2 text-pretty">
         {t.rich("accept", {

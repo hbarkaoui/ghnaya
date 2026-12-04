@@ -53,20 +53,29 @@ export function LogoMark({ size = 32, variant = "gradient", title, className }: 
 }
 
 /**
- * Logo complet : le signe, puis le nom dans la langue de l'interface (spec § 3.6) : « ghnaya » en français,
- * « غناية » en arabe. Les deux noms sont dans le DOM ; le sens de <html> choisit lequel s'affiche, ce qui marche
- * aussi dans la page d'erreur globale (composant client, sans next-intl). Décoratif : le lien parent porte le nom.
+ * Nom du logo, dans la langue de l'interface (spec § 3.6) : « ghnaya » en français, « غناية » en arabe. Les deux
+ * noms sont dans le DOM ; le sens de <html> choisit lequel s'affiche, ce qui marche aussi dans la page d'erreur
+ * globale (composant client, sans next-intl). Décoratif : le lien parent porte le nom.
  */
-export function Logo({ size = 28 }: { size?: number }) {
+export function LogoName() {
   return (
-    <span aria-hidden="true" className="inline-flex items-center gap-2 text-ink">
-      <LogoMark size={size} />
+    <>
       <span lang="fr" dir="ltr" className="text-xl font-bold tracking-tight rtl:hidden">
         ghnaya
       </span>
       <span lang="ar" dir="rtl" className="font-graphic text-2xl leading-[1.3] ltr:hidden">
         غناية
       </span>
+    </>
+  );
+}
+
+/** Logo complet : le signe, puis le nom. Décoratif : le lien parent porte le nom. */
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <span aria-hidden="true" className="inline-flex items-center gap-2 text-ink">
+      <LogoMark size={size} />
+      <LogoName />
     </span>
   );
 }

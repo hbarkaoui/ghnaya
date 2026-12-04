@@ -11,8 +11,9 @@ async function openSong(page: Page, query: string, name: RegExp) {
 test("un visiteur est invité à se connecter pour obtenir la translittération (spec §7)", async ({ page }) => {
   await openSong(page, "انت عمري", /انت عمري/);
   await page.locator("label", { hasText: "Arabe + latin" }).click();
-  await expect(page.getByText("Connectez-vous pour obtenir la translittération")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", /^\/connexion\?retour=\/chanson\//);
+  const notice = page.getByRole("status").filter({ hasText: "Connectez-vous pour obtenir la translittération" });
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", /^\/connexion\?retour=\/chanson\//);
   // L'arabe reste affiché.
   await expect(page.getByTestId("lyrics")).toContainText("رجعت أغنّي من تاني");
 });

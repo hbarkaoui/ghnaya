@@ -24,6 +24,7 @@
     "user:suspend": "tsx scripts/user-suspend.ts",
     "songs:remove": "tsx scripts/remove-songs.ts",
     "translit:try": "tsx scripts/translit-try.ts",
+    "screenshots:landing": "tsx scripts/screenshots-landing.ts",
     "env:check": "tsx scripts/env-check.ts",
     "smoke": "tsx scripts/smoke.ts"
   },

@@ -4,9 +4,9 @@ import { useEffect } from "react";
 
 /**
  * iOS n'ouvre le clavier que pour un focus donné pendant le geste : un focus donné après la navigation ne suffit
- * pas (champ focalisé, clavier fermé). Un tap sur un lien `data-open-keyboard` (la barre de l'accueil) focalise
+ * pas (champ focalisé, clavier fermé). Un tap sur un lien `data-open-keyboard` (la recherche de l'accueil) focalise
  * donc un champ temporaire dans le geste ; le clavier reste ouvert et le champ de /recherche le reprend.
- * Les autres liens vers /recherche (onglet, retour) n'ouvrent pas le clavier.
+ * Les autres liens vers /recherche (onglet, loupe du visiteur, retour) n'ouvrent pas le clavier.
  */
 export function OpenKeyboardOnSearch() {
   useEffect(() => {

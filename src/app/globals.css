@@ -140,6 +140,82 @@
   }
 }
 
+/* Tokens de composant : appareils dessinés de la page de présentation (DeviceFrame), identiques dans tous les thèmes.
+   `screen-light` et `screen-reader` prolongent le haut des captures (Coucher de soleil) autour de la caméra. */
+:root {
+  --device-frame: #2b2930;
+  --device-frame-soft: #55515e;
+  --device-screen: #0e0d12;
+  --device-screen-light: #faf7f2;
+  --device-screen-reader: linear-gradient(90deg, #120f18 30%, #1c121a 50%, #321c1f 75%, #452323);
+  --device-shadow: 0 1.25rem 2.75rem -0.5rem rgba(23, 21, 28, 0.38);
+}
+
+/* Affiche de concert : accueil du visiteur, son en-tête et son pied de page (spec § 10). Les tokens du thème y sont
+   redéfinis sur l'élément [data-poster] lui-même : ils l'emportent sur ceux de <html>, quels que soient le mode et
+   l'ambiance. Les couleurs viennent de src/components/landing/poster.ts (POSTER_VARS, posé en style sur l'élément).
+   [data-band] : bandes de couleur de la page (rouge, encre, soleil), chacune avec ses couleurs de texte et de bouton. */
+[data-poster] {
+  color-scheme: light;
+  --color-bg-primary: var(--poster-paper);
+  --color-bg-tertiary: var(--poster-paper-dark);
+  --color-bg-inverse: var(--poster-ink);
+  --color-text-primary: var(--poster-ink);
+  --color-text-secondary: var(--poster-ink-soft);
+  --color-text-inverse: var(--poster-paper);
+  --color-text-link: var(--poster-ink);
+  --color-border-primary: var(--poster-ink);
+  --color-border-secondary: transparent;
+  --color-border-focus: var(--poster-ink);
+  --color-accent-primary: var(--poster-red);
+  --color-accent-primary-hover: var(--poster-red-dark);
+  --color-on-accent: var(--poster-white);
+  --color-status-success: var(--poster-success);
+  --color-status-success-bg: var(--poster-success-bg);
+}
+[data-poster] [data-band="red"] {
+  --color-bg-primary: var(--poster-red);
+  --color-bg-tertiary: var(--poster-red-dark);
+  --color-text-primary: var(--poster-white);
+  --color-text-secondary: var(--poster-white);
+  --color-border-primary: var(--poster-white);
+  --color-border-focus: var(--poster-white);
+  /* Bouton soleil de la section finale. */
+  --color-accent-primary: var(--poster-sun);
+  --color-accent-primary-hover: var(--poster-sun-light);
+  --color-on-accent: var(--poster-ink);
+}
+[data-poster] [data-band="ink"] {
+  --color-bg-primary: var(--poster-ink);
+  --color-text-primary: var(--poster-paper);
+  --color-text-secondary: var(--poster-paper);
+  --color-border-focus: var(--poster-sun);
+}
+[data-poster] [data-band="sun"] {
+  --color-bg-primary: var(--poster-sun);
+  --color-text-primary: var(--poster-ink);
+  --color-text-secondary: var(--poster-ink);
+}
+
+/* Place prise par la coque : barre d'onglets du membre (bas, puis haut à 768 px) ou en-tête du visiteur. */
+:root {
+  --tabbar-space: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
+  --sub-header-top: 0px;
+  --sub-header-inset: env(safe-area-inset-top);
+}
+@media (width >= 48rem) {
+  :root {
+    --tabbar-space: 0px;
+    --sub-header-top: calc(var(--size-tabbar) + env(safe-area-inset-top));
+    --sub-header-inset: 0px;
+  }
+}
+html[data-shell="visitor"] {
+  --tabbar-space: 0px;
+  --sub-header-top: calc(3.5rem + env(safe-area-inset-top));
+  --sub-header-inset: 0px;
+}
+
 /* Texte en dégradé de l'ambiance (Reem Kufi, décoratif) : spec § 3.2. */
 @utility text-gradient {
   background-image: var(--gradient-text);
@@ -165,15 +241,8 @@
     -webkit-tap-highlight-color: transparent;
     /* Focus jamais caché (WCAG 2.4.11) : quand Tab fait défiler la page jusqu'à un élément, il s'arrête
        au-dessus de la barre d'onglets fixée en bas et sous l'en-tête collant (h-14), pas derrière. */
-    scroll-padding-top: calc(env(safe-area-inset-top) + 3.5rem);
-    scroll-padding-bottom: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
-  }
-  /* À partir de 768 px, la barre d'onglets colle en haut, au-dessus de l'en-tête des pages de second niveau. */
-  @media (width >= 48rem) {
-    html {
-      scroll-padding-top: calc(env(safe-area-inset-top) + var(--size-tabbar) + 3.5rem);
-      scroll-padding-bottom: 0;
-    }
+    scroll-padding-top: calc(var(--sub-header-top) + var(--sub-header-inset) + 3.5rem);
+    scroll-padding-bottom: var(--tabbar-space);
   }
   /* Pages avec PageMain : la page ne défile pas, seul le contenu défile ; les barres restent immobiles. */
   html:has(main[data-scroll]) {

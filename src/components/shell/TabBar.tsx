@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { SkipLink } from "./SkipLink";
 import { isTextEntry } from "./textEntry";
 
 type Tab = {
@@ -42,7 +43,8 @@ const TABS: Tab[] = [
 
 /**
  * Barre masquée dans le lecteur de séance et pendant la connexion (IA, modèle de navigation).
- * Exportée pour les toasts, qui se posent au-dessus de la barre du bas quand elle est affichée.
+ * Exportée pour `VisitorHeader` et `VisitorFooter`, masqués aux mêmes endroits, et pour les toasts, qui se posent
+ * au-dessus de la barre du bas quand elle est affichée.
  */
 export const isTabBarHidden = (path: string) => path.includes("/lecture") || path.startsWith("/connexion");
 
@@ -69,7 +71,7 @@ function useTyping(): boolean {
 }
 
 /** Rôle de l'utilisateur, qui nomme le 3e onglet. */
-export type TabBarRole = "animator" | "member" | "visitor";
+export type TabBarRole = "animator" | "member";
 
 /**
  * Barre de 4 onglets (IA, modèle de navigation).
@@ -83,7 +85,7 @@ export type TabBarRole = "animator" | "member" | "visitor";
  * l'interface (en arabe, Accueil et le logo sont à droite).
  * Sur un écran tactile de moins de 768 px, la barre du bas est masquée pendant la saisie (clavier ouvert, voir useTyping).
  * Le 3e onglet s'appelle « Clubs » pour un animateur (il en a plusieurs) et « Mon club » pour un membre
- * (il n'en a qu'un) ; un visiteur voit « Clubs ».
+ * (il n'en a qu'un). Un visiteur n'a pas de barre : voir `VisitorHeader`.
  */
 export function TabBar({ role }: { role: TabBarRole }) {
   const pathname = usePathname();
@@ -94,14 +96,7 @@ export function TabBar({ role }: { role: TabBarRole }) {
   return (
     // En mobile, ce bloc n'a pas de hauteur : la navigation est fixée en bas et le reste est masqué.
     <div className="md:sticky md:top-0 md:z-(--z-tabbar) md:border-b md:border-line-subtle md:bg-page/90 md:backdrop-blur md:pt-[env(safe-area-inset-top)]">
-      {/* Lien d'évitement (WCAG 2.4.1) : la navigation précède le contenu dans le DOM ; au clavier, le premier
-          Tab le fait apparaître et Entrée saute au <main id="contenu"> de PageMain. Il n'existe qu'avec la barre. */}
-      <a
-        href="#contenu"
-        className="sr-only z-(--z-toast) rounded-md bg-card px-4 font-medium text-link shadow-md focus:not-sr-only focus:fixed focus:start-4 focus:top-[calc(env(safe-area-inset-top)+0.5rem)] focus:inline-flex focus:min-h-11 focus:items-center"
-      >
-        {t("a11y.skipToContent")}
-      </a>
+      <SkipLink />
       <div className="md:mx-auto md:flex md:max-w-content md:items-center md:gap-4 md:px-4">
         <nav
           aria-label={t("nav.label")}

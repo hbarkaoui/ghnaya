@@ -35,7 +35,7 @@ export async function deleteAccount(): Promise<void> {
   await endSession();
   const result = await deleteUserAccount(db, user.id);
   revalidatePath("/", "layout");
-  redirect(result.ok ? "/moi?compte=supprime" : "/moi/compte", RedirectType.replace);
+  redirect(result.ok ? "/?compte=supprime" : "/moi/compte", RedirectType.replace);
 }
 
 export type NameState = { error?: "required" | "tooLong"; done?: string } | null;

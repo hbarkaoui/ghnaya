@@ -1,5 +1,5 @@
 // Plan 6, tâche 16 : captures de revue de la refonte « Scène » (spec § 10), à hauteur d'écran.
-// Chaque écran clé, en français et en arabe, à 375 et 1280 px, dans les 4 combinaisons (2 ambiances × clair/sombre),
+// Chaque écran clé, en français et en arabe, à 375 et 1280 px (et 320 et 820 px pour accueil-visiteur), dans les 4 combinaisons (2 ambiances × clair/sombre),
 // rangé dans .design/ghnaya/screenshots/scene-<écran>-<fr|ar>-<ambiance>-<mode>-<largeur>.png.
 //
 // Préparation (base locale, ici celle du plan 6) :
@@ -32,6 +32,8 @@ const WIDTHS = [
   { width: 375, height: 812 },
   { width: 1280, height: 800 },
 ] as const;
+/** Page de présentation : aussi le plus petit téléphone et une tablette. */
+const LANDING_WIDTHS = [...WIDTHS, { width: 320, height: 700 }, { width: 820, height: 1180 }] as const;
 
 type Account = DemoAccount | null;
 
@@ -116,7 +118,10 @@ async function capture(context: BrowserContext, screen: Screen, ids: Ids, file: 
   if (!response || response.status() >= 400) problems.push(`statut ${response?.status()}`);
   await screen.ready?.(page);
   await settle(page);
-  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  // Le contenu défile dans #contenu (PageMain) : un débordement n'y élargit pas le document.
+  const scrollWidth = await page.evaluate(() =>
+    Math.max(document.documentElement.scrollWidth, document.querySelector("#contenu")?.scrollWidth ?? 0),
+  );
   if (scrollWidth > width) problems.push(`défilement horizontal (${scrollWidth} px)`);
   await page.screenshot({ path: file });
   await page.close();
@@ -134,10 +139,12 @@ async function main(): Promise<void> {
   let count = 0;
   const report: string[] = [];
   for (const screen of screens) {
+    const before = count;
+    const widths = screen.name === "accueil-visiteur" ? LANDING_WIDTHS : WIDTHS;
     for (const locale of LOCALES) {
       for (const ambiance of AMBIANCES) {
         for (const mode of MODES) {
-          for (const viewport of WIDTHS) {
+          for (const viewport of widths) {
             const context = await browser.newContext({
               baseURL: BASE,
               viewport,
@@ -168,7 +175,7 @@ async function main(): Promise<void> {
         }
       }
     }
-    console.log(`${screen.name} : 16 captures`);
+    console.log(`${screen.name} : ${count - before} captures`);
   }
   await browser.close();
   console.log(`${count} captures dans ${OUT}`);

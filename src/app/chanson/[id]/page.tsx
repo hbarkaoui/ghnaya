@@ -10,7 +10,9 @@ import { SONG_ACTIONS_ID, SongHero } from "@/components/song/SongHero";
 import { SongLyrics } from "@/components/song/SongLyrics";
 import { StickySongBar } from "@/components/song/StickySongBar";
 import { songDisplayTitle } from "@/components/song/songTitle";
+import { signInHref } from "@/lib/auth/returnPath";
 import { getSong } from "@/lib/catalog/read";
+import { getCurrentUser } from "@/lib/session";
 
 // Plan 5, tâche 3 : l'action de translittération appelée depuis cette page peut durer 30 s (génération) ou
 // 35 s (attente d'une génération en cours). Valable pour toutes les actions serveur de la page.
@@ -30,6 +32,7 @@ const SECONDARY_ACTION =
 /**
  * Fiche chanson (IA, « Chanson ») : en-tête en pochette (titres, artistes, dialecte), Chanter / + / Partager et barre
  * compacte au défilement ; paroles avec la bascule de mode ; source ; puis Proposer une correction et Signaler.
+ * « Chanter » (plein écran) est réservé aux comptes : un visiteur est mené à la création de compte.
  * Une chanson inconnue ou retirée renvoie la 404 du segment (not-found.tsx).
  */
 export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
@@ -37,20 +40,23 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
   const song = await getSong(id);
   if (!song) notFound();
 
-  const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
+  const [locale, t, user] = await Promise.all([getLocale(), getTranslations(), getCurrentUser()]);
+  const readerPath = `/chanson/${song.id}/lecture`;
+  const readHref = user ? readerPath : signInHref(readerPath, "start", { isNew: true });
   const { lyrics, lyricsTranslit, translitStatus } = song;
 
   return (
     <>
       <PageHeader variant="sub" backHref="/recherche" backToHistory />
       <PageMain>
-        <SongHero song={song} locale={locale} />
+        <SongHero song={song} locale={locale} readHref={readHref} prefetchReader={user !== null} />
         <StickySongBar
           targetId={SONG_ACTIONS_ID}
           title={songDisplayTitle(song, locale)}
           subtitle={artistsLine(song.artists, locale)}
           coverName={songDisplayTitle(song, locale)}
-          readHref={`/chanson/${song.id}/lecture`}
+          readHref={readHref}
+          prefetchReader={user !== null}
         />
 
         <section aria-labelledby="lyrics-title" className="mt-8">

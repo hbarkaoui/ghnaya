@@ -20,6 +20,7 @@ import { LyricsView } from "@/components/lyrics/LyricsView";
 import { TranslitStatus } from "@/components/lyrics/TranslitStatus";
 import { TranslitToggle } from "@/components/lyrics/TranslitToggle";
 import { useTranslit } from "@/components/lyrics/useTranslit";
+import { hasAppHistory } from "@/components/shell/AppHistory";
 import { Bidi } from "@/components/ui/Bidi";
 import { isolate } from "@/lib/text/isolate";
 import { scriptAttrs } from "@/lib/text/scriptAttrs";
@@ -35,7 +36,7 @@ type Props = {
   entries: ReaderEntry[];
   /** Position de départ, numérotée à partir de 1. */
   initialPosition: number;
-  /** Page à ouvrir à la fermeture quand il n'y a pas d'historique (lien ouvert directement). */
+  /** Page à ouvrir à la fermeture quand le lecteur est la page d'entrée (lien direct, retour de connexion). */
   fallbackHref: string;
 } & (
   | {
@@ -140,8 +141,8 @@ export function ReaderShell(props: Props) {
   }, [ended, goTo, index]);
 
   const close = useCallback(() => {
-    if (window.history.length > 1) router.back();
-    // Ouvert directement : on remplace le lecteur, pour que « retour » n'y ramène pas.
+    if (hasAppHistory()) router.back();
+    // Page d'entrée (lien direct, retour de connexion) : on remplace le lecteur, pour que « retour » n'y ramène pas.
     else router.replace(fallbackHref);
   }, [router, fallbackHref]);
 

@@ -311,7 +311,7 @@ describe("compte", () => {
   it("supprime un membre, après l'avoir déconnecté", async () => {
     const { leila } = await jasmins();
     await signIn(leila.id);
-    await expect(deleteAccount()).rejects.toThrow("REDIRECT /moi?compte=supprime");
+    await expect(deleteAccount()).rejects.toThrow("REDIRECT /?compte=supprime");
     expect(signOut).toHaveBeenCalledOnce();
     expect((await db.select().from(users).where(eq(users.id, leila.id))).length).toBe(0);
   });

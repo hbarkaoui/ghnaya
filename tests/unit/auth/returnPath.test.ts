@@ -71,6 +71,12 @@ describe("safeReturnPath : n'accepter que des chemins internes", () => {
     expect(safeReturnPath("/chanson/../../../moi")).toBe("/moi");
   });
 
+  it("refuse un chemin qui devient //hôte une fois normalisé", () => {
+    for (const raw of ["/.//evil.com", "/..//evil.com", "/a/..//evil.com", "/%2e//evil.com"]) {
+      expect(safeReturnPath(raw), raw).toBe("/");
+    }
+  });
+
   it("ne renvoie jamais vers la connexion elle-même (boucle)", () => {
     expect(safeReturnPath("/connexion")).toBe("/");
     expect(safeReturnPath("/connexion?retour=/moi")).toBe("/");
@@ -107,5 +113,11 @@ describe("signInHref : lien vers la connexion avec le retour", () => {
   it("mène à « Vérifiez vos e-mails » en gardant le retour", () => {
     expect(signInHref("/chanson/12", "verify")).toBe("/connexion/verifier?retour=/chanson/12");
     expect(signInHref("//exemple.com", "verify")).toBe("/connexion/verifier?retour=/");
+  });
+
+  it("ajoute nouveau=1 pour une création de compte, et garde le retour sûr", () => {
+    expect(signInHref("/chanson/12", "start", { isNew: true })).toBe("/connexion?retour=/chanson/12&nouveau=1");
+    expect(signInHref("//exemple.com", "start", { isNew: true })).toBe("/connexion?retour=/&nouveau=1");
+    expect(signInHref("/chanson/12", "start", { isNew: false })).toBe("/connexion?retour=/chanson/12");
   });
 });
