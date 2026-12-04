@@ -1,7 +1,7 @@
 # Dashboard d'administration — Design
 
 - **Date** : 2026-12-04
-- **Statut** : validée le 04/12/2026 ; lot 1 implémenté.
+- **Statut** : validée le 04/12/2026 ; lots 1 et 2 implémentés.
 - **Remplace** : au § 4.3 de `2026-11-18-plateforme-paroles-design.md`, la décision du 22/11/2026 « sans page d'administration ».
 
 ## 1. Objectif
@@ -94,7 +94,7 @@ admin_events(id, actor_id null (ON DELETE SET NULL), via: dashboard|cli,
 
 ### 5.1 Liste
 
-Recherche sur les titres et les artistes (mêmes colonnes et même normalisation que la recherche publique), chansons retirées comprises. Filtres : statut (publiée, retirée), dialecte, source, artiste. Colonnes : titres, artistes, dialecte, source, statut.
+Recherche sur les titres et les artistes (mêmes colonnes et même normalisation que la recherche publique), chansons retirées comprises. Filtres : statut (publiée, retirée), dialecte, source, artiste. Colonnes : titres, artistes, dialecte, source, statut. Le filtre artiste se choisit en cliquant un nom dans la liste.
 
 ### 5.2 Ajout et modification
 
@@ -113,7 +113,11 @@ Recherche sur les titres et les artistes (mêmes colonnes et même normalisation
 
 ### 5.4 Lots
 
-Cases à cocher sur la page affichée. Actions : changer le dialecte, retirer (motif commun), rétablir. Une confirmation affiche le nombre. Tout se fait dans une transaction ; les chansons dont le statut ne convient plus sont ignorées, et le résultat annonce « n modifiées, m ignorées ». Un changement de dialecte pose `import_locked`. Le serveur refuse plus de 50 identifiants.
+Cases à cocher sur la page affichée. Actions : changer le dialecte, retirer (motif commun), rétablir. Une confirmation affiche le nombre. Tout se fait dans une transaction ; les chansons dont le statut ne convient plus sont ignorées, et le résultat annonce « n modifiées, m ignorées ». Un changement de dialecte ne touche que les chansons publiées (une chanson déjà dans ce dialecte compte comme ignorée) et pose `import_locked`. Le serveur refuse plus de 50 identifiants.
+
+### 5.5 Journal
+
+Le journal garde les retraits, les rétablissements et les lots (un lot de dialecte note le nouveau dialecte, pas les anciens). L'ajout et la modification n'y écrivent rien : ils sont tracés par la proposition (§ 5.2).
 
 ## 6. Lot 3 — Artistes
 
