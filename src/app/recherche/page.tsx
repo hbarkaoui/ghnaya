@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
+import { CARD_GRID } from "@/components/ui/styles";
 import { clientIp } from "@/lib/ratelimit/clientIp";
 import { allowSearch } from "@/lib/ratelimit/searchLimit";
 import { MIN_SIGNIFICANT, prepareQuery } from "@/lib/search/query";
@@ -47,7 +48,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
   return (
     <>
       <PageHeader variant="root" />
-      <PageMain>
+      <PageMain width="wide">
         <h1 className={hasQuery ? "sr-only" : "mb-4 text-2xl font-medium"}>{t("title")}</h1>
         <LiveSearchField defaultValue={params.q} dialect={params.dialect} />
         {preview ? (
@@ -184,7 +185,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
       </div>
       {/* Une seule feuille « Ajouter à une playlist » pour la page ; après un ajout, la recherche reste affichée. */}
       <AddToPlaylistScope returnTo={searchHref({ q, dialect, page, preview })}>
-        <ul className="mt-3 flex flex-col gap-3">
+        <ul className={`mt-3 ${CARD_GRID}`}>
           {result.items.map((hit) => (
             <SongResultItem
               key={hit.id}

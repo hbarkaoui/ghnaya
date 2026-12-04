@@ -57,7 +57,7 @@ export async function PlaylistRail({
           </Link>
         ) : null}
       </div>
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0">
+      <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0 lg:grid-cols-6">
         {leading}
         {playlists.slice(0, max).map((p) => {
           const count = counts.get(p.id) ?? 0;

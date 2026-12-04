@@ -94,6 +94,7 @@
   --container-content: var(--max-width-content);
   --container-reader: var(--max-width-reader);
   --container-wide: var(--max-width-wide);
+  --container-page: var(--max-width-page);
 
   --ease-calm: var(--easing-default);
 

@@ -15,7 +15,7 @@ export default async function ClubTabLoading() {
         ))}
       </div>
       <SkeletonBar className="mt-6 h-5 w-32" />
-      <div className="mt-3 flex gap-3 overflow-hidden md:grid md:grid-cols-4 md:gap-4">
+      <div className="mt-3 flex gap-3 overflow-hidden md:grid md:grid-cols-4 md:gap-4 lg:grid-cols-6">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="w-28 shrink-0 md:w-auto">
             <SkeletonBar className="aspect-square w-full rounded-[18px]" />

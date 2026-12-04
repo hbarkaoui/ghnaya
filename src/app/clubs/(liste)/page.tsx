@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusNotice } from "@/components/ui/StatusNotice";
+import { CARD_GRID } from "@/components/ui/styles";
 import { requireUser } from "@/lib/auth/gate";
 import { clubHref } from "@/lib/clubs/href";
 import { clubsOf } from "@/lib/clubs/queries";
@@ -46,7 +47,7 @@ export default async function ClubsPage({ searchParams }: PageProps<"/clubs">) {
   return (
     <>
       <PageHeader variant="root" />
-      <PageMain>
+      <PageMain width="wide">
         {statut === "supprime" ? (
           <div className="mb-6">
             <StatusNotice>{t("status.deleted")}</StatusNotice>
@@ -64,7 +65,7 @@ export default async function ClubsPage({ searchParams }: PageProps<"/clubs">) {
           </div>
         ) : (
           <>
-            <ul className="mt-6 flex flex-col gap-3">
+            <ul className={`mt-6 ${CARD_GRID}`}>
               {clubs.map((club) => (
                 <li
                   key={club.slug}

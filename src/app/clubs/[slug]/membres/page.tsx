@@ -43,7 +43,7 @@ export default async function ClubMembersPage({ params }: PageProps<"/clubs/[slu
   const qrSvg = url ? await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#ffffff" } }) : null;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex max-w-content flex-col gap-8">
       {url && qrSvg ? (
         <section aria-labelledby="invite-title" className="rounded-lg border border-line-subtle bg-card p-4">
           <h2 id="invite-title" className="text-lg font-medium">

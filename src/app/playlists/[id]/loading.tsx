@@ -11,8 +11,8 @@ export default async function PlaylistLoading() {
   const t = await getTranslations("system.loading");
   return (
     <>
-      <PageHeader variant="sub" backHref="/playlists" backToHistory />
-      <PageMain>
+      <PageHeader variant="sub" backHref="/playlists" backToHistory wide />
+      <PageMain width="wide">
         <LoadingStatus label={t("playlist")}>
           <div className="flex items-center gap-4">
             <SkeletonBar className="size-16 shrink-0 rounded-lg" />
@@ -21,9 +21,9 @@ export default async function PlaylistLoading() {
               <SkeletonBar className="h-4 w-2/5" />
             </div>
           </div>
-          <SkeletonBar className="mt-5 h-12 w-full rounded-full" />
+          <SkeletonBar className="mt-5 h-12 w-full rounded-full md:w-64" />
           <div className="mt-6">
-            <SkeletonRows rows={5} leading="number" />
+            <SkeletonRows rows={6} leading="number" layout="grid grid-cols-1 gap-2 md:grid-cols-2" />
           </div>
         </LoadingStatus>
       </PageMain>

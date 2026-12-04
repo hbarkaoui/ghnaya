@@ -107,8 +107,8 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <PageHeader variant="sub" backHref={backHref} backToHistory />
-      <PageMain>
+      <PageHeader variant="sub" backHref={backHref} backToHistory wide />
+      <PageMain width="wide">
         {/* Le voile uniforme --hero-scrim tient le contraste du texte blanc sur tous les dégradés ; la hauteur est sur ce bloc, pas sur la pochette. */}
         <CoverBackdrop name={playlist.name} className="rounded-xl">
           <div className="flex min-h-40 w-full min-w-0 items-end p-4" style={{ backgroundImage: "var(--hero-scrim)" }}>
@@ -135,7 +135,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
             {count > 0 ? (
               <Link
                 href={`/lecture/${playlist.id}/1`}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover md:min-w-64 md:self-start"
               >
                 {t("home.sing")}
               </Link>
@@ -169,7 +169,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
               <EmptyState title={t("playlistPage.emptyTitle")} body={t("playlistPage.emptyBody")} />
             )
           ) : (
-            <ol className="flex flex-col gap-2">
+            <ol className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {rows.map(({ songId, note, song, number }) => (
                 <PlaylistRow
                   key={songId}

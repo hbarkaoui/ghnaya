@@ -68,7 +68,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <>
       <PageHeader variant="root" />
-      <PageMain>
+      <PageMain width="wide">
         <h1 className="sr-only">{t("title")}</h1>
         <SearchBar />
 

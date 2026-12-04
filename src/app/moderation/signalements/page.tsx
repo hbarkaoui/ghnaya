@@ -9,6 +9,7 @@ import { PageMain } from "@/components/shell/PageMain";
 import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CARD_GRID_2 } from "@/components/ui/styles";
 import { requireModerator } from "@/lib/moderation/gate";
 import { moderationCounts, openReports, treatedReports } from "@/lib/moderation/queries";
 import type { Report } from "@/types/report";
@@ -29,8 +30,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/moderati
 
   return (
     <>
-      <PageHeader variant="sub" title={t("title")} backHref="/moi" />
-      <PageMain>
+      <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
+      <PageMain width="wide">
         <DoneToast message={done} />
         <ModerationTabs />
         <div className="mt-6">
@@ -43,7 +44,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/moderati
           ) : (
             <>
               <p className="text-ink-2">{t("queue.reportsIntro", { count: queue.length, n: String(queue.length) })}</p>
-              <ol className="mt-4 flex flex-col gap-3">
+              <ol className={`mt-4 ${CARD_GRID_2}`}>
                 {await Promise.all(queue.map((report) => <ReportItem key={report.id} report={report} />))}
               </ol>
             </>
@@ -55,7 +56,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/moderati
                 <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
                 {t("queue.treated", { count: treated.length, n: String(treated.length) })}
               </summary>
-              <ul className="mt-3 flex flex-col gap-3">
+              <ul className={`mt-3 ${CARD_GRID_2}`}>
                 {await Promise.all(treated.map((report) => <ReportItem key={report.id} report={report} />))}
               </ul>
             </details>

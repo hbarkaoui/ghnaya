@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { LoadingStatus, SkeletonBar, SkeletonRows } from "@/components/ui/Skeleton";
+import { CARD_GRID } from "@/components/ui/styles";
 
 /**
  * Chargement de l'onglet Clubs : un titre et des lignes de club en squelette, sans texte réel, car le
@@ -12,11 +13,11 @@ export default async function ClubsLoading() {
   return (
     <>
       <PageHeader variant="root" />
-      <PageMain>
+      <PageMain width="wide">
         <LoadingStatus label={t("clubs")}>
           <SkeletonBar className="h-8 w-1/3" />
           <div className="mt-6">
-            <SkeletonRows rows={3} leading="cover" />
+            <SkeletonRows rows={3} leading="cover" layout={CARD_GRID} />
           </div>
         </LoadingStatus>
       </PageMain>

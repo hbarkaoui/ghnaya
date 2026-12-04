@@ -31,7 +31,7 @@ export function VisitorFooter() {
 
   return (
     <div data-testid="visitor-footer" className={`pb-[env(safe-area-inset-bottom)] ${poster ? "" : "mt-12 border-t border-line-subtle"}`}>
-      <nav aria-label={t("visitor.footerLabel")} className="mx-auto flex max-w-wide flex-wrap items-center gap-x-5 gap-y-1 px-4 py-4">
+      <nav aria-label={t("visitor.footerLabel")} className={`mx-auto flex ${poster ? "max-w-wide" : "max-w-page"} flex-wrap items-center gap-x-5 gap-y-1 px-4 py-4`}>
         <LocaleSwitcher />
         {links.map(([href, key]) => (
           <Link key={href} href={href} className={LINK}>{t(key)}</Link>

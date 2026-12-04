@@ -199,7 +199,13 @@ Une playlist vide peut être mise en avant ; « Chanter » est alors désactivé
 
 ### 5.4 Écran large
 
-Même ordre dans la colonne centrale. La carte de séance s'élargit ; les rails deviennent des grilles qui passent à la ligne.
+*(Modifié le 04/12/2026.)* À partir de 768 px, les pages de listes remplissent l'écran (1 280 px max, barre du haut alignée) :
+
+- accueil : carte de séance pleine largeur, rails en 4 colonnes, 6 à partir de 1 024 px (de même sur la page d'un club) ;
+- recherche, artiste, mes playlists, clubs : cartes sur 2 colonnes, 3 à partir de 1 024 px ;
+- playlist (consultation), playlists plus anciennes d'un club, mes contributions, files de modération : 2 colonnes, dans le sens de lecture.
+
+Les formulaires, « Moi », la connexion, les pages légales, la fiche chanson, l'édition d'une playlist, les feuilles et les toasts gardent la colonne de 640 px ; le lecteur garde ses 720 px.
 
 ### 5.5 Date de séance
 

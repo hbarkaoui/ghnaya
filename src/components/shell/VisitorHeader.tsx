@@ -29,7 +29,7 @@ export function VisitorHeader() {
         style={poster ? POSTER_VARS : undefined}
         className="sticky top-0 z-(--z-tabbar) border-b border-line-subtle bg-page text-ink pt-[env(safe-area-inset-top)]"
       >
-        <div className="mx-auto flex min-h-14 max-w-wide items-center gap-(--space-1) px-(--space-4)">
+        <div className={`mx-auto flex min-h-14 ${poster ? "max-w-wide" : "max-w-page"} items-center gap-(--space-1) px-(--space-4)`}>
           {/* Marges, loupe et place du signe en px : elles ne grandissent pas avec le texte et laissent la place au bouton.
               Sans place (320 px, texte à 200 %), le nom passe à la ligne et sort de la hauteur visible : le signe reste. */}
           <Link href="/" aria-label={t("app.name")} className="flex min-h-11 min-w-(--size-touch) flex-1 items-center rounded-md">

@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { POSTER_VARS } from "@/components/landing/poster";
+import { WIDE_COLUMN } from "@/components/ui/styles";
 import { VisitorFooter } from "./VisitorFooter";
 
 /**
  * Contenu de page : seule zone qui défile (rebond et barre de défilement entre la top bar et la TabBar ou le bas
  * de l'écran, voir `body:has(> main[data-scroll])` dans globals.css). Colonne centrée, 640 px max
- * (`width="poster"` : l'affiche de l'accueil visiteur, sans colonne ni marges, aux couleurs de l'affiche,
+ * (`width="wide"` : pages en grilles, 1280 px max à partir de 768 px ;
+ * `width="poster"` : l'affiche de l'accueil visiteur, sans colonne ni marges, aux couleurs de l'affiche,
  * `[data-poster]` dans globals.css).
  * Pour un membre, en dessous de 768 px, la zone s'arrête au-dessus de la barre d'onglets fixée en bas
  * (`--tabbar-space`) ; pour un visiteur, elle finit par `VisitorFooter`.
  */
-export function PageMain({ width = "content", children }: { width?: "content" | "poster"; children: ReactNode }) {
+export function PageMain({ width = "content", children }: { width?: "content" | "wide" | "poster"; children: ReactNode }) {
   const poster = width === "poster";
   return (
     <main
@@ -25,7 +27,7 @@ export function PageMain({ width = "content", children }: { width?: "content" | 
         {poster ? (
           <div className="w-full flex-1">{children}</div>
         ) : (
-          <div className="mx-auto w-full max-w-content flex-1 px-4 pt-6 pb-6 md:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
+          <div className={`mx-auto w-full ${width === "wide" ? WIDE_COLUMN : "max-w-content"} flex-1 px-4 pt-6 pb-6 md:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]`}>
             {children}
           </div>
         )}
