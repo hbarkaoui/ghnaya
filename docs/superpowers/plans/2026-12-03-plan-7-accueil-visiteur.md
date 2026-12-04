@@ -1032,3 +1032,24 @@ Textes : `landing.metaTitle` = « Ghnaya · Paroles de chansons arabes et tunisi
 - [ ] **Step 7:** `pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm test:e2e` → PASS.
 - [ ] **Step 8:** `git add -A && git commit -m "feat(accueil): aperçu de partage, audits et documentation"`
 - [ ] **Step 9:** Faire relire les textes arabes et la phrase « Né pour les clubs de chant » par le responsable du projet avant la fusion.
+
+### Task 7: Direction « Affiche de concert » (D3)
+
+Ajoutée le 2026-12-04 après essai. Requirements : spec § 10 (binding), maquette `.superpowers/brainstorm/60153-1796330979/content/d3-detail.html` (sections 1 et 2, et option A du mode sombre).
+
+**Files:**
+- Modify: `src/components/landing/LandingHome.tsx`, `FeatureSection.tsx`, `DeviceScene.tsx`, `DeviceFrame.tsx` si besoin ; `src/components/shell/VisitorHeader.tsx`, `VisitorFooter.tsx` ; `src/app/page.tsx` (viewport) ; `src/app/globals.css` ; `scripts/screenshots-landing.ts` (image de partage) ; `public/landing/partage-*.png` ; tests
+- Create: `src/components/landing/poster.ts` (couleurs de l'affiche, une seule source) si utile
+- Test: `tests/e2e/home.spec.ts`, `tests/e2e/visitor.spec.ts`, un test unitaire de contraste des couleurs de l'affiche (réutiliser `tests/unit/a11y/support`)
+
+**Interfaces:**
+- Consumes: `LandingHome({ accountDeleted })`, `PageMain width="wide"`, `DeviceFrame`, `DeviceScene`, `screens.ts`, textes `landing.*` inchangés.
+- Produces: rien pour d'autres tâches.
+
+- [ ] **Step 1: Tests d'abord.** E2E : sur `/`, mêmes couleurs calculées (fond de `main`, fond de l'en-tête, couleur du `h1`) pour `soleil.light`, `soleil.dark`, `sidi_bou_said.light`, `sidi_bou_said.dark` (cookie `ghnaya-apparence`) et égales à `#FAF1DE` / `#17151C` ; `meta[name=theme-color]` vaut `#FAF1DE` sur `/` pour un visiteur ; aucun lien « Apparence » dans le pied de page de `/`, présent dans celui de `/recherche` ; `h1` en capitales calculées (`text-transform: uppercase`) en français, sans capitales en arabe. Unitaire : chaque couple de couleurs de l'affiche ≥ 4,5:1. Les tests de structure, d'images, de débordement (fr, ar, 320 à 1440 px, 200 %) et de lien « Créer un compte » visible restent verts.
+- [ ] **Step 2:** les lancer : FAIL.
+- [ ] **Step 3: Réaliser l'affiche** selon le § 10 et la maquette : papier, encre, rouge, soleil ; section 1 avec « غناية » géant en Reem Kufi rouge, promesse, deux boutons, deux téléphones devant un soleil sans chevauchement du titre ; bandes 2 à 4 (rouge, encre, soleil) avec mot arabe décoratif, titre, texte, appareil devant un cercle coupé par le bas, exemples cliquables en section 2 ; section 5 papier avec la scène ; section 6 bande rouge, bouton soleil, invitation. Bandes sur toute la largeur de la zone défilante, contenu limité à 1 024 px. En-tête et pied de page de l'accueil aux couleurs de l'affiche ; les autres pages inchangées. Les couleurs ne dépendent ni de `data-theme` ni de `data-ambiance` sur l'accueil. Viewport de la page : `themeColor` papier pour un visiteur (`generateViewport`), inchangé pour un membre.
+- [ ] **Step 4: Image de partage** aux couleurs de l'affiche (papier, « غناية » rouge, promesse encre, iPhone devant un soleil), en fr et ar, 1200 × 630, via `scripts/screenshots-landing.ts` (base `ghanni_landing`, port 3200) ; ne régénérer que `partage-*.png`.
+- [ ] **Step 5: Vérification visuelle** : captures pleine longueur à 320, 390, 820, 1440 px, fr et ar, en clair et en sombre, regardées une à une et comparées à la maquette ; corriger jusqu'à ce qu'elles soient soignées.
+- [ ] **Step 6:** lint, typecheck, unit, integration, e2e : PASS.
+- [ ] **Step 7:** `git commit -m "feat(accueil): affiche de concert pour la page de présentation"`
