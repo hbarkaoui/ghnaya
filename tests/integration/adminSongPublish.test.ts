@@ -172,7 +172,10 @@ describe("publishSong", () => {
     // L'artiste inédit est créé, puis le dialecte inconnu, refusé par PostgreSQL, fait échouer l'écriture de la chanson.
     const payload: ProposalPayload = { ...PAYLOAD, ...NEW_ARTIST, dialect: "inconnu" as ProposalPayload["dialect"] };
     await nothingWritten(async () => {
-      await expect(publishSong(db, { adminId: admin.id, songId: null, readAt: null, payload })).rejects.toThrow();
+      // Drizzle enveloppe l'erreur de PostgreSQL : la raison est dans `cause` (22P02, valeur hors de l'énumération).
+      await expect(publishSong(db, { adminId: admin.id, songId: null, readAt: null, payload })).rejects.toMatchObject({
+        cause: { code: "22P02", message: expect.stringContaining('invalid input value for enum dialect: "inconnu"') },
+      });
     });
     expect(await getSongById(songId)).not.toBeNull();
   });

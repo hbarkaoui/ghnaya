@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { getAdminArtist } from "@/lib/admin/artistQueries";
 import { addArtistAlias, mergeArtists, removeArtistAlias, renameArtist } from "@/lib/admin/artists";
 import type { Actor } from "@/lib/admin/events";
 import { addRedirect, lockArtistKeys } from "@/lib/catalog/artistRedirects";
@@ -301,6 +302,93 @@ describe("removeArtistAlias", () => {
     expect(await removeArtistAlias(db, actor, "pas-un-uuid", "Amir")).toBe("notFound");
     await expect(removeArtistAlias(db, ghost(), artist.id, "Amir")).rejects.toThrow();
     expect(await snapshot()).toEqual(before);
+  });
+});
+
+/** L'import du domaine public, tel que lancé en ligne de commande : une chanson par ligne `[clé, artiste, titre]`. */
+const importFile = (...entries: Array<[key: string, artist: string, title: string]>) =>
+  runPublicDomainImport({
+    db,
+    currentYear: 2026,
+    dryRun: false,
+    files: [
+      {
+        path: "test.yaml",
+        content: entries
+          .map(
+            ([key, artist, title]) => `
+- key: ${key}
+  title_ar: ${title}
+  artists: [{ name_latin: ${artist} }]
+  lyricist: تراث
+  traditional: true
+  dialect: tn
+  lyrics: |
+    سطر أول من الأغنية
+    سطر ثاني من الأغنية
+`,
+          )
+          .join(""),
+      },
+    ],
+  });
+const catalogIds = async () => ({
+  artists: (await artistRows()).map((a) => a.id).sort(),
+  songs: (await songRows()).map((s) => s.id),
+});
+
+describe("un nouvel import après les gestes d'un admin", () => {
+  it("ne recrée ni artiste ni chanson après un renommage, un ajout d'alias et une fusion", async () => {
+    const files: Parameters<typeof importFile> = [
+      ["nour", "Cheb Nour", "أغنية النور"],
+      ["salha", "Saliha Test", "أغنية الصالحة"],
+      ["salouha", "Salouha Test", "أغنية سلوحة"],
+    ];
+    expect(await importFile(...files)).toMatchObject({ inserted: 3 });
+    const idOf = async (name: string) => (await artistRows()).find((a) => a.nameLatin === name)!.id;
+    const nour = await idOf("Cheb Nour");
+    const kept = await idOf("Saliha Test");
+    const merged = await idOf("Salouha Test");
+
+    await renameArtist(db, actor, nour, { nameAr: null, nameLatin: "Nour" });
+    expect(await addArtistAlias(db, actor, nour, "Nour el Ain")).toEqual({ ok: true });
+    expect(await mergeArtists(db, actor, { keepId: kept, mergedId: merged })).toMatchObject({ ok: true, collisions: [] });
+    const before = await catalogIds();
+
+    // Les mêmes fichiers (ancien nom, nom absorbé), puis la chanson créditée sous le nouvel alias.
+    expect(await importFile(...files)).toMatchObject({ inserted: 0, updated: 3 });
+    expect(await importFile(["nour", "Nour el Ain", "أغنية النور"])).toMatchObject({ inserted: 0, updated: 1 });
+    expect(await catalogIds()).toEqual(before);
+    expect(before.artists).toEqual([nour, kept].sort());
+  });
+
+  it("recrée l'ancien artiste et double sa chanson si l'alias du renommage est retiré, d'où la confirmation", async () => {
+    const underOldName = () => upsertArtist(db, { nameLatin: "Cheb Nour" });
+    const artist = await underOldName();
+    await importSong([artist], "Sidi Mansour");
+    await renameArtist(db, actor, artist.id, { nameAr: null, nameLatin: "Nour" });
+
+    expect((await getAdminArtist(db, artist.id))?.aliases).toEqual([
+      { name: "Cheb Nour", fromMerge: false, redirected: true, oldAddress: false },
+    ]);
+
+    await removeArtistAlias(db, actor, artist.id, "Cheb Nour");
+    // Comme LRCLIB quand il retient une autre fiche du même titre : la référence de source change.
+    await importSong([await underOldName()], "Sidi Mansour");
+    expect(await artistRows()).toHaveLength(2);
+    expect(await songRows()).toHaveLength(2);
+  });
+
+  it("dit qu'une ancienne adresse est en jeu quand le renommage l'a confiée à l'ancien nom", async () => {
+    const a = await upsertArtist(db, { nameLatin: "Cheb Nour" });
+    const b = await upsertArtist(db, { nameLatin: "Nour" });
+    await mergeArtists(db, actor, { keepId: a.id, mergedId: b.id });
+    // Le nom absorbé reprend la tête : sa redirection s'en va, l'ancien nom hérite de l'adresse.
+    await renameArtist(db, actor, a.id, { nameAr: null, nameLatin: "Nour" });
+
+    expect((await getAdminArtist(db, a.id))?.aliases).toEqual([
+      expect.objectContaining({ name: "Cheb Nour", redirected: true, oldAddress: true }),
+    ]);
   });
 });
 

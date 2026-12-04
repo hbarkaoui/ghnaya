@@ -14,7 +14,7 @@ import { isUuid } from "@/lib/db/uuid";
 import { ARTIST_NAME_MAX_LENGTH } from "@/lib/contribution/validate";
 import { normalizeLatin } from "@/lib/text/normalizeLatin";
 import type { ProposedArtist } from "@/types/proposal";
-import { type ArtistNameInput, cleanArtistName } from "./artistNames";
+import { type ArtistNameInput, cleanArtistName, freedKey } from "./artistNames";
 import { type Actor, logAdminEvent } from "./events";
 
 type ArtistRow = typeof artists.$inferSelect;
@@ -219,10 +219,8 @@ export function removeArtistAlias(db: Db, actor: Actor, artistId: string, alias:
     if (!artist || !artist.aliases.includes(alias)) return "notFound";
     const aliases = artist.aliases.filter((other) => other !== alias);
 
-    const key = normalizeLatin(alias);
-    const stillUsed = otherNames([artist.nameAr, artist.nameLatin, ...aliases], []).map(normalizeLatin);
-    // La clé de l'artiste n'a jamais de redirection : rien à retirer pour elle.
-    if (!stillUsed.includes(key)) {
+    const key = freedKey(artist, alias);
+    if (key !== null) {
       await tx
         .delete(artistRedirects)
         .where(and(eq(artistRedirects.identityKey, key), eq(artistRedirects.artistId, artist.id)));

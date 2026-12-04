@@ -108,6 +108,15 @@ test("un admin ajoute un alias, renomme et fusionne un artiste et le retrouve au
   await expect(main.getByRole("heading", { level: 2 })).toContainText(RENAMED);
   await expect(aliases.getByRole("listitem").filter({ hasText: KEPT.name })).toBeVisible();
 
+  // L'ancien nom porte une redirection : son retrait se confirme, sans ancienne adresse en jeu.
+  const removeNamed = (name: string) => aliases.getByRole("button", { name: new RegExp(`^Retirer l'alias .*${name}`) });
+  const warning = aliases.getByRole("group");
+  await removeNamed(KEPT.name).click();
+  await expect(warning).toContainText("pourra recréer l'ancien artiste");
+  await expect(warning).not.toContainText("ancienne adresse");
+  await warning.getByRole("button", { name: "Annuler" }).click();
+  await expect(removeNamed(KEPT.name)).toBeFocused();
+
   // Fusion du doublon, depuis la fiche de l'artiste gardé.
   await page.getByRole("searchbox", { name: "Artiste à absorber : nom ou alias" }).fill(DOUBLE.name);
   await page.getByRole("button", { name: "Chercher" }).click();
@@ -120,6 +129,10 @@ test("un admin ajoute un alias, renomme et fusionne un artiste et le retrouve au
   await expect(page).toHaveURL(new RegExp(`${fiche}$`));
   await expect(confirmation).toHaveCount(0);
   await expect(aliases.getByRole("listitem").filter({ hasText: DOUBLE.name })).toContainText("Issu d'une fusion");
+  // Le nom absorbé garde aussi l'adresse de l'artiste disparu : la confirmation le dit.
+  await removeNamed(DOUBLE.name).click();
+  await expect(warning).toContainText("ancienne adresse");
+  await warning.getByRole("button", { name: "Annuler" }).click();
   await expect(page.getByRole("region", { name: "Chansons", exact: true })).toContainText("3 chansons");
   const duplicates = page.getByRole("region", { name: "Doublons probables" });
   await expect(duplicates.getByRole("link", { name: "Mawel el bhar" })).toHaveCount(2);

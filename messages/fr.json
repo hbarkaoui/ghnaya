@@ -1094,7 +1094,8 @@
         "add": "Ajouter l'alias",
         "remove": "Retirer",
         "removeNamed": "Retirer l'alias {alias}",
-        "mergeWarning": "Sans cet alias, un nouvel import pourra recréer l'ancien artiste.",
+        "redirectWarning": "Sans cet alias, un nouvel import pourra recréer l'ancien artiste et dupliquer ses chansons.",
+        "oldAddressWarning": "L'ancienne adresse de la page d'un artiste absorbé pourra aussi cesser de rediriger.",
         "cancel": "Annuler"
       },
       "merge": {

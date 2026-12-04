@@ -13,6 +13,16 @@ export function cleanArtistName(raw: unknown): string {
   return typeof raw === "string" ? raw.replaceAll("\u0000", "").replace(/\s+/g, " ").trim() : "";
 }
 
+/**
+ * La clé que le retrait de l'alias libère, et dont la redirection part avec lui ; nulle si un nom ou un autre alias
+ * de l'artiste la donne aussi. La clé de l'artiste vient de ses noms : elle n'est jamais libérée.
+ */
+export function freedKey(artist: ArtistNameInput & { aliases: string[] }, alias: string): string | null {
+  const key = normalizeLatin(alias);
+  const others = [artist.nameAr, artist.nameLatin, ...artist.aliases.filter((other) => other !== alias)];
+  return others.some((name) => !!name && normalizeLatin(name) === key) ? null : key;
+}
+
 export type NamesError = "missing" | "tooLong" | "arNotArabic" | "latinHasArabic" | "unusable";
 
 export function parseArtistNames(

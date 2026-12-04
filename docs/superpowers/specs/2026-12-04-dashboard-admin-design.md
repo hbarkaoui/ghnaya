@@ -139,7 +139,7 @@ artist_redirects(identity_key primary key, artist_id (ON DELETE CASCADE), old_ar
 - Les anciens noms deviennent des alias ; leurs clés et l'ancienne clé d'identité mènent à l'artiste.
 - Reprendre comme nom une clé déjà redirigée vers l'artiste lui-même retire cette redirection ; si elle gardait l'adresse d'un artiste absorbé, l'ancienne clé d'identité la reprend.
 - Ajouter un alias pose sa redirection (refusé si sa clé désigne un autre artiste). Le retirer supprime la redirection si aucun nom ni autre alias de l'artiste ne donne la même clé.
-- Retirer un alias issu d'une fusion se confirme : l'écran prévient que l'import pourra recréer l'ancien artiste. L'adresse `/artiste/<ancien id>` peut aussi cesser de rediriger, quand la redirection retirée était la dernière à la porter.
+- Quand le retrait supprime une redirection (ancien nom après un renommage, nom d'un artiste absorbé, alias ajouté), il se confirme : l'écran prévient que l'import pourra recréer l'ancien artiste et dupliquer ses chansons. Si la redirection porte aussi un artiste absorbé, il ajoute que l'adresse `/artiste/<ancien id>` peut cesser de rediriger (c'est le cas quand la redirection retirée était la dernière à la porter). La mention « Issu d'une fusion » n'est qu'indicative : après un renommage, elle peut désigner l'ancien nom, qui a hérité de l'adresse ; la confirmation n'en dépend pas.
 - Ces trois gestes ne demandent pas de connexion récente.
 
 ### 6.3 Fusionner B dans A

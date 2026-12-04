@@ -71,7 +71,7 @@ export function ArtistAliases({ artistId, aliases }: { artistId: string; aliases
   );
 }
 
-/** Un alias issu d'une fusion se retire en deux temps : un import pourrait ensuite recréer l'artiste absorbé. */
+/** Un alias dont le retrait supprime une redirection se retire en deux temps : un import pourrait recréer l'ancien artiste. */
 function AliasRow({ alias, pending, formAction }: { alias: Alias; pending: boolean; formAction: (data: FormData) => void }) {
   const t = useTranslations("admin.artists");
   const [open, setOpen] = useState(false);
@@ -89,7 +89,7 @@ function AliasRow({ alias, pending, formAction }: { alias: Alias; pending: boole
   }, [open]);
 
   const submit = (
-    <button type="submit" disabled={pending} aria-label={label} className={alias.fromMerge ? BUTTON_DANGER_OUTLINE : BUTTON_SECONDARY}>
+    <button type="submit" disabled={pending} aria-label={label} className={alias.redirected ? BUTTON_DANGER_OUTLINE : BUTTON_SECONDARY}>
       <Trash2 aria-hidden="true" className="size-4" />
       {t("alias.remove")}
     </button>
@@ -103,7 +103,7 @@ function AliasRow({ alias, pending, formAction }: { alias: Alias; pending: boole
           <Bidi>{alias.name}</Bidi>
           {alias.fromMerge ? <Badge>{t("page.fromMerge")}</Badge> : null}
         </span>
-        {!alias.fromMerge ? (
+        {!alias.redirected ? (
           <form {...form}>
             <input type="hidden" name="alias" value={alias.name} />
             {submit}
@@ -115,11 +115,12 @@ function AliasRow({ alias, pending, formAction }: { alias: Alias; pending: boole
           </button>
         )}
       </div>
-      {open ? (
+      {alias.redirected && open ? (
         <form {...form} role="group" aria-labelledby={warningId} className="mt-2 rounded-lg border border-error p-3">
           <input type="hidden" name="alias" value={alias.name} />
           <p id={warningId} ref={warning} tabIndex={-1}>
-            {t("alias.mergeWarning")}
+            {t("alias.redirectWarning")}
+            {alias.oldAddress ? ` ${t("alias.oldAddressWarning")}` : null}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             {submit}

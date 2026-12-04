@@ -3,9 +3,10 @@ import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { getAdminArtist, listAdminArtists, probableDuplicates } from "@/lib/admin/artistQueries";
-import { addArtistAlias, mergeArtists } from "@/lib/admin/artists";
+import { addArtistAlias, mergeArtists, removeArtistAlias } from "@/lib/admin/artists";
 import type { Actor } from "@/lib/admin/events";
 import { publishSong } from "@/lib/admin/songs";
+import { addRedirect } from "@/lib/catalog/artistRedirects";
 import { upsertArtist } from "@/lib/catalog/artists";
 import { db } from "@/lib/db/client";
 import { songs } from "@/lib/db/schema";
@@ -91,17 +92,38 @@ describe("getAdminArtist", () => {
     expect(await getAdminArtist(db, randomUUID())).toBeNull();
   });
 
-  it("marque les alias issus d'une fusion, pas les alias ajoutés", async () => {
-    const a = await upsertArtist(db, { nameLatin: "Saber Al Robaii" });
+  it("marque les alias issus d'une fusion, et ceux dont le retrait supprime une redirection", async () => {
+    const a = await upsertArtist(db, { nameLatin: "Saber Al Robaii", aliases: ["Saber"] });
     const b = await upsertArtist(db, { nameAr: "صابر رباعي", nameLatin: "Saber Rebai" });
     await addArtistAlias(db, actor, a.id, "Amir Tarab");
     await merge(a.id, b.id);
 
     expect((await getAdminArtist(db, a.id))?.aliases).toEqual([
-      { name: "Amir Tarab", fromMerge: false },
-      { name: "صابر رباعي", fromMerge: true },
-      { name: "Saber Rebai", fromMerge: true },
+      // Alias venu d'un import : aucune redirection à supprimer.
+      { name: "Saber", fromMerge: false, redirected: false, oldAddress: false },
+      { name: "Amir Tarab", fromMerge: false, redirected: true, oldAddress: false },
+      { name: "صابر رباعي", fromMerge: true, redirected: true, oldAddress: true },
+      { name: "Saber Rebai", fromMerge: true, redirected: true, oldAddress: true },
     ]);
+  });
+
+  it("ne dit pas redirigé un alias dont la clé reste à un nom, à un autre alias ou à un autre artiste", async () => {
+    const other = await upsertArtist(db, { nameLatin: "Hedi Jouini" });
+    await addRedirect(db, "el hedi", other.id, null);
+    const a = await upsertArtist(db, { nameLatin: "Saber Rebai", aliases: ["El Hedi", "SABER REBAI"] });
+    await addArtistAlias(db, actor, a.id, "Amir");
+    await addArtistAlias(db, actor, a.id, "AMIR");
+    const redirected = async () => (await getAdminArtist(db, a.id))?.aliases.map((x) => [x.name, x.redirected]);
+
+    expect(await redirected()).toEqual([
+      ["El Hedi", false],
+      ["SABER REBAI", false],
+      ["Amir", false],
+      ["AMIR", false],
+    ]);
+    // Le dernier des deux alias de même clé emporte la redirection avec lui.
+    await removeArtistAlias(db, actor, a.id, "Amir");
+    expect(await redirected()).toContainEqual(["AMIR", true]);
   });
 
   it("compte toutes les chansons, et dit s'il en reste une publiée", async () => {

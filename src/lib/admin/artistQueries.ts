@@ -1,7 +1,7 @@
 // Lectures de `/admin/artistes` (spec 2026-12-04 § 3 et § 6.4). Chansons retirées comprises : l'appelant vérifie le
 // droit (`requireAdmin`) avant.
 import "server-only";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { matches } from "@/lib/catalog/artistSuggestions";
 import type { Db } from "@/lib/db/client";
 import { artistRedirects } from "@/lib/db/schema";
@@ -9,6 +9,7 @@ import { isUuid } from "@/lib/db/uuid";
 import { normalizeLatin } from "@/lib/text/normalizeLatin";
 import type { SongSource } from "@/types/catalog";
 import type { AdminArtistFilters } from "./artistFilters";
+import { freedKey } from "./artistNames";
 import { ADMIN_PAGE_SIZE } from "./events";
 
 export interface AdminArtistRow {
@@ -61,8 +62,11 @@ export interface AdminArtist {
   id: string;
   nameAr: string | null;
   nameLatin: string | null;
-  /** `fromMerge` : une redirection issue d'une fusion porte la clé de cet alias. */
-  aliases: { name: string; fromMerge: boolean }[];
+  /**
+   * `redirected` : retirer l'alias supprimerait une redirection ; `oldAddress` : une redirection qui porte un artiste
+   * absorbé. `fromMerge` ne sert qu'au badge : après un renommage, il peut désigner un autre alias.
+   */
+  aliases: { name: string; fromMerge: boolean; redirected: boolean; oldAddress: boolean }[];
   songCount: number; // toutes, retirées comprises
   hasPublishedSong: boolean; // sans elle, pas de page publique
 }
@@ -86,16 +90,25 @@ export async function getAdminArtist(db: Db, id: string): Promise<AdminArtist | 
     WHERE a.id = ${id}`);
   const r = res.rows[0];
   if (!r) return null;
-  const merged = await db
-    .select({ key: artistRedirects.identityKey })
+  const redirects = await db
+    .select({ key: artistRedirects.identityKey, oldArtistId: artistRedirects.oldArtistId })
     .from(artistRedirects)
-    .where(and(eq(artistRedirects.artistId, id), isNotNull(artistRedirects.oldArtistId)));
-  const mergedKeys = new Set(merged.map((row) => row.key));
+    .where(eq(artistRedirects.artistId, id));
+  const oldIds = new Map(redirects.map((row) => [row.key, row.oldArtistId]));
+  const names = { nameAr: r.name_ar, nameLatin: r.name_latin, aliases: r.aliases };
   return {
     id: r.id,
     nameAr: r.name_ar,
     nameLatin: r.name_latin,
-    aliases: r.aliases.map((name) => ({ name, fromMerge: mergedKeys.has(normalizeLatin(name)) })),
+    aliases: r.aliases.map((name) => {
+      const freed = freedKey(names, name);
+      return {
+        name,
+        fromMerge: !!oldIds.get(normalizeLatin(name)),
+        redirected: freed !== null && oldIds.has(freed),
+        oldAddress: freed !== null && !!oldIds.get(freed),
+      };
+    }),
     songCount: Number(r.song_count),
     hasPublishedSong: r.published,
   };
