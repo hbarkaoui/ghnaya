@@ -146,6 +146,27 @@ test("la barre d'état prend le papier de l'affiche ; le pied de page de l'accue
   await expect(page.getByTestId("visitor-footer").getByRole("link", { name: "Apparence" })).toBeVisible();
 });
 
+test("en quittant l'affiche sans rechargement, la page reprend l'apparence choisie ; un membre garde la barre d'état du site", async ({ page }) => {
+  const layoutThemeColors = [
+    ["(prefers-color-scheme: light)", "#FAF7F2"],
+    ["(prefers-color-scheme: dark)", "#0E0D12"],
+  ];
+  const themeColors = () =>
+    page.locator('meta[name="theme-color"]').evaluateAll((metas) => metas.map((m) => [m.getAttribute("media"), m.getAttribute("content")]));
+  await page.goto("/");
+  await page.evaluate(() => Object.assign(window, { __sansRechargement: true }));
+  await page.getByRole("banner").getByRole("link", { name: "Chercher" }).click();
+  await page.waitForURL("**/recherche");
+  expect(await page.evaluate(() => (window as { __sansRechargement?: boolean }).__sansRechargement)).toBe(true);
+  await expect(page.locator("main")).not.toHaveAttribute("data-poster");
+  await expect(page.locator("header")).not.toHaveAttribute("data-poster");
+  await expect(page.getByTestId("visitor-footer").getByRole("link", { name: "Apparence" })).toBeVisible();
+  await expect.poll(themeColors).toEqual(layoutThemeColors);
+
+  await signIn(page, "affiche@example.com", "/");
+  await expect.poll(themeColors).toEqual(layoutThemeColors);
+});
+
 test("les titres de l'affiche sont en capitales en français, jamais en arabe", async ({ page, baseURL }) => {
   const transform = () => page.locator("h1").evaluate((el) => getComputedStyle(el).textTransform);
   await page.goto("/");

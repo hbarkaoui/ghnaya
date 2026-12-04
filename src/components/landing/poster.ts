@@ -15,6 +15,9 @@ export const POSTER = {
   redDark: "#9A2D16",
   paperDark: "#F0E2C4",
   sunLight: "#F6C66A",
+  /** Confirmation de suppression du compte : valeurs du mode clair, l'affiche étant toujours claire. */
+  success: "#1A5E40",
+  successBg: "#DDF1E6",
 } as const;
 
 /** Variables posées sur l'élément `[data-poster]` ; globals.css en tire les tokens du thème pour tout ce qu'il contient. */
@@ -28,4 +31,6 @@ export const POSTER_VARS = {
   "--poster-red-dark": POSTER.redDark,
   "--poster-paper-dark": POSTER.paperDark,
   "--poster-sun-light": POSTER.sunLight,
+  "--poster-success": POSTER.success,
+  "--poster-success-bg": POSTER.successBg,
 } as CSSProperties;

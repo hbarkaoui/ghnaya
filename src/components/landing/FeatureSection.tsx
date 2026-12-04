@@ -11,7 +11,8 @@ const CIRCLE = {
  * Bande pleine largeur : mot arabe décoratif, titre, texte, et un appareil devant un cercle, coupés par le bas de la
  * bande. Côte à côte à partir de 768 px ; `flip` met l'appareil en premier (miroir automatique en arabe).
  * Le cercle est centré sous l'appareil (left et translate : symétriques, valables dans les deux sens d'écriture) ;
- * plus large que la colonne sur un téléphone, il est coupé par la bande. À partir de 768 px, il déborde de la colonne
+ * plus large que la colonne sur un téléphone, il est coupé par la bande. Sur un téléphone, cercle et hauteur de la
+ * colonne sont en px, comme le téléphone (208 px) : le texte agrandi ne change pas la composition. À partir de 768 px, il déborde de la colonne
  * d'au plus la moitié de l'espace entre les colonnes : jamais sous le texte.
  */
 export function FeatureSection({ id, tone, word, title, titleClass, body, device, flip = false, children }: {
@@ -27,8 +28,8 @@ export function FeatureSection({ id, tone, word, title, titleClass, body, device
           <p className="mt-3 text-md leading-relaxed text-ink-2 text-pretty md:mt-4 md:text-lg">{body}</p>
           {children}
         </div>
-        <div className="relative mt-6 h-[22rem] md:mt-0 md:h-[33rem] md:pt-14">
-          <div aria-hidden="true" className={`absolute top-[4.5rem] left-1/2 aspect-square -translate-x-1/2 w-[21rem] rounded-full md:top-[4.4rem] md:w-[min(37.5rem,calc(100%+3rem))] ${CIRCLE[tone]}`} />
+        <div className="relative mt-6 h-[352px] md:mt-0 md:h-[33rem] md:pt-14">
+          <div aria-hidden="true" className={`absolute top-[72px] left-1/2 aspect-square w-[336px] -translate-x-1/2 rounded-full md:top-[4.4rem] md:w-[min(37.5rem,calc(100%+3rem))] ${CIRCLE[tone]}`} />
           {device}
         </div>
       </div>

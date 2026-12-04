@@ -47,7 +47,7 @@ export async function LandingHome({ accountDeleted }: { accountDeleted: boolean 
               {accountDeleted ? (
                 <p role="status" className="mt-4 rounded-lg bg-success-soft px-4 py-3 text-success">{tMe("accountDeleted")}</p>
               ) : null}
-              <span aria-hidden="true" className="block w-fit font-graphic text-[min(6.5rem,27vw)] leading-[1.3] text-(--poster-red) md:text-[min(14rem,17vw)] md:leading-[1.2]">غناية</span>
+              <span aria-hidden="true" lang="ar" className="block w-fit font-graphic text-[min(6.5rem,27vw)] leading-[1.3] text-(--poster-red) md:text-[min(14rem,17vw)] md:leading-[1.2]">غناية</span>
               {/* 11,5vw : à 320 px et texte à 200 %, le mot le plus long tient dans la largeur. */}
               <h1 className={`text-[min(2.75rem,11.5vw)] font-bold text-balance md:text-[min(4rem,5.4vw)] ${titleCase}`}>{home("visitorTitle")}</h1>
               <p className="mt-4 max-w-[35rem] text-md leading-relaxed text-ink-2 text-pretty md:mt-5 md:text-lg">{home("meaning")} {t("heroBody")}</p>

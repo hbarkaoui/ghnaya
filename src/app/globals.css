@@ -170,9 +170,8 @@
   --color-accent-primary: var(--poster-red);
   --color-accent-primary-hover: var(--poster-red-dark);
   --color-on-accent: var(--poster-white);
-  /* Confirmation de suppression du compte : valeurs du mode clair, l'affiche étant toujours claire. */
-  --color-status-success: #1A5E40;
-  --color-status-success-bg: #DDF1E6;
+  --color-status-success: var(--poster-success);
+  --color-status-success-bg: var(--poster-success-bg);
 }
 [data-poster] [data-band="red"] {
   --color-bg-primary: var(--poster-red);

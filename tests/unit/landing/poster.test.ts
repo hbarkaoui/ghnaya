@@ -13,6 +13,7 @@ const PAIRS: [string, keyof typeof POSTER, keyof typeof POSTER][] = [
   ["papier sur encre douce (survol du bouton de l'en-tête)", "paper", "inkSoft"],
   ["blanc sur rouge sombre (survol d'un exemple du chapitre 1)", "white", "redDark"],
   ["encre sur papier sombre (survol sur papier)", "ink", "paperDark"],
+  ["vert sur vert pâle (confirmation de suppression du compte)", "success", "successBg"],
   ["encre sur soleil clair (survol du bouton de la section finale)", "ink", "sunLight"],
 ];
 
