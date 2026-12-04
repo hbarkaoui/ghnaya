@@ -1,4 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
+import { logAdminEvent } from "@/lib/admin/events";
 import type { Db } from "@/lib/db/client";
 import { isUuid } from "@/lib/db/uuid";
 import { SONG_SOURCES, type SongSource } from "@/types/catalog";
@@ -60,6 +61,23 @@ const byArtist = (artistId: string | null): SQL =>
     ? sql`AND EXISTS (SELECT 1 FROM song_artists sa WHERE sa.song_id = songs.id AND sa.artist_id = ${artistId})`
     : sql``;
 
+/** Écrit, et journalise les chansons touchées dans la même transaction (spec 2026-12-04 § 4.4). */
+function write(db: Db, { source, artistId, reason, restore }: BulkArgs, update: SQL): Promise<number> {
+  return db.transaction(async (tx) => {
+    const res = await tx.execute<{ id: string }>(update);
+    const songIds = res.rows.map((row) => row.id);
+    if (songIds.length > 0) {
+      await logAdminEvent(tx, { via: "cli" }, {
+        action: restore ? "songs_restored" : "songs_removed",
+        targetType: "song",
+        targetId: null,
+        details: { source, artistId, reason, count: songIds.length, songIds },
+      });
+    }
+    return songIds.length;
+  });
+}
+
 /** Applique la commande, et renvoie le nombre de chansons retirées ou rétablies (ou qui le seraient, avec `--dry-run`). */
 export async function runBulk(db: Db, args: BulkArgs): Promise<number> {
   const { source, reason, artistId, dryRun, restore } = args;
@@ -67,18 +85,16 @@ export async function runBulk(db: Db, args: BulkArgs): Promise<number> {
   if (restore) {
     const where = sql`source = ${source} AND status = 'removed' AND removed_by_bulk AND removed_reason = ${reason} ${filter}`;
     if (dryRun) return count(db, where);
-    const res = await db.execute(sql`
+    return write(db, args, sql`
       UPDATE songs SET status = 'published', removed_reason = NULL, removed_by_bulk = false, updated_at = now()
       WHERE ${where} RETURNING id`);
-    return res.rows.length;
   }
   const where = sql`source = ${source} AND status = 'published' ${filter}`;
   if (dryRun) return count(db, where);
-  const res = await db.execute(sql`
+  return write(db, args, sql`
     UPDATE songs SET status = 'removed', removed_reason = ${reason}, removed_by_bulk = true, import_locked = true,
       updated_at = now()
     WHERE ${where} RETURNING id`);
-  return res.rows.length;
 }
 
 async function count(db: Db, where: SQL): Promise<number> {

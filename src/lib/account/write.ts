@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import type { Appearance } from "@/lib/appearance/appearance";
 import type { ClubRef } from "@/lib/clubs/types";
-import type { Db } from "@/lib/db/client";
+import type { Db, Executor } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 
 export async function updateUserName(db: Db, userId: string, name: string): Promise<void> {
@@ -28,7 +28,7 @@ export type DeleteAccountResult = { ok: true } | { ok: false; reason: "last-anim
  * hors de l'ordre pourrait se croiser avec une adhésion en cours. Ses propositions et ses signalements restent,
  * sans auteur : `ON DELETE SET NULL` les anonymise dans la même transaction (plan 3, écart 1).
  */
-export function deleteUserAccount(db: Db, userId: string): Promise<DeleteAccountResult> {
+export function deleteUserAccount(db: Executor, userId: string): Promise<DeleteAccountResult> {
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`);
     await tx.execute(sql`

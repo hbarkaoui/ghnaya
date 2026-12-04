@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { checkEmail } from "@/lib/auth/email";
-import type { Db } from "@/lib/db/client";
+import type { Db, Executor } from "@/lib/db/client";
 import { sessions, users } from "@/lib/db/schema";
 import { type DeleteAccountResult, deleteUserAccount } from "./write";
 
@@ -53,7 +53,7 @@ export interface SanctionedUser {
 const target = { id: users.id, email: users.email, locale: users.locale };
 
 /** Suspend le compte et ferme ses sessions ouvertes. Nul si aucun compte n'a cette adresse. */
-export function suspendUser(db: Db, email: string, reason: string): Promise<SanctionedUser | null> {
+export function suspendUser(db: Executor, email: string, reason: string): Promise<SanctionedUser | null> {
   return db.transaction(async (tx) => {
     const [user] = await tx
       .update(users)
@@ -66,7 +66,7 @@ export function suspendUser(db: Db, email: string, reason: string): Promise<Sanc
   });
 }
 
-export async function liftSuspension(db: Db, email: string): Promise<SanctionedUser | null> {
+export async function liftSuspension(db: Executor, email: string): Promise<SanctionedUser | null> {
   const [user] = await db
     .update(users)
     .set({ suspendedAt: null, suspensionReason: null, updatedAt: new Date() })
@@ -77,7 +77,7 @@ export async function liftSuspension(db: Db, email: string): Promise<SanctionedU
 
 /** Ferme (supprime) le compte, avec les mêmes règles qu'une suppression par son titulaire. */
 export async function closeUser(
-  db: Db,
+  db: Executor,
   email: string,
 ): Promise<{ user: SanctionedUser; result: DeleteAccountResult } | null> {
   const [user] = await db.select(target).from(users).where(eq(users.email, email));

@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { getSongById } from "@/lib/catalog/queries";
 import { db } from "@/lib/db/client";
-import { songs } from "@/lib/db/schema";
+import { adminEvents, songs } from "@/lib/db/schema";
 import { runBulk, type BulkArgs } from "@/lib/moderation/bulk";
 import { resolveReport, restoreSong } from "@/lib/moderation/reportWrite";
 import { searchSongs } from "@/lib/search/searchSongs";
@@ -99,5 +99,40 @@ describe("retrait en masse", () => {
 
     expect(await runBulk(db, args({ restore: true }))).toBe(lrclib - 1);
     expect(await getSongById(song)).toBeNull();
+  });
+
+  it("journalise le retrait puis le rétablissement, avec les chansons touchées", async () => {
+    const { rows } = await db.execute<{ id: string }>(sql`SELECT id FROM songs WHERE source = 'lrclib' ORDER BY id`);
+    const songIds = rows.map((row) => row.id);
+
+    await runBulk(db, args());
+
+    const line = {
+      via: "cli",
+      actorId: null,
+      targetType: "song",
+      targetId: null,
+      details: { source: "lrclib", artistId: null, reason: REASON, count: lrclib },
+    };
+    const journal = async () =>
+      (await db.select().from(adminEvents).orderBy(adminEvents.createdAt)).map((event) => ({
+        ...event,
+        details: { ...event.details, songIds: [...(event.details.songIds as string[])].sort() },
+      }));
+    expect(await journal()).toMatchObject([{ ...line, action: "songs_removed", details: { ...line.details, songIds } }]);
+
+    await runBulk(db, args({ restore: true }));
+    expect(await journal()).toMatchObject([
+      { action: "songs_removed" },
+      { ...line, action: "songs_restored", details: { ...line.details, songIds } },
+    ]);
+  });
+
+  it("ne journalise rien avec --dry-run, ni quand aucune chanson n'est touchée", async () => {
+    await runBulk(db, args({ dryRun: true }));
+    await runBulk(db, args({ restore: true, dryRun: true }));
+    await runBulk(db, args({ restore: true }));
+    await runBulk(db, args({ reason: "Autre motif.", artistId: "00000000-0000-0000-0000-000000000000" }));
+    expect(await db.$count(adminEvents)).toBe(0);
   });
 });
