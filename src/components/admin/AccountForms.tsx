@@ -24,8 +24,8 @@ const INITIAL: AdminFormState = { error: null, done: null, reauth: false, attemp
 const CARD = "rounded-lg bg-card p-4";
 const TITLE = "text-lg font-medium";
 
-/** Résultat d'un essai : fait, refusé, ou connexion trop ancienne (spec § 4.3). */
-function Result({ userId, state }: { userId: string; state: AdminFormState }) {
+/** Résultat d'un essai : fait, refusé, ou connexion trop ancienne (spec § 4.3), qui ramène ensuite à `retour`. */
+export function Result({ retour, state }: { retour: string; state: AdminFormState }) {
   const t = useTranslations("admin.reauth");
   return (
     <>
@@ -48,7 +48,7 @@ function Result({ userId, state }: { userId: string; state: AdminFormState }) {
           <p role="alert" className="text-warning">
             {t("body")}
           </p>
-          <form action={reconnectAction.bind(null, `/admin/comptes/${userId}`)} className="mt-3">
+          <form action={reconnectAction.bind(null, retour)} className="mt-3">
             <button type="submit" className={`${BUTTON_SECONDARY} bg-card`}>
               <LogIn aria-hidden="true" className="size-4 rtl:-scale-x-100" />
               {t("action")}
@@ -70,7 +70,7 @@ export function RolesForm({ userId, moderator, animator }: { userId: string; mod
       <h2 id="account-roles" className={TITLE}>
         {t("rolesTitle")}
       </h2>
-      <Result userId={userId} state={state} />
+      <Result retour={`/admin/comptes/${userId}`} state={state} />
       <form action={formAction} onSubmit={submitWithButton(formAction)} className="mt-2 flex flex-col items-start gap-1">
         <Checkbox label={t("moderator")} name="moderator" defaultChecked={moderator} />
         <Checkbox label={t("animator")} name="animator" defaultChecked={animator} />
@@ -105,7 +105,7 @@ export function SuspensionForm({ userId, suspended, reasonMax }: { userId: strin
       <h2 id="account-suspension" ref={heading} tabIndex={-1} className={TITLE}>
         {t("suspensionTitle")}
       </h2>
-      <Result userId={userId} state={state} />
+      <Result retour={`/admin/comptes/${userId}`} state={state} />
       <form
         key={suspended ? "lift" : "suspend"}
         action={formAction}
@@ -191,7 +191,7 @@ function CloseConfirm({ userId, reasonMax, onCancel }: { userId: string; reasonM
         {t("closeTitle")}
       </h3>
       <p className="mt-1 text-ink-2">{t("closeWarning")}</p>
-      <Result userId={userId} state={state} />
+      <Result retour={`/admin/comptes/${userId}`} state={state} />
       <form action={formAction} onSubmit={submitWithButton(formAction)} noValidate className="mt-3 flex flex-col gap-4">
         <NoteField id="close-reason" name="reason" label={t("reason")} hint={t("reasonHint")} required maxLength={reasonMax} />
         <TextField

@@ -70,6 +70,8 @@ export type ProposalErrorCode =
   | "unchanged"
   | "pendingExists"
   | "songMissing"
+  | "songRemoved"
+  | "changedMeanwhile"
   | "emailNotVerified"
   | "tooMany";
 

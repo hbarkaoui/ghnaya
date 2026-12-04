@@ -1,6 +1,8 @@
 import { Info } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { SongResultItem } from "@/components/search/SongResultItem";
+import type { ContributePrefill } from "@/lib/contribution/routes";
 import { findSimilarSongs } from "@/lib/contribution/similarSongs";
 
 /**
@@ -26,4 +28,14 @@ export async function SimilarSongs({ titles, artists }: { titles: string[]; arti
       </ul>
     </section>
   );
+}
+
+/** L'encadré d'une page d'ajout, dès qu'un titre et un artiste sont saisis (IA, « Proposer une chanson »). */
+export function similarSongsFor({ titleAr, titleLatin, artists }: ContributePrefill) {
+  const titles = [titleAr, titleLatin].filter(Boolean);
+  return titles.length > 0 && artists.length > 0 ? (
+    <Suspense fallback={null}>
+      <SimilarSongs titles={titles} artists={artists} />
+    </Suspense>
+  ) : null;
 }

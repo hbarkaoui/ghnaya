@@ -10,12 +10,13 @@ export const TERMS_META_FR = {
  * Conditions d'utilisation et mentions légales, tirées de ce que fait le code et de la spec (§4.3 rôles,
  * §8 propositions, §9 retraits, §10 clubs, §11 import), puis relues par une juriste le 27/11/2026.
  * Tous les points « À valider » sont réglés et la version arabe est relue (29/11/2026) : version définitive.
+ * Publication directe par un admin ajoutée le 04/12/2026, non relue par une juriste.
  */
 export function TermsFr() {
   return (
     <LegalPage
       title="Conditions d'utilisation"
-      updated="Version du 29 novembre 2026."
+      updated="Version du 4 décembre 2026."
       lead={
         <p>
           Ghnaya aide les clubs de chant à lire des paroles de chansons arabes en séance, chacun sur son
@@ -95,7 +96,8 @@ export function TermsFr() {
         <p>
           Tout membre peut proposer une chanson ou une correction. Chaque proposition est relue par un modérateur
           avant d&rsquo;être publiée : il l&rsquo;approuve, ou la rejette avec une note que vous retrouvez dans
-          Mes contributions.
+          Mes contributions. Un admin peut aussi ajouter ou corriger directement une chanson, sans cette
+          relecture.
         </p>
         <List>
           <li>

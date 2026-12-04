@@ -856,6 +856,8 @@
       "unchanged": "Vous n'avez rien modifié. Corrigez au moins un champ avant d'envoyer.",
       "pendingExists": "Vous avez déjà une correction en attente pour cette chanson.",
       "songMissing": "Cette chanson est introuvable ou a été retirée.",
+      "songRemoved": "Cette chanson est retirée : rétablissez-la avant de la modifier.",
+      "changedMeanwhile": "La chanson a changé depuis l'ouverture de ce formulaire : rien n'a été enregistré. Copiez votre saisie si besoin, puis rechargez la page.",
       "emailNotVerified": "Votre adresse e-mail n'est pas vérifiée. Connectez-vous avec le lien reçu par e-mail pour proposer une chanson.",
       "tooMany": "Vous avez atteint la limite de {max} propositions par jour. Réessayez demain."
     }
@@ -944,7 +946,111 @@
     "tabs": {
       "label": "Sections de l'administration",
       "users": "Comptes",
-      "journal": "Journal"
+      "journal": "Journal",
+      "songs": "Chansons"
+    },
+    "songs": {
+      "add": "Ajouter une chanson",
+      "form": {
+        "publish": "Publier la chanson",
+        "save": "Enregistrer et publier",
+        "afterSubmit": "La chanson est publiée dès l'enregistrement, sans relecture."
+      },
+      "edit": {
+        "title": "Modifier la chanson",
+        "seeSong": "Voir la chanson",
+        "pendingTitle": "Vous avez une proposition en attente sur cette chanson",
+        "pendingBody": "Relisez-la avant de modifier la chanson.",
+        "pendingAction": "Voir la proposition",
+        "removedTitle": "Cette chanson est retirée"
+      },
+      "done": {
+        "saved": "Chanson enregistrée et publiée.",
+        "created": "Chanson publiée.",
+        "removed": "Chanson retirée.",
+        "restored": "Chanson rétablie.",
+        "mailFailed": "Certains e-mails aux contributeurs ne sont pas partis.",
+        "bulk": "{count, plural, =0 {Aucune chanson modifiée} one {{n} chanson modifiée} other {{n} chansons modifiées}}, {ignored, plural, =0 {aucune ignorée} one {{m} ignorée} other {{m} ignorées}}."
+      },
+      "removal": {
+        "title": "Retrait",
+        "reason": "Motif",
+        "reasonHint": "Obligatoire : il est envoyé aux contributeurs de la chanson.",
+        "remove": "Retirer la chanson",
+        "restoreBody": "La chanson sera de nouveau publiée. Elle reste protégée des imports.",
+        "restore": "Rétablir la chanson"
+      },
+      "errors": {
+        "reasonRequired": "Écrivez un motif : il est envoyé aux contributeurs de la chanson.",
+        "alreadyRemoved": "Cette chanson est déjà retirée.",
+        "notRemoved": "Cette chanson n'est pas retirée.",
+        "nothing": "Cochez au moins une chanson.",
+        "tooMany": "Pas plus de {max} chansons à la fois.",
+        "actionRequired": "Choisissez une action.",
+        "dialectRequired": "Choisissez le dialecte."
+      },
+      "bulk": {
+        "title": "Actions en lot",
+        "column": "Sélection",
+        "select": "Cocher « {title} »",
+        "selectAll": "Tout cocher sur la page",
+        "selected": "{count, plural, =0 {Aucune chanson cochée} one {{n} chanson cochée} other {{n} chansons cochées}}",
+        "action": "Action",
+        "choose": "Choisissez une action",
+        "actions": {
+          "dialect": "Changer le dialecte",
+          "remove": "Retirer",
+          "restore": "Rétablir"
+        },
+        "dialect": "Nouveau dialecte",
+        "chooseDialect": "Choisissez le dialecte",
+        "reason": "Motif commun",
+        "reasonHint": "Obligatoire : il est envoyé aux contributeurs des chansons.",
+        "continue": "Continuer",
+        "confirm": {
+          "dialect": "{count, plural, one {Changer le dialecte de {n} chanson ?} other {Changer le dialecte de {n} chansons ?}}",
+          "remove": "{count, plural, one {Retirer {n} chanson ?} other {Retirer {n} chansons ?}}",
+          "restore": "{count, plural, one {Rétablir {n} chanson ?} other {Rétablir {n} chansons ?}}"
+        },
+        "confirmAction": "Confirmer",
+        "cancel": "Annuler"
+      },
+      "filters": {
+        "label": "Filtrer les chansons",
+        "search": "Titre ou artiste",
+        "state": "Statut",
+        "allStates": "Tous les statuts",
+        "dialect": "Dialecte",
+        "allDialects": "Tous les dialectes",
+        "source": "Source",
+        "allSources": "Toutes les sources",
+        "submit": "Filtrer"
+      },
+      "sources": {
+        "lrclib": "LRCLIB",
+        "public_domain": "Domaine public",
+        "contribution": "Proposition"
+      },
+      "states": {
+        "published": "Publiée",
+        "removed": "Retirée"
+      },
+      "columns": {
+        "titles": "Titres",
+        "artists": "Artistes",
+        "dialect": "Dialecte",
+        "source": "Source",
+        "state": "Statut"
+      },
+      "count": "{count, plural, one {{n} chanson} other {{n} chansons}}",
+      "artist": "Artiste : <person>{name}</person>",
+      "clearArtist": "Retirer le filtre",
+      "tooShort": "Tapez au moins deux lettres ou chiffres.",
+      "empty": {
+        "title": "Aucune chanson",
+        "body": "Aucune chanson ne correspond à ces filtres.",
+        "action": "Effacer les filtres"
+      }
     },
     "users": {
       "filters": {
@@ -984,7 +1090,8 @@
         "user_unsuspended": "Compte rétabli",
         "user_closed": "Compte fermé",
         "songs_removed": "Chansons retirées",
-        "songs_restored": "Chansons rétablies"
+        "songs_restored": "Chansons rétablies",
+        "songs_dialect_changed": "Dialecte changé"
       },
       "by": "Par : <person>{name}</person>",
       "cli": "Ligne de commande",
@@ -992,6 +1099,7 @@
       "missing": "Cible introuvable",
       "reason": "Motif : <person>{reason}</person>",
       "roleChange": "Rôles : {before} → {after}",
+      "dialect": "Dialecte : {dialect}",
       "empty": {
         "title": "Rien au journal",
         "body": "Aucune action d'administration à afficher.",

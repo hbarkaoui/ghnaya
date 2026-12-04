@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
 import { canContribute } from "@/lib/auth/permissions";
 import { artistCandidates } from "@/lib/catalog/artistSuggestions";
 import { getSongById } from "@/lib/catalog/queries";
 import { resolveArtists } from "@/lib/contribution/artists";
 import { isSameAsSong } from "@/lib/contribution/correction";
 import { contributionsHref, loginHref } from "@/lib/contribution/routes";
+import { translateErrors } from "@/lib/contribution/translateErrors";
 import {
   proposalInputFromFormData,
   validateProposal,
@@ -28,20 +28,6 @@ export interface ContributeState {
   attempt: number;
 }
 
-/** Nombres dans les messages : « 20 000 » en français, chiffres occidentaux en arabe. */
-const numberFormat = (locale: string) => new Intl.NumberFormat(locale === "ar" ? "ar-TN-u-nu-latn" : "fr-FR");
-
-async function translate(errors: ProposalErrors): Promise<ContributeState["errors"]> {
-  const [t, locale] = await Promise.all([getTranslations("contribute.errors"), getLocale()]);
-  const format = numberFormat(locale);
-  const out: ContributeState["errors"] = {};
-  for (const [field, error] of Object.entries(errors) as [ProposalField, NonNullable<ProposalErrors[ProposalField]>][]) {
-    const values = Object.fromEntries(Object.entries(error.values ?? {}).map(([k, v]) => [k, format.format(Number(v))]));
-    out[field] = t(error.code, values);
-  }
-  return out;
-}
-
 /**
  * Envoie une proposition (spec §8.3) : un ajout (`songId` nul) ou une correction. Le serveur refuse ce que
  * le formulaire aurait dû empêcher, dans cet ordre : pas de session (la connexion), adresse non vérifiée,
@@ -58,7 +44,7 @@ export async function submitProposal(
   if (!user) redirect(loginHref(songId ? `/contribuer/${songId}` : "/contribuer"));
 
   const fail = async (errors: ProposalErrors): Promise<ContributeState> => ({
-    errors: await translate(errors),
+    errors: await translateErrors(errors),
     attempt: previous.attempt + 1,
   });
 

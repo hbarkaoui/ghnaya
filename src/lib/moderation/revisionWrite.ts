@@ -4,7 +4,7 @@ import { artistIdentityKey, upsertArtist } from "@/lib/catalog/artists";
 import { ARTISTS_OF } from "@/lib/catalog/queries";
 import { songSearchColumns } from "@/lib/catalog/searchColumns";
 import { songDedupeKey } from "@/lib/catalog/songs";
-import type { Db } from "@/lib/db/client";
+import type { Db, Executor } from "@/lib/db/client";
 import { isUniqueViolation } from "@/lib/db/errors";
 import { songArtists, songRevisions } from "@/lib/db/schema";
 import { inList } from "@/lib/db/sqlList";
@@ -22,9 +22,10 @@ export type CreateRevisionResult = { ok: true; id: string } | { ok: false; error
 /**
  * Enregistre une proposition en attente (spec §8.3). Une seconde correction en attente de la même chanson
  * par le même auteur est refusée par l'index unique `song_revisions_pending_uq`, même si deux envois se croisent.
+ * Dans une transaction, ce refus l'abandonne : l'appelant doit alors l'annuler.
  */
 export async function createRevision(
-  db: Db,
+  db: Executor,
   input: { authorId: string; songId: string | null; payload: ProposalPayload },
 ): Promise<CreateRevisionResult> {
   try {
@@ -89,7 +90,7 @@ type ArtistNamesRow = {
  * recalculées. Un refus (`ok: false`) n'écrit rien : il survient avant toute écriture.
  */
 export function approveRevision(
-  db: Db,
+  db: Executor,
   input: { revisionId: string; reviewerId: string; note: string | null },
 ): Promise<ApproveResult> {
   return db.transaction(async (tx): Promise<ApproveResult> => {

@@ -5,15 +5,17 @@ import { Bidi } from "@/components/ui/Bidi";
 import type { RoleState } from "@/lib/admin/accounts";
 import type { AdminEventRow } from "@/lib/admin/events";
 import { formatDateTime } from "@/lib/moderation/age";
+import { DIALECTS } from "@/types/catalog";
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 
-/** Une ligne du journal : quand et par qui, puis l'action, sa cible, le motif ou les rôles. */
+/** Une ligne du journal : quand et par qui, puis l'action, sa cible, le motif, les rôles ou le dialecte. */
 export async function JournalEntry({ event, locale }: { event: AdminEventRow; locale: string }) {
-  const t = await getTranslations("admin");
+  const [t, tDialects] = await Promise.all([getTranslations("admin"), getTranslations("dialects")]);
   const iso = event.createdAt.toISOString();
   const actor = event.via === "cli" ? t("journal.cli") : await personLabel(event.actorName);
   const reason = text(event.details.reason);
+  const dialect = DIALECTS.find((value) => value === event.details.dialect);
   const { before, after } = event.details as { before?: RoleState; after?: RoleState };
   const roles = (state: RoleState) =>
     [t(`roles.${state.globalRole}`), ...(state.isAnimator ? [t("roles.animator")] : [])].join(" · ");
@@ -29,6 +31,7 @@ export async function JournalEntry({ event, locale }: { event: AdminEventRow; lo
       <div>
         <p className="font-medium">{t(`journal.actions.${event.action}`)}</p>
         <Target event={event} />
+        {dialect ? <p>{t("journal.dialect", { dialect: tDialects(dialect) })}</p> : null}
         {before && after ? <p>{t("journal.roleChange", { before: roles(before), after: roles(after) })}</p> : null}
         {reason ? <p className="whitespace-pre-line">{t.rich("journal.reason", { reason, person })}</p> : null}
       </div>
@@ -45,12 +48,12 @@ async function Target({ event }: { event: AdminEventRow }) {
     const count = Number(event.details.count) || 0;
     return <p>{t("songs", { count, n: String(count) })}</p>;
   }
-  if (event.targetType !== "user") return <p>{event.targetName === null ? t("missing") : <Bidi>{event.targetName}</Bidi>}</p>;
-  if (event.targetName !== null) {
+  if (event.targetName !== null && event.targetType !== "artist") {
+    const base = event.targetType === "user" ? "/admin/comptes" : "/admin/chansons";
     return (
       <p>
         <Link
-          href={`/admin/comptes/${event.targetId}`}
+          href={`${base}/${event.targetId}`}
           className="inline-flex min-h-11 min-w-11 items-center text-link underline-offset-4 hover:underline"
         >
           <Bidi>{event.targetName}</Bidi>
@@ -58,6 +61,7 @@ async function Target({ event }: { event: AdminEventRow }) {
       </p>
     );
   }
+  if (event.targetType !== "user") return <p>{event.targetName === null ? t("missing") : <Bidi>{event.targetName}</Bidi>}</p>;
   const email = event.action === "user_closed" ? text(event.details.email) : null;
   return (
     <p>
