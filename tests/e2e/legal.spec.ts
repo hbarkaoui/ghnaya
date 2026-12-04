@@ -5,11 +5,11 @@ import { signIn } from "./support/signIn";
 // Les deux pages sont définitives depuis le 29/11/2026 : plus de point « À valider », plus de mention
 // « provisoire ». Un nouveau point ouvert (`ToValidate`) doit aussi rendre la page provisoire.
 const PAGES = [
-  { path: "/a-propos/confidentialite", title: "Politique de confidentialité" },
-  { path: "/a-propos/conditions", title: "Conditions d'utilisation" },
+  { path: "/a-propos/confidentialite", title: "Politique de confidentialité", date: "4 décembre 2026" },
+  { path: "/a-propos/conditions", title: "Conditions d'utilisation", date: "29 novembre 2026" },
 ];
 
-for (const { path, title } of PAGES) {
+for (const { path, title, date } of PAGES) {
   test(`${path} s'ouvre sans compte, avec son titre, en version définitive`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
@@ -17,7 +17,7 @@ for (const { path, title } of PAGES) {
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.locator("[data-a-valider]")).toHaveCount(0);
     await expect(page.getByText(/Version provisoire/)).toHaveCount(0);
-    await expect(page.getByText("Version du 29 novembre 2026.")).toBeVisible();
+    await expect(page.getByText(`Version du ${date}.`)).toBeVisible();
   });
 }
 

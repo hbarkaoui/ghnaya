@@ -10,12 +10,13 @@ export const PRIVACY_META_FR = {
  * Politique de confidentialité, tirée de ce que fait le code (schéma `lib/db/schema`, Better Auth,
  * limites de requêtes, suppression de compte) et du guide de mise en production, puis relue par une
  * juriste le 27/11/2026. Points « À valider » réglés et version arabe relue le 29/11/2026 : version définitive.
+ * Journal d'administration ajouté le 04/12/2026.
  */
 export function PrivacyFr() {
   return (
     <LegalPage
       title="Politique de confidentialité"
-      updated="Version du 29 novembre 2026."
+      updated="Version du 4 décembre 2026."
       lead={
         <p>
           Ghnaya aide les clubs de chant à lire des paroles en séance. Cette page dit quelles données le site
@@ -89,6 +90,10 @@ export function PrivacyFr() {
             saisi. L&rsquo;hébergeur journalise aussi chaque requête (adresse IP, page demandée).
           </li>
         </List>
+        <p>
+          Les gestes d&rsquo;administration (rôle, suspension, fermeture, retrait) sont notés dans un journal :
+          qui les a faits, quand, sur quel compte ou quelle chanson, et avec quel motif.
+        </p>
         <p>
           Enfin, votre navigateur garde vos préférences du lecteur (taille du texte, mode sombre, affichage) dans
           son stockage local : elles ne sont pas envoyées à Ghnaya.
@@ -194,6 +199,7 @@ export function PrivacyFr() {
           <li>un lien de connexion : 15 minutes, puis effacé dans la nuit ;</li>
           <li>les compteurs des limites de requêtes : effacés après un jour environ ;</li>
           <li>l&rsquo;adresse de contact d&rsquo;un signalement : effacée un an après sa clôture ;</li>
+          <li>le journal des gestes d&rsquo;administration (rôle, suspension, fermeture, retrait) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
           <li>
             vos propositions et vos signalements : conservés après la suppression de votre compte, mais sans
             lien avec vous ;

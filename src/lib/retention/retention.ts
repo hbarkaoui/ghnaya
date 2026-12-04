@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, isNotNull, isNull, lt, lte, ne } from "drizzle-orm";
 import { deleteUserAccount } from "@/lib/account/write";
 import type { Db } from "@/lib/db/client";
-import { reports, sessions, users, verifications } from "@/lib/db/schema";
+import { adminEvents, reports, sessions, users, verifications } from "@/lib/db/schema";
 import { inactivityEmail } from "@/lib/mail/inactivityEmail";
 import { type MailMessage, sendMail } from "@/lib/mail/transport";
 
@@ -18,6 +18,8 @@ export const RETENTION_DAYS = {
   inactiveAccount: 3 * 365,
   /** Délai minimal entre l'e-mail d'avertissement et la suppression. */
   inactivityNotice: 30,
+  /** Ligne du journal d'administration. */
+  adminEvents: 365,
 } as const;
 
 const DAY_MS = 86_400_000;
@@ -27,6 +29,7 @@ export interface RetentionResult {
   expiredSessions: number;
   expiredVerifications: number;
   reportContacts: number;
+  adminEvents: number;
   deletedAccounts: number;
   /** Comptes inactifs gardés : seuls animateurs d'un club, qu'il faudrait confier à quelqu'un. */
   keptLastAnimators: number;
@@ -74,6 +77,11 @@ export async function runRetention(db: Db, options: RetentionOptions = {}): Prom
       ),
     )
     .returning({ id: reports.id });
+
+  const oldAdminEvents = await db
+    .delete(adminEvents)
+    .where(lt(adminEvents.createdAt, before(now, RETENTION_DAYS.adminEvents)))
+    .returning({ id: adminEvents.id });
 
   // Suppression d'abord : un compte averti cette nuit ne peut pas être supprimé dans la même passe.
   const toDelete = await db
@@ -125,6 +133,7 @@ export async function runRetention(db: Db, options: RetentionOptions = {}): Prom
     expiredSessions: expiredSessions.length,
     expiredVerifications: expiredVerifications.length,
     reportContacts: reportContacts.length,
+    adminEvents: oldAdminEvents.length,
     deletedAccounts,
     keptLastAnimators,
     inactivityNotices,

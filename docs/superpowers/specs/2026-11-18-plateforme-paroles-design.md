@@ -163,6 +163,10 @@ club_members(club_id, user_id, role: animator|member, primary key(club_id, user_
 playlists(id, name, owner_user_id null, club_id null, created_by,
   check ((owner_user_id is null) <> (club_id is null)))
 playlist_items(id, playlist_id, song_id, position, note text null, unique(playlist_id, position))
+
+admin_events(id, actor_id null,                   -- journal d'administration (04/12/2026, dashboard d'admin lot 1)
+  via: dashboard|cli, action, target_type: user|song|artist,
+  target_id null, details jsonb, created_at)
 ```
 
 **Règles**

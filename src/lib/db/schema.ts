@@ -16,6 +16,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { AMBIANCES, COLOR_MODES } from "../appearance/appearance";
+import { type AdminAction, ADMIN_TARGETS } from "../../types/admin";
 import { DIALECTS, SONG_SOURCES, TRANSLIT_STATUSES } from "../../types/catalog";
 import { PROPOSAL_STATUSES, type ProposalPayload } from "../../types/proposal";
 import { REPORT_REASONS, REPORT_STATUSES } from "../../types/report";
@@ -324,4 +325,25 @@ export const reports = pgTable(
     // Un signalement traité ou classé porte toujours sa note (spec §9) ; un signalement ouvert n'en a pas.
     check("reports_resolution_ck", sql`(${t.status} = 'open') = (${t.resolutionNote} IS NULL)`),
   ],
+);
+
+// Dashboard d'admin, lot 1 : journal des actions d'administration (spec 2026-12-04 § 4.4).
+export const adminViaEnum = pgEnum("admin_via", ["dashboard", "cli"]);
+export const adminTargetEnum = pgEnum("admin_target", ADMIN_TARGETS);
+
+export const adminEvents = pgTable(
+  "admin_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Nul pour la ligne de commande, ou une fois le compte de l'admin supprimé.
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    via: adminViaEnum("via").notNull(),
+    action: text("action").$type<AdminAction>().notNull(),
+    targetType: adminTargetEnum("target_type").notNull(),
+    // Sans clé étrangère : la trace survit à sa cible. Nul pour un retrait en masse (identifiants dans `details`).
+    targetId: uuid("target_id"),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    ...timestamps,
+  },
+  (t) => [index("admin_events_date_idx").on(t.createdAt)],
 );
