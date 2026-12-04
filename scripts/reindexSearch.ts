@@ -4,6 +4,7 @@
 import { sql } from "drizzle-orm";
 import { artistSearchColumns } from "@/lib/catalog/searchColumns";
 import { computeSongIndex, SONG_INDEX_COLUMNS, type SongIndexRow } from "@/lib/catalog/songIndex";
+import { songDedupeKey } from "@/lib/catalog/songs";
 import type { Db } from "@/lib/db/client";
 
 export interface ReindexReport {
@@ -64,7 +65,9 @@ async function reindexSongs(db: Db, log: (line: string) => void): Promise<Omit<R
     if (res.rows.length === 0) return report;
     await db.transaction(async (tx) => {
       for (const s of res.rows) {
-        const { columns: c, dedupeKey, conflict } = await computeSongIndex(tx, s, { dedupe: true });
+        const title = s.title_ar ?? s.title_latin;
+        const wanted = s.artists[0] && title ? songDedupeKey(s.artists[0].identityKey, title) : s.dedupe_key;
+        const { columns: c, dedupeKey, conflict } = await computeSongIndex(tx, s, wanted);
         if (conflict) {
           report.dedupeConflicts += 1;
           if (report.dedupeConflicts <= MAX_LOGGED_CONFLICTS) {

@@ -62,27 +62,36 @@ async function writeArtist(
     .where(eq(artists.id, artist.id));
 }
 
-/** Verrouille, par identifiant croissant, toutes les chansons qui citent l'artiste, retirées comprises. */
-async function lockSongsOf(tx: Tx, artistId: string): Promise<string[]> {
+/** Verrouille, par identifiant croissant, toutes les chansons qui citent l'un des artistes, retirées comprises. */
+async function lockSongsOf(tx: Tx, ...artistIds: string[]): Promise<string[]> {
   const res = await tx.execute<{ id: string }>(sql`
     SELECT s.id FROM songs s
-    WHERE s.id IN (SELECT song_id FROM song_artists WHERE artist_id = ${artistId})
+    WHERE s.id IN (SELECT song_id FROM song_artists WHERE artist_id IN (${inList(artistIds)}))
     ORDER BY s.id FOR UPDATE`);
   return res.rows.map((row) => row.id);
 }
 
 /**
- * Recalcule les colonnes de recherche des chansons (déjà verrouillées) et, avec `dedupe`, leur clé de
- * dédoublonnage. Une clé déjà prise laisse l'ancienne et verrouille les deux chansons contre l'import, qui
+ * La clé de dédoublonnage dont la part artiste passe de `from` à `to`. Sa part titre reste celle de l'import, même si
+ * le titre a été corrigé depuis ; une clé dérivée d'un autre artiste ne change pas.
+ */
+function rekeyed(dedupeKey: string, { from, to }: { from: string; to: string }): string {
+  return dedupeKey.startsWith(`${from}|`) ? to + dedupeKey.slice(from.length) : dedupeKey;
+}
+
+/**
+ * Recalcule les colonnes de recherche des chansons (déjà verrouillées) et, avec `rekey`, la part artiste de leur clé
+ * de dédoublonnage. Une clé déjà prise laisse l'ancienne et verrouille les deux chansons contre l'import, qui
  * écraserait sinon l'une avec les paroles de l'autre (§ 6.4). Renvoie les chansons restées sur leur ancienne clé.
  */
-async function refreshSongs(tx: Tx, songIds: string[], options: { dedupe: boolean }): Promise<string[]> {
+async function refreshSongs(tx: Tx, songIds: string[], rekey?: { from: string; to: string }): Promise<string[]> {
   if (songIds.length === 0) return [];
   const res = await tx.execute<SongIndexRow>(sql`
     SELECT ${SONG_INDEX_COLUMNS} FROM songs s WHERE s.id IN (${inList(songIds)}) ORDER BY s.id`);
   const collisions: string[] = [];
   for (const song of res.rows) {
-    const { columns: c, dedupeKey, conflict } = await computeSongIndex(tx, song, options);
+    const wanted = rekey ? rekeyed(song.dedupe_key, rekey) : song.dedupe_key;
+    const { columns: c, dedupeKey, conflict } = await computeSongIndex(tx, song, wanted);
     await tx.execute(sql`
       UPDATE songs SET dedupe_key = ${dedupeKey}, search_ar = ${c.searchAr}, search_latin = ${c.searchLatin},
         search_key = ${c.searchKey}, lyrics_search_ar = ${c.lyricsSearchAr}, lyrics_search_key = ${c.lyricsSearchKey},
@@ -133,7 +142,7 @@ export function renameArtist(db: Db, actor: Actor, artistId: string, names: Arti
     }
 
     const songIds = await lockSongsOf(tx, artist.id);
-    const collisions = await refreshSongs(tx, songIds, { dedupe: true });
+    const collisions = await refreshSongs(tx, songIds, { from: artist.identityKey, to: identityKey });
     await logAdminEvent(tx, actor, {
       action: "artist_renamed",
       targetType: "artist",
@@ -153,7 +162,7 @@ async function saveAliases(
   event: { action: "artist_alias_added" | "artist_alias_removed"; alias: string },
 ): Promise<void> {
   await writeArtist(tx, artist, { aliases });
-  await refreshSongs(tx, await lockSongsOf(tx, artist.id), { dedupe: false });
+  await refreshSongs(tx, await lockSongsOf(tx, artist.id));
   await logAdminEvent(tx, actor, {
     action: event.action,
     targetType: "artist",
@@ -239,8 +248,13 @@ export function mergeArtists(db: Db, actor: Actor, input: { keepId: string; merg
     const merged = locked.get(mergedId);
     if (!keep || !merged) return { ok: false, error: "notFound" };
 
-    // Les chansons avant leurs lignes `song_artists`, comme l'import.
-    const songIds = await lockSongsOf(tx, merged.id);
+    // Les chansons avant leurs lignes `song_artists`, comme l'import. Celles des deux artistes : toutes sont
+    // recalculées, mais seules celles qui citaient l'absorbé comptent comme déplacées.
+    const cited = await lockSongsOf(tx, keep.id, merged.id);
+    const moved = await tx.execute<{ id: string }>(
+      sql`SELECT song_id AS id FROM song_artists WHERE artist_id = ${merged.id} ORDER BY song_id`,
+    );
+    const songIds = moved.rows.map((row) => row.id);
     // Une chanson qui cite les deux : la ligne gardée prend le meilleur rôle et la première place.
     await tx.execute(sql`
       UPDATE song_artists k SET role = CASE WHEN m.role = 'main' THEN m.role ELSE k.role END,
@@ -270,7 +284,7 @@ export function mergeArtists(db: Db, actor: Actor, input: { keepId: string; merg
       await addRedirect(tx, key, keep.id, merged.id);
     }
 
-    const collisions = await refreshSongs(tx, songIds, { dedupe: true });
+    const collisions = await refreshSongs(tx, cited, { from: merged.identityKey, to: keep.identityKey });
     await logAdminEvent(tx, actor, {
       action: "artists_merged",
       targetType: "artist",

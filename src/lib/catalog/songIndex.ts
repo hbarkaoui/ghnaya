@@ -3,7 +3,6 @@
 import { sql } from "drizzle-orm";
 import type { Executor } from "@/lib/db/client";
 import { songSearchColumns, type ArtistNames } from "./searchColumns";
-import { songDedupeKey } from "./songs";
 
 export interface SongIndexRow extends Record<string, unknown> {
   id: string;
@@ -25,18 +24,17 @@ export const SONG_INDEX_COLUMNS = sql.raw(`s.id, s.title_ar, s.title_latin, s.ly
   ), '[]'::json) AS artists`);
 
 /**
- * Colonnes de recherche et, avec `dedupe`, clé de dédoublonnage à jour. Hors contributions, une clé déjà prise par
- * une autre chanson de la même source n'est pas reprise : `dedupeKey` reste l'ancienne et `conflict` la décrit.
+ * Colonnes de recherche à jour, et sort de la clé de dédoublonnage que l'appelant veut donner (`wanted`, calculée à
+ * sa façon). Hors contributions, une clé déjà prise par une autre chanson de la même source n'est pas reprise :
+ * `dedupeKey` reste l'ancienne et `conflict` la décrit.
  */
-export async function computeSongIndex(db: Executor, song: SongIndexRow, options: { dedupe: boolean }) {
+export async function computeSongIndex(db: Executor, song: SongIndexRow, wanted: string) {
   const columns = songSearchColumns({
     titleAr: song.title_ar,
     titleLatin: song.title_latin,
     lyrics: song.lyrics,
     artists: song.artists,
   });
-  const title = song.title_ar ?? song.title_latin;
-  const wanted = options.dedupe && song.artists[0] && title ? songDedupeKey(song.artists[0].identityKey, title) : song.dedupe_key;
   if (wanted !== song.dedupe_key && song.source !== "contribution") {
     const taken = await db.execute<{ id: string }>(sql`
       SELECT id FROM songs WHERE source = ${song.source}::song_source AND dedupe_key = ${wanted} AND id <> ${song.id}`);

@@ -94,7 +94,9 @@ describe("mergeArtists", () => {
     expect(after.searchLatin).toContain("saber rebai");
     expect(after.updatedAt.getTime()).toBeGreaterThan(before.updatedAt.getTime());
     expect((await songRow(second)).dedupeKey).toBe(songDedupeKey("saber al robaii", "Ala Nar"));
-    expect(await songRow(own)).toEqual(ownBefore);
+    const ownAfter = await songRow(own);
+    expect(ownAfter.dedupeKey).toBe(ownBefore.dedupeKey);
+    expect(ownAfter.updatedAt.getTime()).toBeGreaterThan(ownBefore.updatedAt.getTime());
     expect((await searchSongs("saber rebai", { inLyrics: false })).items.map((s) => s.id)).toContain(first);
     expect((await listAdminEvents(db, { targetType: "artist", page: 1 })).items).toMatchObject([
       {
@@ -105,6 +107,19 @@ describe("mergeArtists", () => {
       },
     ]);
     expect((await db.select().from(adminEvents))[0].actorId).toBe(actorId);
+  });
+
+  it("une chanson que A avait déjà se trouve par le nom de B, sans compter comme déplacée", async () => {
+    const { a, b } = await pair();
+    const own = await importSong([a], "Propre");
+    const found = async () => (await searchSongs("صابر رباعي", { inLyrics: false })).items.map((s) => s.id);
+    expect((await searchSongs("rebai", { inLyrics: false })).items).toEqual([]);
+
+    expect((await merge(a.id, b.id)).songIds).toEqual([]);
+
+    expect((await searchSongs("rebai", { inLyrics: false })).items.map((s) => s.id)).toEqual([own]);
+    expect(await found()).toEqual([own]);
+    expect((await songRow(own)).searchLatin).toContain("saber rebai");
   });
 
   it("un import sous le nom de B, latin puis arabe seul, arrive sur A", async () => {
