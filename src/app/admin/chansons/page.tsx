@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AdminTabs } from "@/components/admin/AdminTabs";
+import { SongBulk } from "@/components/admin/SongBulk";
 import { SongFilters } from "@/components/admin/SongFilters";
 import { SongTable } from "@/components/admin/SongTable";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -16,13 +17,14 @@ import { requireAdmin } from "@/lib/admin/gate";
 import { adminSongsHref, parseSongFilters } from "@/lib/admin/songFilters";
 import { listAdminSongs } from "@/lib/admin/songQueries";
 import { db } from "@/lib/db/client";
+import { NOTE_MAX } from "@/lib/moderation/review";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin");
   return { title: t("title"), robots: { index: false } };
 }
 
-/** Chansons (spec 2026-12-04 § 5.1) : recherche et filtres dans l'adresse, 50 par page. Réservé aux admins. */
+/** Chansons (spec 2026-12-04 § 5.1 et § 5.4) : recherche et filtres dans l'adresse, 50 par page, actions en lot. Réservé aux admins. */
 export default async function AdminSongsPage({ searchParams }: PageProps<"/admin/chansons">) {
   const filters = parseSongFilters(await searchParams);
   await requireAdmin(adminSongsHref(filters));
@@ -63,17 +65,27 @@ export default async function AdminSongsPage({ searchParams }: PageProps<"/admin
         <div className="mt-6">
           {tooShort ? (
             <p className="text-ink-2">{t("songs.tooShort")}</p>
-          ) : items.length === 0 ? (
-            <EmptyState
-              title={t("songs.empty.title")}
-              body={t("songs.empty.body")}
-              action={{ label: t("songs.empty.action"), href: "/admin/chansons" }}
-            />
           ) : (
             <>
-              <p className="text-ink-2">{t("songs.count", { count: total, n: String(total) })}</p>
-              <SongTable songs={items} filters={filters} />
-              <Pagination page={filters.page} lastPage={lastPage} hrefFor={(page) => adminSongsHref({ ...filters, page })} />
+              {/* Toujours là, liste vide comprise : le résultat d'une action reste affiché. La sélection ne suit
+                  pas un changement de filtre ou de page. */}
+              <SongBulk key={adminSongsHref(filters)} rows={items.length} reasonMax={NOTE_MAX}>
+                {items.length === 0 ? (
+                  <EmptyState
+                    title={t("songs.empty.title")}
+                    body={t("songs.empty.body")}
+                    action={{ label: t("songs.empty.action"), href: "/admin/chansons" }}
+                  />
+                ) : (
+                  <>
+                    <p className="text-ink-2">{t("songs.count", { count: total, n: String(total) })}</p>
+                    <SongTable songs={items} filters={filters} selectable />
+                  </>
+                )}
+              </SongBulk>
+              {items.length === 0 ? null : (
+                <Pagination page={filters.page} lastPage={lastPage} hrefFor={(page) => adminSongsHref({ ...filters, page })} />
+              )}
             </>
           )}
         </div>

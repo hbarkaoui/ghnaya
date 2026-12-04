@@ -2,9 +2,11 @@ import { Ban } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { artistDisplayName } from "@/components/song/artistName";
+import { songDisplayTitle } from "@/components/song/songTitle";
 import { Badge } from "@/components/ui/Badge";
 import { type AdminSongFilters, adminSongsHref } from "@/lib/admin/songFilters";
 import type { AdminSongRow } from "@/lib/admin/songQueries";
+import { isolate } from "@/lib/text/isolate";
 
 const COLUMNS = ["titles", "artists", "dialect", "source", "state"] as const;
 const CELL = "md:table-cell md:px-2 md:py-2 md:align-middle lg:px-3";
@@ -13,8 +15,18 @@ const CELL = "md:table-cell md:px-2 md:py-2 md:align-middle lg:px-3";
  * Chansons : un tableau à partir de 768 px, une carte par ligne en dessous. Les lignes passant en `block`/`flex`,
  * les rôles ARIA sont écrits pour que le tableau reste un tableau pour les lecteurs d'écran ; les en-têtes sont
  * alors masqués à l'écran seulement. Un titre mène à la chanson ; un nom d'artiste filtre la liste sur cet artiste.
+ * `selectable` : une case `name="id"` par ligne, pour le formulaire qui entoure le tableau (`SongBulk`) ; sur une
+ * carte, elle se place du côté du début.
  */
-export async function SongTable({ songs, filters }: { songs: AdminSongRow[]; filters: AdminSongFilters }) {
+export async function SongTable({
+  songs,
+  filters,
+  selectable = false,
+}: {
+  songs: AdminSongRow[];
+  filters: AdminSongFilters;
+  selectable?: boolean;
+}) {
   const [t, tDialects, locale] = await Promise.all([getTranslations("admin"), getTranslations("dialects"), getLocale()]);
 
   return (
@@ -22,6 +34,11 @@ export async function SongTable({ songs, filters }: { songs: AdminSongRow[]; fil
       <table role="table" aria-label={t("tabs.songs")} className="block w-full md:table md:border-collapse md:text-sm lg:text-base">
         <thead role="rowgroup" className="max-md:sr-only md:table-header-group">
           <tr role="row">
+            {selectable ? (
+              <th role="columnheader" scope="col" className="md:w-px md:ps-2">
+                <span className="sr-only">{t("songs.bulk.column")}</span>
+              </th>
+            ) : null}
             {COLUMNS.map((column) => (
               <th
                 key={column}
@@ -39,8 +56,21 @@ export async function SongTable({ songs, filters }: { songs: AdminSongRow[]; fil
             <tr
               key={song.id}
               role="row"
-              className="flex flex-col gap-1.5 rounded-lg bg-card px-4 py-3 md:table-row md:rounded-none md:border-t md:border-line-subtle md:bg-transparent"
+              className={`flex flex-col gap-1.5 rounded-lg bg-card px-4 py-3 md:table-row md:rounded-none md:border-t md:border-line-subtle md:bg-transparent ${selectable ? "max-md:relative max-md:ps-14" : ""}`}
             >
+              {selectable ? (
+                <td role="cell" className="max-md:absolute max-md:start-1 max-md:top-3 md:table-cell md:ps-2 md:align-middle">
+                  <label className="flex size-11 cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      name="id"
+                      value={song.id}
+                      aria-label={t("songs.bulk.select", { title: isolate(songDisplayTitle(song, locale)) })}
+                      className="size-6 cursor-pointer accent-accent"
+                    />
+                  </label>
+                </td>
+              ) : null}
               <td role="cell" className={CELL}>
                 {/* `items-start` : chaque titre, quelle que soit son écriture, reste du côté du début de la ligne. */}
                 <Link

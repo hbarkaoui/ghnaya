@@ -5,8 +5,9 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { Actor } from "@/lib/admin/events";
 import { requireAdmin } from "@/lib/admin/gate";
+import { BULK_MAX, parseBulk } from "@/lib/admin/songBulk";
 import { getAdminSong } from "@/lib/admin/songQueries";
-import { publishSong, removeSong, restoreSongByAdmin } from "@/lib/admin/songs";
+import { bulkSongs, publishSong, removeSong, restoreSongByAdmin } from "@/lib/admin/songs";
 import { artistCandidates } from "@/lib/catalog/artistSuggestions";
 import { resolveArtists } from "@/lib/contribution/artists";
 import { isSameAsSong } from "@/lib/contribution/correction";
@@ -62,14 +63,21 @@ export async function saveSongAction(
   redirect(`/admin/chansons/${published.songId}?statut=${song ? "saved" : "created"}`);
 }
 
-/** Le droit, puis la chanson, avant de lire le formulaire. Pas de connexion récente exigée pour les chansons. */
+/** État de l'essai qui suit `previous`, avant son résultat. Pas de connexion récente exigée pour les chansons. */
+const nextState = (previous: AdminFormState): AdminFormState => ({
+  error: null,
+  done: null,
+  reauth: false,
+  attempt: (Number(previous?.attempt) || 0) + 1,
+});
+
+/** Le droit, puis la chanson, avant de lire le formulaire. */
 async function openSong(songId: string, previous: AdminFormState) {
   const admin = await requireAdmin(`/admin/chansons/${songId}`);
   const song = await getAdminSong(db, songId);
   if (!song) notFound();
   const actor: Actor = { via: "dashboard", actorId: admin.id };
-  const state: AdminFormState = { error: null, done: null, reauth: false, attempt: (Number(previous?.attempt) || 0) + 1 };
-  return { actor, songId: song.id, state };
+  return { actor, songId: song.id, state: nextState(previous) };
 }
 
 /** Un envoi raté n'annule pas le retrait : faux, et l'écran le dit. */
@@ -113,4 +121,32 @@ export async function restoreSongAdminAction(
   if ((await restoreSongByAdmin(db, actor, id)) === "notRemoved") return { ...state, error: t("errors.notRemoved") };
   revalidatePath("/", "layout");
   return { ...state, done: t("done.restored") };
+}
+
+/**
+ * Dialecte, retrait ou rétablissement des chansons cochées dans la liste (spec 2026-12-04 § 5.4). Après un retrait,
+ * les contributeurs de chaque chanson retirée sont prévenus.
+ */
+export async function bulkSongsAction(previous: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const admin = await requireAdmin("/admin/chansons");
+  const state = nextState(previous);
+  const t = await getTranslations("admin");
+  const parsed = parseBulk(formData);
+  if (!parsed.ok) {
+    const error =
+      parsed.error === "reasonTooLong"
+        ? t("errors.reasonTooLong", { max: String(NOTE_MAX) })
+        : t(`songs.errors.${parsed.error}`, { max: String(BULK_MAX) });
+    return { ...state, error };
+  }
+  const { input } = parsed;
+  const { changed, ignored } = await bulkSongs(db, { via: "dashboard", actorId: admin.id }, input);
+  revalidatePath("/", "layout");
+  let mailed = true;
+  if (input.action === "remove") {
+    // shortcut: envois un par un pendant la requête (50 chansons au plus) ; une file d'attente s'ils la font expirer.
+    for (const id of changed) mailed = (await notifyContributors(id, input.reason)) && mailed;
+  }
+  const done = t("songs.done.bulk", { count: changed.length, n: String(changed.length), ignored, m: String(ignored) });
+  return { ...state, done: mailed ? done : `${done} ${t("songs.done.mailFailed")}` };
 }

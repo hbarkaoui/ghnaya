@@ -1,5 +1,5 @@
-// Dashboard d'admin, lot 2 : les actions « publier », « retirer » et « rétablir une chanson » (spec 2026-12-04
-// § 5.2 et § 5.3 ; le serveur refuse).
+// Dashboard d'admin, lot 2 : les actions « publier », « retirer », « rétablir une chanson » et en lot (spec
+// 2026-12-04 § 5.2 à § 5.4 ; le serveur refuse).
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,6 +9,7 @@ import { createTranslator } from "next-intl";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import fr from "../../messages/fr.json";
 import type { AdminFormState } from "@/app/actions/admin";
+import { BULK_MAX } from "@/lib/admin/songBulk";
 import { getAdminSong } from "@/lib/admin/songQueries";
 import { artistCandidates } from "@/lib/catalog/artistSuggestions";
 import { upsertArtist } from "@/lib/catalog/artists";
@@ -21,10 +22,12 @@ import { readOutbox } from "@/lib/mail/transport";
 import { REVISION_LIMIT } from "@/lib/moderation/limits";
 import { NOTE_MAX } from "@/lib/moderation/review";
 import { seedFixtures } from "../fixtures/seed";
-import { insertRevision, insertUser } from "./factories";
+import { insertRevision, insertSong, insertUser } from "./factories";
 import { resetDb } from "./helpers";
 
 const session = vi.hoisted(() => ({ user: null as CurrentUser | null }));
+/** Les messages demandés, avec leurs valeurs. */
+const translated = vi.hoisted(() => [] as [string, Record<string, unknown> | undefined][]);
 /** Vrai : la préparation des e-mails aux contributeurs lève, avant tout envoi. */
 const notice = vi.hoisted(() => ({ throws: false }));
 
@@ -63,13 +66,16 @@ vi.mock("next-intl/server", () => ({
     });
     return (key: string, values?: Record<string, string>) => {
       real(key as never, values as never);
+      translated.push([key, values]);
       return key;
     };
   },
   getLocale: async () => "fr",
 }));
 
-const { removeSongAction, restoreSongAdminAction, saveSongAction } = await import("@/app/actions/adminSongs");
+const { bulkSongsAction, removeSongAction, restoreSongAdminAction, saveSongAction } = await import(
+  "@/app/actions/adminSongs"
+);
 
 const INITIAL = { errors: {}, attempt: 0 };
 const NEW: ContributionFormValues = {
@@ -393,5 +399,101 @@ describe("retirer et rétablir", () => {
     expect(await songRow()).toMatchObject({ status: "published", importLocked: true });
     expect(await restore()).toEqual(error("errors.notRemoved"));
     expect(await db.select().from(adminEvents)).toHaveLength(2);
+  });
+
+  describe("bulkSongsAction", () => {
+    async function bulk(ids: string[], fields: Record<string, string>) {
+      const data = new FormData();
+      for (const id of ids) data.append("id", id);
+      for (const [name, value] of Object.entries(fields)) data.set(name, value);
+      translated.length = 0;
+      try {
+        return { state: await bulkSongsAction(ACTION_INITIAL, data) };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (message === "NOT_FOUND") return { notFound: true };
+        const match = /^REDIRECT (.+)$/.exec(message);
+        if (!match) throw error;
+        return { redirect: match[1] };
+      }
+    }
+    const removal = { bulk: "remove", reason: REASON };
+    const counts = () => translated.find(([key]) => key === "songs.done.bulk")?.[1];
+    /** `count` chansons de plus, publiées. */
+    const more = async (count: number) => {
+      const ids: string[] = [];
+      for (let n = 0; n < count; n += 1) ids.push(await insertSong(`En lot ${n}`));
+      return ids;
+    };
+
+    it("renvoie un visiteur à la connexion", async () => {
+      session.user = null;
+      await untouched(async () => {
+        expect(await bulk([songId], removal)).toEqual({ redirect: "/connexion?retour=/admin/chansons" });
+      });
+    });
+
+    it.each(["member", "moderator"] as const)("répond introuvable à un %s", async (globalRole) => {
+      await signIn((await insertUser({ globalRole })).id);
+      await untouched(async () => {
+        expect(await bulk([songId], removal)).toEqual({ notFound: true });
+      });
+    });
+
+    it(`refuse ${BULK_MAX + 1} chansons sans rien écrire`, async () => {
+      const ids = [songId, ...(await more(BULK_MAX))];
+      await untouched(async () => {
+        expect(await bulk(ids, removal)).toEqual(error("songs.errors.tooMany"));
+      });
+      expect(await db.$count(songs, eq(songs.status, "removed"))).toBe(0);
+      expect(translated).toContainEqual(["songs.errors.tooMany", { max: "50" }]);
+    });
+
+    it("refuse un formulaire incomplet", async () => {
+      await untouched(async () => {
+        expect(await bulk([], removal)).toEqual(error("songs.errors.nothing"));
+        expect(await bulk([songId], {})).toEqual(error("songs.errors.actionRequired"));
+        expect(await bulk([songId], { bulk: "dialect" })).toEqual(error("songs.errors.dialectRequired"));
+        expect(await bulk([songId], { bulk: "remove", reason: " " })).toEqual(error("songs.errors.reasonRequired"));
+        expect(await bulk([songId], { bulk: "remove", reason: "x".repeat(NOTE_MAX + 1) })).toEqual(
+          error("errors.reasonTooLong"),
+        );
+      });
+    });
+
+    it("retire en lot, prévient les contributeurs de chaque chanson retirée et compte les ignorées", async () => {
+      const [other, already] = await more(2);
+      // La boîte locale garde un message par adresse : un second contributeur pour la seconde chanson.
+      const second = await insertUser({ name: "Sami" });
+      const revisionId = await insertRevision({ authorId: second.id, songId: other });
+      await db
+        .update(songRevisions)
+        .set({ status: "approved", publishedSongId: other, reviewedAt: new Date() })
+        .where(eq(songRevisions.id, revisionId));
+      await db.update(songs).set({ status: "removed" }).where(eq(songs.id, already));
+      expect(await bulk([songId, other, already], removal)).toEqual(done("songs.done.bulk"));
+      expect(counts()).toEqual({ count: 2, n: "2", ignored: 1, m: "1" });
+      expect(await db.$count(songs, eq(songs.status, "removed"))).toBe(3);
+      for (const { email } of [contributor, second]) expect((await readOutbox(email))?.text).toContain(REASON);
+      expect(await db.select().from(adminEvents)).toHaveLength(1);
+    });
+
+    it("ne prévient personne après un autre changement, ni pour une chanson déjà retirée", async () => {
+      await db.update(songs).set({ status: "removed" }).where(eq(songs.id, songId));
+      expect(await bulk([songId], removal)).toEqual(done("songs.done.bulk"));
+      expect(counts()).toEqual({ count: 0, n: "0", ignored: 1, m: "1" });
+      expect(await bulk([songId], { bulk: "restore" })).toEqual(done("songs.done.bulk"));
+      expect(counts()).toEqual({ count: 1, n: "1", ignored: 0, m: "0" });
+      expect(await bulk([songId], { bulk: "dialect", dialect: "eg" })).toEqual(done("songs.done.bulk"));
+      expect(await songRow()).toMatchObject({ status: "published", dialect: "eg" });
+      expect(await readOutbox(contributor.email)).toBeNull();
+    });
+
+    it("dit qu'un e-mail n'est pas parti, sans annuler le retrait", async () => {
+      notice.throws = true;
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(await bulk([songId], removal)).toEqual(done("songs.done.bulk songs.done.mailFailed"));
+      expect((await songRow()).status).toBe("removed");
+    });
   });
 });

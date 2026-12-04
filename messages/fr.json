@@ -969,7 +969,8 @@
         "created": "Chanson publiée.",
         "removed": "Chanson retirée.",
         "restored": "Chanson rétablie.",
-        "mailFailed": "Certains e-mails aux contributeurs ne sont pas partis."
+        "mailFailed": "Certains e-mails aux contributeurs ne sont pas partis.",
+        "bulk": "{count, plural, =0 {Aucune chanson modifiée} one {{n} chanson modifiée} other {{n} chansons modifiées}}, {ignored, plural, =0 {aucune ignorée} one {{m} ignorée} other {{m} ignorées}}."
       },
       "removal": {
         "title": "Retrait",
@@ -982,7 +983,37 @@
       "errors": {
         "reasonRequired": "Écrivez un motif : il est envoyé aux contributeurs de la chanson.",
         "alreadyRemoved": "Cette chanson est déjà retirée.",
-        "notRemoved": "Cette chanson n'est pas retirée."
+        "notRemoved": "Cette chanson n'est pas retirée.",
+        "nothing": "Cochez au moins une chanson.",
+        "tooMany": "Pas plus de {max} chansons à la fois.",
+        "actionRequired": "Choisissez une action.",
+        "dialectRequired": "Choisissez le dialecte."
+      },
+      "bulk": {
+        "title": "Actions en lot",
+        "column": "Sélection",
+        "select": "Cocher « {title} »",
+        "selectAll": "Tout cocher sur la page",
+        "selected": "{count, plural, =0 {Aucune chanson cochée} one {{n} chanson cochée} other {{n} chansons cochées}}",
+        "action": "Action",
+        "choose": "Choisissez une action",
+        "actions": {
+          "dialect": "Changer le dialecte",
+          "remove": "Retirer",
+          "restore": "Rétablir"
+        },
+        "dialect": "Nouveau dialecte",
+        "chooseDialect": "Choisissez le dialecte",
+        "reason": "Motif commun",
+        "reasonHint": "Obligatoire : il est envoyé aux contributeurs des chansons.",
+        "continue": "Continuer",
+        "confirm": {
+          "dialect": "{count, plural, one {Changer le dialecte de {n} chanson ?} other {Changer le dialecte de {n} chansons ?}}",
+          "remove": "{count, plural, one {Retirer {n} chanson ?} other {Retirer {n} chansons ?}}",
+          "restore": "{count, plural, one {Rétablir {n} chanson ?} other {Rétablir {n} chansons ?}}"
+        },
+        "confirmAction": "Confirmer",
+        "cancel": "Annuler"
       },
       "filters": {
         "label": "Filtrer les chansons",
@@ -1059,7 +1090,8 @@
         "user_unsuspended": "Compte rétabli",
         "user_closed": "Compte fermé",
         "songs_removed": "Chansons retirées",
-        "songs_restored": "Chansons rétablies"
+        "songs_restored": "Chansons rétablies",
+        "songs_dialect_changed": "Dialecte changé"
       },
       "by": "Par : <person>{name}</person>",
       "cli": "Ligne de commande",
@@ -1067,6 +1099,7 @@
       "missing": "Cible introuvable",
       "reason": "Motif : <person>{reason}</person>",
       "roleChange": "Rôles : {before} → {after}",
+      "dialect": "Dialecte : {dialect}",
       "empty": {
         "title": "Rien au journal",
         "body": "Aucune action d'administration à afficher.",
