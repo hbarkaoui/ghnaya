@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { AddToPlaylistButton } from "@/components/playlist/AddToPlaylist";
+import { SongListActions } from "@/components/playlist/AddToPlaylist";
 import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
 import { DialectFilter } from "@/components/search/DialectFilter";
 import { ResultsSkeleton } from "@/components/search/ResultsSkeleton";
@@ -191,12 +191,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
               key={hit.id}
               hit={hit}
               query={q}
-              actions={
-                <AddToPlaylistButton
-                  variant="compact"
-                  song={{ id: hit.id, titleAr: hit.titleAr, titleLatin: hit.titleLatin }}
-                />
-              }
+              actions={<SongListActions song={{ id: hit.id, titleAr: hit.titleAr, titleLatin: hit.titleLatin }} />}
             />
           ))}
         </ul>

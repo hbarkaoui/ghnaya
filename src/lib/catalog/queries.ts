@@ -18,6 +18,15 @@ export const ARTISTS_OF = (songAlias: string) =>
     FROM song_artists sa JOIN artists a ON a.id = sa.artist_id WHERE sa.song_id = ${songAlias}.id
   ), '[]'::json)`);
 
+/** La version gardée vers laquelle mène l'adresse d'une chanson retirée par une fusion de doublons, tant qu'elle est publiée. */
+export async function mergedTargetOf(id: string): Promise<string | null> {
+  if (!isUuid(id)) return null;
+  const res = await db.execute<{ id: string }>(sql`
+    SELECT t.id FROM songs s JOIN songs t ON t.id = s.merged_into_id
+    WHERE s.id = ${id} AND s.status = 'removed' AND t.status = 'published'`);
+  return res.rows[0]?.id ?? null;
+}
+
 /** Chanson publiée, avec ses artistes. `null` si l'identifiant est invalide, inconnu, ou la chanson retirée. */
 export async function getSongById(id: string): Promise<Song | null> {
   if (!isUuid(id)) return null;

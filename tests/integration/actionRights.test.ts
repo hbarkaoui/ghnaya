@@ -6,6 +6,7 @@ import { toCurrentUser, type CurrentUser } from "@/lib/auth/types";
 import { membershipsOf } from "@/lib/clubs/queries";
 import { db } from "@/lib/db/client";
 import { clubMembers, clubs, playlistItems, playlists, users } from "@/lib/db/schema";
+import { ensureFavorites } from "@/lib/playlist/favorites";
 import { getPlaylist } from "@/lib/playlist/queries";
 import { createPlaylist } from "@/lib/playlist/write";
 import { insertClub, insertSong, insertUser } from "./factories";
@@ -28,7 +29,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/auth/auth", () => ({ getAuth: () => ({ api: { signOut } }) }));
 
-const { addSongToPlaylist, createPlaylistWithSong } = await import("@/app/actions/addToPlaylist");
+const { addSongToPlaylist, createPlaylistWithSong, setFavoriteAction } = await import("@/app/actions/addToPlaylist");
 const {
   createClubPlaylistAction,
   deleteClubAction,
@@ -323,3 +324,33 @@ describe("compte", () => {
     expect((await db.select().from(users).where(eq(users.id, leila.id)))[0].name).toBe("Leïla B.");
   });
 });
+
+describe("favoris", () => {
+  it("refusés à un visiteur, et pour une chanson inconnue", async () => {
+    const song = await insertSong("C");
+    expect(await setFavoriteAction(song, true)).toEqual({ status: "signedOut" });
+    const { leila } = await jasmins();
+    await signIn(leila.id);
+    expect(await setFavoriteAction("nimporte", true)).toEqual({ status: "notFound" });
+    expect(await playlistCount()).toBe(1);
+  });
+
+  it("ajoutent et retirent la chanson des favoris du compte connecté seulement", async () => {
+    const { leila, nour } = await jasmins();
+    const song = await insertSong("C");
+    await signIn(leila.id);
+    expect(await setFavoriteAction(song, true)).toMatchObject({ status: "ok", target: { isFavorites: true, songIds: [song] } });
+    expect(await itemsOf(await ensureFavorites(db, nour.id))).toEqual([]);
+    expect(await setFavoriteAction(song, false)).toMatchObject({ status: "ok", target: { songIds: [] } });
+  });
+
+  it("la playlist des favoris ne se renomme ni ne se supprime", async () => {
+    const { leila } = await jasmins();
+    await signIn(leila.id);
+    const favorites = await ensureFavorites(db, leila.id);
+    expect(await renamePlaylistAction(favorites, "Autre")).toEqual({ ok: false, error: "forbidden" });
+    expect(await deletePlaylistAction(favorites, null, form())).toEqual({ error: "forbidden" });
+    expect(await getPlaylist(favorites)).toMatchObject({ isFavorites: true, name: "Favoris" });
+  });
+});
+

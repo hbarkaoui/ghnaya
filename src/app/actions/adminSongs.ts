@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { duplicatesHref, mergeHref } from "@/lib/admin/duplicateHrefs";
+import { duplicateGroupOf } from "@/lib/admin/duplicates";
 import type { Actor } from "@/lib/admin/events";
 import { requireAdmin } from "@/lib/admin/gate";
 import { BULK_MAX, parseBulk } from "@/lib/admin/songBulk";
+import { mergeSongs } from "@/lib/admin/songMerge";
 import { getAdminSong } from "@/lib/admin/songQueries";
 import { bulkSongs, publishSong, removeSong, restoreSongByAdmin } from "@/lib/admin/songs";
 import { artistCandidates } from "@/lib/catalog/artistSuggestions";
@@ -121,6 +124,36 @@ export async function restoreSongAdminAction(
   if ((await restoreSongByAdmin(db, actor, id)) === "notRemoved") return { ...state, error: t("errors.notRemoved") };
   revalidatePath("/", "layout");
   return { ...state, done: t("done.restored") };
+}
+
+/**
+ * « Garder celle-ci » (spec 2026-12-05 § 1) : fusionne les doublons, puis revient d'où l'on vient : la page `page` de la
+ * liste globale, sinon la fiche de l'artiste.
+ */
+export async function mergeSongsAction(
+  keepId: string,
+  otherIds: string[],
+  page: number | null,
+  previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  void formData;
+  const keep = typeof keepId === "string" ? keepId : "";
+  const others = Array.isArray(otherIds) && otherIds.every((id) => typeof id === "string") ? otherIds : [];
+  const admin = await requireAdmin(mergeHref([keep, ...others]));
+  const state = nextState(previous);
+  const t = await getTranslations("admin.songs");
+  // L'artiste se lit avant : fusionné, le groupe n'existe plus.
+  const group = await duplicateGroupOf(db, [keep, ...others]);
+  if (typeof group === "string") return { ...state, error: t(`merge.errors.${group}`) };
+  const result = await mergeSongs(db, { via: "dashboard", actorId: admin.id }, keep, others);
+  if (result !== "merged") return { ...state, error: t(`merge.errors.${result}`) };
+  revalidatePath("/", "layout");
+  redirect(
+    typeof page === "number" && Number.isSafeInteger(page) && page > 0
+      ? duplicatesHref(page, "songs-merged")
+      : `/admin/artistes/${group.artistId}?statut=songs-merged`,
+  );
 }
 
 /**

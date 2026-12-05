@@ -2,7 +2,9 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { AdminTabs } from "@/components/admin/AdminTabs";
+import { DuplicatesLink } from "@/components/admin/DuplicatesLink";
 import { SongBulk } from "@/components/admin/SongBulk";
 import { SongFilters } from "@/components/admin/SongFilters";
 import { SongTable } from "@/components/admin/SongTable";
@@ -39,6 +41,10 @@ export default async function AdminSongsPage({ searchParams }: PageProps<"/admin
       <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
       <PageMain width="wide">
         <AdminTabs />
+        {/* Le comptage parcourt tout le catalogue : la page n'attend pas. */}
+        <Suspense fallback={null}>
+          <DuplicatesLink />
+        </Suspense>
         <Link href="/admin/chansons/nouvelle" className={`mt-6 ${BUTTON_PRIMARY}`}>
           <Plus aria-hidden="true" className="size-5" />
           {t("songs.add")}

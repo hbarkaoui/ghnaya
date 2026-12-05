@@ -2,8 +2,9 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { getAdminArtist, listAdminArtists, probableDuplicates } from "@/lib/admin/artistQueries";
+import { getAdminArtist, listAdminArtists } from "@/lib/admin/artistQueries";
 import { addArtistAlias, mergeArtists, removeArtistAlias } from "@/lib/admin/artists";
+import { probableDuplicates } from "@/lib/admin/duplicates";
 import type { Actor } from "@/lib/admin/events";
 import { publishSong } from "@/lib/admin/songs";
 import { addRedirect } from "@/lib/catalog/artistRedirects";

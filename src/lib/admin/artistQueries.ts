@@ -7,7 +7,6 @@ import type { Db } from "@/lib/db/client";
 import { artistRedirects } from "@/lib/db/schema";
 import { isUuid } from "@/lib/db/uuid";
 import { normalizeLatin } from "@/lib/text/normalizeLatin";
-import type { SongSource } from "@/types/catalog";
 import type { AdminArtistFilters } from "./artistFilters";
 import { freedKey } from "./artistNames";
 import { ADMIN_PAGE_SIZE } from "./events";
@@ -112,30 +111,4 @@ export async function getAdminArtist(db: Db, id: string): Promise<AdminArtist | 
     songCount: Number(r.song_count),
     hasPublishedSong: r.published,
   };
-}
-
-export interface DuplicateSong {
-  id: string;
-  titleAr: string | null;
-  titleLatin: string | null;
-  source: SongSource;
-}
-
-/**
- * Chansons publiées et importées dont l'artiste est principal, groupées par même source et même titre (2 au moins).
- * Le titre comparé est la part titre de la clé de dédoublonnage : renommage et fusion n'en changent que la part
- * artiste, elle survit donc à la correction d'un des titres.
- */
-export async function probableDuplicates(db: Db, artistId: string): Promise<DuplicateSong[][]> {
-  if (!isUuid(artistId)) return [];
-  const res = await db.execute<{ songs: DuplicateSong[] }>(sql`
-    SELECT json_agg(json_build_object('id', s.id, 'titleAr', s.title_ar, 'titleLatin', s.title_latin,
-      'source', s.source) ORDER BY COALESCE(s.title_latin, s.title_ar), s.id) AS songs
-    FROM song_artists f JOIN songs s ON s.id = f.song_id
-    WHERE f.artist_id = ${artistId} AND s.status = 'published' AND s.source <> 'contribution'
-      AND NOT EXISTS (SELECT 1 FROM song_artists o WHERE o.song_id = f.song_id AND o.position < f.position)
-    GROUP BY s.source, substr(s.dedupe_key, strpos(s.dedupe_key, '|') + 1)
-    HAVING count(*) > 1
-    ORDER BY min(COALESCE(s.title_latin, s.title_ar)), min(s.id::text)`);
-  return res.rows.map((r) => r.songs);
 }

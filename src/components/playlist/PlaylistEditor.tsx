@@ -13,6 +13,7 @@ import {
   savePlaylistNote,
 } from "@/app/actions/playlist";
 import { ACTION_FAILED, useActionGuard } from "@/components/system/useActionGuard";
+import { Bidi } from "@/components/ui/Bidi";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SPLIT } from "@/components/ui/styles";
 import {
@@ -78,6 +79,7 @@ const FIELD =
 export function PlaylistEditor({
   playlistId,
   name,
+  isFavorites,
   rows,
   labels,
   addSongsHref,
@@ -87,6 +89,8 @@ export function PlaylistEditor({
 }: {
   playlistId: string;
   name: string;
+  /** La playlist « Favoris » ne se renomme ni ne se supprime. */
+  isFavorites: boolean;
   rows: EditorRow[];
   /** Étiquettes rendues par le serveur (titres et artistes balisés), par chanson. */
   labels: Record<string, ReactNode>;
@@ -219,9 +223,9 @@ export function PlaylistEditor({
 
   /** « Terminer » : attendre les enregistrements en cours (la note quittée à l'instant), puis revenir à la playlist. */
   async function finish() {
-    if (normalizePlaylistName(nameRef.current?.value ?? "") === null) {
+    if (nameRef.current && normalizePlaylistName(nameRef.current.value) === null) {
       setNameError(true);
-      nameRef.current?.focus();
+      nameRef.current.focus();
       return;
     }
     setFinishing(true);
@@ -268,37 +272,43 @@ export function PlaylistEditor({
       {/* À partir de 1024 px : les réglages de la playlist à côté de ses chansons. */}
       <div className={SPLIT}>
         <div className="min-w-0">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void saveName(nameRef.current?.value ?? "");
-            }}
-          >
-            <label htmlFor="playlist-name" className="mb-1.5 block font-medium">
-              {tEditor("nameLabel")}
-            </label>
-            <input
-              ref={nameRef}
-              id="playlist-name"
-              name="name"
-              defaultValue={name}
-              maxLength={NAME_MAX_LENGTH}
-              autoComplete="off"
-              enterKeyHint="done"
-              aria-invalid={nameError || undefined}
-              aria-describedby={nameError ? nameErrorId : undefined}
-              onChange={(event) => {
-                if (nameError && normalizePlaylistName(event.currentTarget.value) !== null) setNameError(false);
+          {isFavorites ? (
+            <p className="text-lg font-medium">
+              <Bidi>{name}</Bidi>
+            </p>
+          ) : (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void saveName(nameRef.current?.value ?? "");
               }}
-              onBlur={(event) => void saveName(event.currentTarget.value)}
-              className={FIELD}
-            />
-            {nameError ? (
-              <p id={nameErrorId} className="mt-1.5 text-sm text-error">
-                {tEditor("nameEmpty")}
-              </p>
-            ) : null}
-          </form>
+            >
+              <label htmlFor="playlist-name" className="mb-1.5 block font-medium">
+                {tEditor("nameLabel")}
+              </label>
+              <input
+                ref={nameRef}
+                id="playlist-name"
+                name="name"
+                defaultValue={name}
+                maxLength={NAME_MAX_LENGTH}
+                autoComplete="off"
+                enterKeyHint="done"
+                aria-invalid={nameError || undefined}
+                aria-describedby={nameError ? nameErrorId : undefined}
+                onChange={(event) => {
+                  if (nameError && normalizePlaylistName(event.currentTarget.value) !== null) setNameError(false);
+                }}
+                onBlur={(event) => void saveName(event.currentTarget.value)}
+                className={FIELD}
+              />
+              {nameError ? (
+                <p id={nameErrorId} className="mt-1.5 text-sm text-error">
+                  {tEditor("nameEmpty")}
+                </p>
+              ) : null}
+            </form>
+          )}
           {isClub ? (
             <div className="mt-4">
               <SessionAtField playlistId={playlistId} sessionAt={sessionAt} onAnnounce={setAnnouncement} />
@@ -402,12 +412,14 @@ export function PlaylistEditor({
       </div>
 
       <div className="lg:max-w-content">
-        <section aria-labelledby="playlist-delete" className="mt-8 flex flex-col gap-3 rounded-lg border border-error p-4">
-          <h2 id="playlist-delete" className="font-medium text-error">
-            {tEditor("deleteTitle")}
-          </h2>
-          <DeletePlaylistForm playlistId={playlistId} />
-        </section>
+        {isFavorites ? null : (
+          <section aria-labelledby="playlist-delete" className="mt-8 flex flex-col gap-3 rounded-lg border border-error p-4">
+            <h2 id="playlist-delete" className="font-medium text-error">
+              {tEditor("deleteTitle")}
+            </h2>
+            <DeletePlaylistForm playlistId={playlistId} />
+          </section>
+        )}
 
         {optimisticRows.length > 3 ? <div className="mt-6 flex">{doneButton("flex-1")}</div> : null}
       </div>

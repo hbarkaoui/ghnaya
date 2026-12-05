@@ -54,6 +54,8 @@ export interface Playlist {
   sessionAt: string | null;
   /** Nom de la personne qui l'a créée (« préparée par »), `null` si le compte a été supprimé. */
   createdByName: string | null;
+  /** La playlist « Favoris » du compte (spec 2026-12-05 § 2) : ni renommée ni supprimée. */
+  isFavorites: boolean;
 }
 
 /** Ce dont le lecteur de séance a besoin pour une position de la playlist. */

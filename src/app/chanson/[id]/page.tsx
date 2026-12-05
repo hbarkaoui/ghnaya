@@ -1,7 +1,7 @@
 import { Flag, PencilLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
@@ -12,6 +12,7 @@ import { StickySongBar } from "@/components/song/StickySongBar";
 import { songDisplayTitle } from "@/components/song/songTitle";
 import { SPLIT } from "@/components/ui/styles";
 import { signInHref } from "@/lib/auth/returnPath";
+import { mergedTargetOf } from "@/lib/catalog/queries";
 import { getSong } from "@/lib/catalog/read";
 import { getCurrentUser } from "@/lib/session";
 
@@ -39,7 +40,12 @@ const SECONDARY_ACTION =
 export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
   const { id } = await params;
   const song = await getSong(id);
-  if (!song) notFound();
+  if (!song) {
+    // Retirée par une fusion de doublons. Pas permanente : la rétablir défait le renvoi.
+    const target = await mergedTargetOf(id);
+    if (target) redirect(`/chanson/${target}`);
+    notFound();
+  }
 
   const [locale, t, user] = await Promise.all([getLocale(), getTranslations(), getCurrentUser()]);
   const readerPath = `/chanson/${song.id}/lecture`;

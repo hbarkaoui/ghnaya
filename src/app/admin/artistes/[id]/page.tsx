@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { ArtistAliases } from "@/components/admin/ArtistAliases";
 import { ArtistMerge } from "@/components/admin/ArtistMerge";
 import { ArtistRename } from "@/components/admin/ArtistRename";
+import { DuplicateGroups } from "@/components/admin/DuplicateGroups";
 import { TextField } from "@/components/form/TextField";
 import { DoneToast } from "@/components/moderation/DoneToast";
 import { SongTitles } from "@/components/moderation/parts";
@@ -14,7 +15,8 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { BUTTON_PRIMARY } from "@/components/ui/styles";
 import { parseArtistFilters } from "@/lib/admin/artistFilters";
-import { type AdminArtistRow, getAdminArtist, listAdminArtists, probableDuplicates } from "@/lib/admin/artistQueries";
+import { type AdminArtistRow, getAdminArtist, listAdminArtists } from "@/lib/admin/artistQueries";
+import { probableDuplicates } from "@/lib/admin/duplicates";
 import { requireAdmin } from "@/lib/admin/gate";
 import { adminSongsHref, NO_SONG_FILTERS } from "@/lib/admin/songFilters";
 import { first } from "@/lib/admin/userFilters";
@@ -51,12 +53,14 @@ export default async function AdminArtistPage({ params, searchParams }: PageProp
   const candidates = found?.items.filter((candidate) => candidate.id !== artist.id) ?? null;
   // Un `absorber` inconnu ou égal à l'artiste est ignoré.
   const merged = other && other.id !== artist.id ? other : null;
+  const statut = first(query.statut);
+  const done = statut === "merged" ? t("artists.done.merged") : statut === "songs-merged" ? t("songs.merge.done") : null;
 
   return (
     <>
       <PageHeader variant="sub" title={t("title")} backHref="/admin/artistes" wide />
       <PageMain width="wide">
-        <DoneToast message={first(query.statut) === "merged" ? t("artists.done.merged") : null} />
+        <DoneToast message={done} />
         <SongTitles titleAr={artist.nameAr} titleLatin={artist.nameLatin} as="h2" size="lg" />
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
@@ -79,25 +83,7 @@ export default async function AdminArtistPage({ params, searchParams }: PageProp
               {t("artists.page.duplicates")}
             </h3>
             <p className="mt-1 text-ink-2">{t("artists.page.duplicatesHint")}</p>
-            <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 md:items-start">
-              {duplicates.map((group) => (
-                <li key={group[0].id} className="rounded-lg bg-card px-4 py-3">
-                  <p className="text-sm text-ink-2">{t(`songs.sources.${group[0].source}`)}</p>
-                  <ul className="divide-y divide-line-subtle">
-                    {group.map((song) => (
-                      <li key={song.id}>
-                        <Link
-                          href={`/admin/chansons/${song.id}`}
-                          className="flex min-h-11 flex-col items-start justify-center py-2 text-link underline-offset-4 wrap-anywhere hover:underline"
-                        >
-                          <SongTitles titleAr={song.titleAr} titleLatin={song.titleLatin} />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
+            <DuplicateGroups groups={duplicates.map((songs) => ({ songs }))} />
           </section>
         ) : null}
 

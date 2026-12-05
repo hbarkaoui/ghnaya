@@ -23,6 +23,7 @@ const playlist = (
   updatedAt,
   sessionAt: null,
   createdByName: null,
+  isFavorites: false,
 });
 
 
@@ -65,6 +66,7 @@ describe("toAddTarget", () => {
       club: JASMINS,
       songIds: ["s-1", "s-2"],
       updatedAt: "2026-11-18T19:30:00Z",
+      isFavorites: false,
     });
   });
 });

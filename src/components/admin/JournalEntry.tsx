@@ -43,6 +43,7 @@ export async function JournalEntry({ event, locale }: { event: AdminEventRow; lo
         {dialect ? <p>{t("journal.dialect", { dialect: tDialects(dialect) })}</p> : null}
         {before && after ? <p>{t("journal.roleChange", { before: roles(before), after: roles(after) })}</p> : null}
         <ArtistDetails event={event} />
+        <SongMergeDetails event={event} />
         {reason ? <p className="whitespace-pre-line">{t.rich("journal.reason", { reason, person })}</p> : null}
       </div>
     </li>
@@ -72,6 +73,28 @@ async function ArtistDetails({ event }: { event: AdminEventRow }) {
         </>
       ) : null}
       {duplicates > 0 ? <p>{t("duplicates", { count: duplicates, n: String(duplicates) })}</p> : null}
+    </>
+  );
+}
+
+/** Fusion de doublons : les versions retirées et les playlists qui sont passées sur la version gardée. */
+async function SongMergeDetails({ event }: { event: AdminEventRow }) {
+  if (event.action !== "songs_merged") return null;
+  const t = await getTranslations("admin.journal");
+  const removed = Array.isArray(event.details.songIds) ? event.details.songIds.filter((id) => typeof id === "string") : [];
+  const playlists = Number(event.details.playlists) || 0;
+  return (
+    <>
+      <ul className="flex flex-wrap gap-x-4">
+        {removed.map((id, index) => (
+          <li key={id}>
+            <Link href={`/admin/chansons/${id}`} className="inline-flex min-h-11 items-center text-link underline-offset-4 hover:underline">
+              {t("removedVersion", { n: String(index + 1) })}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p>{t("playlistsUpdated", { count: playlists, n: String(playlists) })}</p>
     </>
   );
 }

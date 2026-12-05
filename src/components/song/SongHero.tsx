@@ -1,7 +1,7 @@
 import { Play } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { AddToPlaylistButton } from "@/components/playlist/AddToPlaylist";
+import { AddToPlaylistButton, FavoriteButton } from "@/components/playlist/AddToPlaylist";
 import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
 import { Badge } from "@/components/ui/Badge";
 import { coverStyle } from "@/components/ui/cover";
@@ -83,7 +83,7 @@ export async function SongHero({
         </Badge>
       </div>
 
-      {/* flex-wrap : avec un texte agrandi à 200 %, les deux boutons ronds passent sous « Chanter » au lieu de déborder. */}
+      {/* flex-wrap : avec un texte agrandi à 200 %, les boutons ronds passent sous « Chanter » au lieu de déborder. */}
       <div id={SONG_ACTIONS_ID} className="mt-4 flex flex-wrap items-center gap-3">
         <Link
           href={readHref}
@@ -94,6 +94,7 @@ export async function SongHero({
           {t("song.sing")}
         </Link>
         <AddToPlaylistScope returnTo={`/chanson/${song.id}`}>
+          <FavoriteButton variant="icon" song={{ id: song.id, titleAr, titleLatin }} />
           <AddToPlaylistButton variant="icon" song={{ id: song.id, titleAr, titleLatin }} />
         </AddToPlaylistScope>
         <ShareButton title={songDisplayTitle(song, locale)} />

@@ -11,6 +11,7 @@ const playlist = (id: string, updatedAt: string, sessionAt: string | null = null
   updatedAt,
   sessionAt,
   createdByName: null,
+  isFavorites: false,
 });
 
 const NOW = new Date("2026-12-03T18:00:00Z");

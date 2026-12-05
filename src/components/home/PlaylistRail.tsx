@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Bidi } from "@/components/ui/Bidi";
 import { Cover } from "@/components/ui/CoverArt";
+import { playlistName } from "@/lib/playlist/name";
 import type { Playlist } from "@/types/catalog";
 import { SessionWhenLabel } from "./SessionWhenLabel";
 
@@ -61,12 +62,13 @@ export async function PlaylistRail({
         {leading}
         {playlists.slice(0, max).map((p) => {
           const count = counts.get(p.id) ?? 0;
+          const name = playlistName(p, t("favorites.name"));
           return (
             <li key={p.id} className={RAIL_TILE}>
               <Link href={`/playlists/${p.id}`} className="group block rounded-lg">
-                <Cover name={p.name} size="lg" className="aspect-square h-auto! w-full! transition-transform duration-(--duration-fast) group-hover:scale-[1.02] motion-reduce:transition-none" />
+                <Cover name={name} size="lg" className="aspect-square h-auto! w-full! transition-transform duration-(--duration-fast) group-hover:scale-[1.02] motion-reduce:transition-none" />
                 <span className="mt-2 line-clamp-2 block text-sm font-medium">
-                  <Bidi>{p.name}</Bidi>
+                  <Bidi>{name}</Bidi>
                 </span>
                 <span className="block text-xs text-ink-2">
                   {showClub ? (

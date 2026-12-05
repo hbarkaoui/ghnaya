@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { ReaderEmpty } from "@/components/reader/ReaderEmpty";
 import { ReaderShell } from "@/components/reader/ReaderShell";
 import { canEditPlaylist, canViewPlaylist } from "@/lib/auth/permissions";
 import { signInHref } from "@/lib/auth/returnPath";
 import { getSong } from "@/lib/catalog/read";
+import { playlistName } from "@/lib/playlist/name";
 import { getPlaylist } from "@/lib/playlist/queries";
 import { toReaderEntry } from "@/lib/reader/entry";
 import { getCurrentUser } from "@/lib/session";
@@ -20,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { playlistId } = await params;
   const [playlist, user] = await Promise.all([getPlaylist(playlistId), getCurrentUser()]);
   const visible = playlist && canViewPlaylist(user, playlist);
-  return { title: visible ? playlist.name : undefined, robots: { index: false } };
+  const t = await getTranslations("favorites");
+  return { title: visible ? playlistName(playlist, t("name")) : undefined, robots: { index: false } };
 }
 
 /**
@@ -46,8 +49,11 @@ export default async function ReaderPage({ params }: Props) {
     })
     .map(({ song, note }, i) => toReaderEntry(song, i + 1, note));
 
+  const t = await getTranslations("favorites");
+  const heading = { id: playlist.id, name: playlistName(playlist, t("name")) };
+
   if (entries.length === 0) {
-    return <ReaderEmpty playlist={{ id: playlist.id, name: playlist.name }} canEdit={canEditPlaylist(user, playlist)} />;
+    return <ReaderEmpty playlist={heading} canEdit={canEditPlaylist(user, playlist)} />;
   }
 
   const start = Number(position);
@@ -55,7 +61,7 @@ export default async function ReaderPage({ params }: Props) {
 
   return (
     <ReaderShell
-      playlist={{ id: playlist.id, name: playlist.name }}
+      playlist={heading}
       entries={entries}
       initialPosition={start}
       fallbackHref={`/playlists/${playlist.id}`}
