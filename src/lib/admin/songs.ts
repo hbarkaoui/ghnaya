@@ -108,7 +108,7 @@ function bulkChange(input: BulkInput) {
       };
     case "restore":
       return {
-        set: sql`status = 'published', removed_reason = NULL, removed_by_bulk = false`,
+        set: sql`status = 'published', removed_reason = NULL, removed_by_bulk = false, merged_into_id = NULL`,
         where: sql`status = 'removed'`,
         action: "songs_restored" as const,
         details: {},

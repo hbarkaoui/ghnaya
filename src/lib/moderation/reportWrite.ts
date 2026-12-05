@@ -72,7 +72,8 @@ export function resolveReport(
 /** Annule un retrait doux (spec §9, « Réversibilité ») : la chanson est de nouveau publiée, son motif effacé. */
 export async function restoreSong(db: Executor, songId: string): Promise<"restored" | "notRemoved"> {
   const res = await db.execute(sql`
-    UPDATE songs SET status = 'published', removed_reason = NULL, removed_by_bulk = false, updated_at = now()
+    UPDATE songs SET status = 'published', removed_reason = NULL, removed_by_bulk = false, merged_into_id = NULL,
+      updated_at = now()
     WHERE id = ${songId} AND status = 'removed'
     RETURNING id`);
   return res.rows.length > 0 ? "restored" : "notRemoved";

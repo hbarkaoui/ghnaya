@@ -47,6 +47,28 @@ export function insertItem<T extends Item>(items: T[], restored: T): T[] {
   return renumber(sorted);
 }
 
+/**
+ * Fusion de chansons en double : `keepId` prend la place des versions `otherIds` (la sienne s'il y était déjà, sinon
+ * celle de la première), avec toutes leurs notes, la sienne d'abord.
+ */
+export function mergeItems<T extends Item & Pick<PlaylistItem, "note">>(
+  items: T[],
+  keepId: string,
+  otherIds: ReadonlySet<string>,
+): T[] {
+  const sorted = byPosition(items);
+  const group = sorted.filter((item) => item.songId === keepId || otherIds.has(item.songId));
+  if (group.length === 0) return items;
+  const kept = group.find((item) => item.songId === keepId) ?? group[0];
+  // shortcut: des notes réunies peuvent dépasser NOTE_MAX_LENGTH ; rien n'est perdu tant que la note n'est pas retouchée.
+  const note = [...new Set([kept, ...group].flatMap((item) => item.note ?? []))].join(" · ") || null;
+  return renumber(
+    sorted
+      .filter((item) => item === kept || !group.includes(item))
+      .map((item) => (item === kept ? { ...item, songId: keepId, note } : item)),
+  );
+}
+
 /** Note sur une seule ligne, sans espaces autour, limitée en longueur ; une note vide devient `null`. */
 export function normalizeNote(raw: string): string | null {
   const note = raw.replace(/\s+/g, " ").trim().slice(0, NOTE_MAX_LENGTH).trim();
