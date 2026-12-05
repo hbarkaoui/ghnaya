@@ -963,6 +963,42 @@
       "artists": "Artistes"
     },
     "songs": {
+      "merge": {
+        "compare": "Comparer et fusionner",
+        "compareNamed": "Comparer et fusionner « {title} »",
+        "title": "Comparer et fusionner",
+        "allTitle": "Doublons probables",
+        "allHint": "Comparez les versions d'une même chanson, puis gardez la bonne.",
+        "allLink": "Doublons probables ({n})",
+        "count": "{count, plural, one {{n} chanson en double} other {{n} chansons en double}}",
+        "empty": {
+          "title": "Aucun doublon probable",
+          "body": "Les chansons importées sous un même artiste ont toutes un titre différent.",
+          "action": "Voir les chansons"
+        },
+        "hint": "Les paroles de la version gardée restent. Les autres versions sont retirées, et les playlists et favoris passent sur celle gardée.",
+        "version": "Version {n}",
+        "lines": "{count, plural, one {{n} ligne} other {{n} lignes}}",
+        "playlists": "{count, plural, =0 {Dans aucune playlist} one {Dans {n} playlist} other {Dans {n} playlists}}",
+        "open": "Ouvrir la fiche",
+        "openNamed": "Ouvrir la fiche de la version {n}",
+        "keep": "Garder celle-ci",
+        "keepNamed": "Garder celle-ci (version {n})",
+        "confirmBody": "Garder la version {n} et retirer les autres ? Vous pourrez les rétablir, mais les playlists garderont la version choisie.",
+        "confirm": "Confirmer la fusion",
+        "cancel": "Annuler",
+        "gone": {
+          "title": "Plus de doublon à comparer",
+          "body": "Ces chansons ne sont plus des doublons.",
+          "action": "Voir tous les doublons"
+        },
+        "done": "Chansons fusionnées.",
+        "errors": {
+          "notFound": "Une de ces chansons n'existe plus.",
+          "notDuplicates": "Ces chansons ne sont plus des doublons. Rechargez la page.",
+          "pendingProposal": "Une version à retirer a une proposition en attente. Traitez-la d'abord."
+        }
+      },
       "add": "Ajouter une chanson",
       "form": {
         "publish": "Publier la chanson",
@@ -1092,7 +1128,7 @@
         "seeSongs": "Voir ses chansons",
         "publicPage": "Voir la page publique",
         "duplicates": "Doublons probables",
-        "duplicatesHint": "Retirez à la main la version en trop."
+        "duplicatesHint": "Comparez les versions, puis gardez la bonne."
       },
       "rename": {
         "title": "Renommer",
@@ -1192,9 +1228,12 @@
         "artist_renamed": "Artiste renommé",
         "artist_alias_added": "Alias ajouté",
         "artist_alias_removed": "Alias retiré",
-        "artists_merged": "Artistes fusionnés"
+        "artists_merged": "Artistes fusionnés",
+        "songs_merged": "Chansons fusionnées"
       },
       "by": "Par : <person>{name}</person>",
+      "removedVersion": "Version retirée {n}",
+      "playlistsUpdated": "{count, plural, =0 {Aucune playlist mise à jour} one {{n} playlist mise à jour} other {{n} playlists mises à jour}}",
       "cli": "Ligne de commande",
       "songs": "{count, plural, one {{n} chanson} other {{n} chansons}}",
       "missing": "Cible introuvable",

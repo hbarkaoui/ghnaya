@@ -135,7 +135,8 @@ test("un admin ajoute un alias, renomme et fusionne un artiste et le retrouve au
   await warning.getByRole("button", { name: "Annuler" }).click();
   await expect(page.getByRole("region", { name: "Chansons", exact: true })).toContainText("3 chansons");
   const duplicates = page.getByRole("region", { name: "Doublons probables" });
-  await expect(duplicates.getByRole("link", { name: "Mawel el bhar" })).toHaveCount(2);
+  await expect(duplicates.getByRole("link", { name: "Mawel el bhar", exact: true })).toHaveCount(2);
+  await expect(duplicates.getByRole("link", { name: /^Comparer et fusionner/ })).toHaveCount(1);
   await expectNoSideScroll(page);
 
   // Les chansons déplacées.

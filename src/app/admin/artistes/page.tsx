@@ -1,7 +1,9 @@
 import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { AdminTabs } from "@/components/admin/AdminTabs";
+import { DuplicatesLink } from "@/components/admin/DuplicatesLink";
 import { ArtistTable } from "@/components/admin/ArtistTable";
 import { TextField } from "@/components/form/TextField";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -30,6 +32,10 @@ export default async function AdminArtistsPage({ searchParams }: PageProps<"/adm
       <PageHeader variant="sub" title={t("title")} backHref="/moi" wide />
       <PageMain width="wide">
         <AdminTabs />
+        {/* Le comptage parcourt tout le catalogue : la page n'attend pas. */}
+        <Suspense fallback={null}>
+          <DuplicatesLink />
+        </Suspense>
         <form
           // Champ non contrôlé : il repart de l'adresse quand elle change (« Effacer la recherche »).
           key={adminArtistsHref(filters)}
