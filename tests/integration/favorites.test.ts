@@ -1,5 +1,6 @@
 // Favoris (spec 2026-12-05 § 2) : une playlist par compte, qu'on remplit avec le cœur.
-import { eq } from "drizzle-orm";
+import { readFile } from "node:fs/promises";
+import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { playlists } from "@/lib/db/schema";
@@ -53,5 +54,18 @@ describe("favoris", () => {
     const club = await insertClub({ name: "Les Jasmins", animatorIds: [sami.id] });
     await expect(db.insert(playlists).values({ name: "Favoris", clubId: club.id, isFavorites: true })).rejects.toThrow();
     expect(await db.select().from(playlists).where(eq(playlists.isFavorites, true))).toEqual([]);
+  });
+
+  it("la migration 0013 la donne aux comptes déjà inscrits, une fois", async () => {
+    const [first, second] = [await insertUser(), await insertUser()];
+    const existing = await ensureFavorites(db, first.id);
+    const migration = await readFile("drizzle/0013_favorites_song_merge.sql", "utf8");
+    const backfill = migration.split("--> statement-breakpoint").at(-1)!;
+    expect(backfill).toContain('INSERT INTO "playlists"');
+    await db.execute(sql.raw(backfill));
+    await db.execute(sql.raw(backfill));
+    const rows = await db.select().from(playlists).where(eq(playlists.isFavorites, true));
+    expect(rows.map((p) => p.ownerUserId).sort()).toEqual([first.id, second.id].sort());
+    expect(rows.map((p) => p.id)).toContain(existing);
   });
 });
