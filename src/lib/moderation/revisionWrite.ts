@@ -1,5 +1,6 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
+import { lockArtistKeys, redirectGoneArtists } from "@/lib/catalog/artistRedirects";
 import { artistIdentityKey, upsertArtist } from "@/lib/catalog/artists";
 import { ARTISTS_OF } from "@/lib/catalog/queries";
 import { songSearchColumns } from "@/lib/catalog/searchColumns";
@@ -83,8 +84,9 @@ type ArtistNamesRow = {
 };
 
 /**
- * Approuve une proposition (spec §8.5), en une transaction. Verrous : la proposition, puis la chanson
- * corrigée. Les nouveaux artistes sont créés, ou retrouvés par leur clé d'identité s'ils existent déjà.
+ * Approuve une proposition (spec §8.5), en une transaction. Verrous : les clés d'artistes (partagé), la
+ * proposition, puis la chanson corrigée. Un artiste cité qui a disparu est remplacé par celui qui l'a absorbé,
+ * ou recréé par son nom. Les nouveaux artistes sont créés, ou retrouvés par leur clé d'identité s'ils existent déjà.
  * Un ajout crée la chanson (source « contribution ») ; une correction la met à jour sous le même identifiant,
  * avec la même source, et la verrouille contre les imports (écart 6). Les colonnes de recherche sont
  * recalculées. Un refus (`ok: false`) n'écrit rien : il survient avant toute écriture.
@@ -94,6 +96,7 @@ export function approveRevision(
   input: { revisionId: string; reviewerId: string; note: string | null },
 ): Promise<ApproveResult> {
   return db.transaction(async (tx): Promise<ApproveResult> => {
+    await lockArtistKeys(tx, "shared");
     const found = await tx.execute<{ song_id: string | null; payload: ProposalPayload; status: ProposalStatus }>(sql`
       SELECT song_id, payload, status FROM song_revisions WHERE id = ${input.revisionId} FOR UPDATE`);
     const revision = found.rows[0];
@@ -121,10 +124,12 @@ export function approveRevision(
       };
     }
 
+    const payload = await redirectGoneArtists(tx, revision.payload);
+
     // Artistes nouveaux (`id` nul), par leur position dans la proposition. Ils sont créés dans l'ordre de leur
     // clé d'identité : deux approbations qui créent les mêmes artistes prennent leurs verrous dans le même
     // ordre, et ne peuvent pas s'interbloquer.
-    const newArtists = revision.payload.artists
+    const newArtists = payload.artists
       .flatMap((artist, index) => {
         if (artist.id !== null) return [];
         const input = { nameAr: artist.nameAr ?? undefined, nameLatin: artist.nameLatin ?? undefined };
@@ -140,7 +145,7 @@ export function approveRevision(
     // Identifiant de la nouvelle chanson, tiré par PostgreSQL comme tous les identifiants du projet.
     const songId =
       current?.id ?? (await tx.execute<{ id: string }>(sql`SELECT gen_random_uuid() AS id`)).rows[0].id;
-    const song = songFromProposal(revision.payload, current, {
+    const song = songFromProposal(payload, current, {
       songId,
       artistId: (index) => createdArtists.get(index)!,
     });

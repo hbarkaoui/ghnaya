@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AddToPlaylistButton } from "@/components/playlist/AddToPlaylist";
 import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
@@ -11,7 +11,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { CARD_GRID } from "@/components/ui/styles";
 import { artistHref, parseArtistParams } from "@/lib/artist/routes";
+import { redirectTargetOf } from "@/lib/catalog/artistRedirects";
 import { getArtistPage } from "@/lib/catalog/read";
+import { db } from "@/lib/db/client";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/artiste/[id]">): Promise<Metadata> {
   const [{ id }, raw] = await Promise.all([params, searchParams]);
@@ -26,13 +28,19 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/art
 
 /**
  * Page artiste (IA, sous Chercher) : les noms arabe et latin, le nombre de chansons, puis ses chansons
- * en résultats de recherche avec « Ajouter », 50 par page. Un artiste inconnu renvoie la 404 du segment.
+ * en résultats de recherche avec « Ajouter », 50 par page. L'adresse d'un artiste absorbé par une fusion mène à
+ * celui qui reste ; un autre artiste inconnu renvoie la 404 du segment.
  */
 export default async function ArtistPage({ params, searchParams }: PageProps<"/artiste/[id]">) {
   const [{ id }, raw] = await Promise.all([params, searchParams]);
   const { page } = parseArtistParams(raw);
   const data = await getArtistPage(id, page);
-  if (!data) notFound();
+  if (!data) {
+    // Pas permanente : le retrait d'un alias peut défaire la redirection.
+    const target = await redirectTargetOf(db, id);
+    if (target) redirect(artistHref(target, page));
+    notFound();
+  }
 
   const t = await getTranslations("artist");
   const { artist, total, lastPage, items } = data;

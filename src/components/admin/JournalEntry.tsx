@@ -9,14 +9,23 @@ import { DIALECTS } from "@/types/catalog";
 
 const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 
-/** Une ligne du journal : quand et par qui, puis l'action, sa cible, le motif, les rôles ou le dialecte. */
+/** Les noms d'un artiste notés dans `details`, joints ; nul s'il n'y en a pas de lisible. */
+function artistNames(value: unknown): string | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { nameAr, nameLatin } = value as { nameAr?: unknown; nameLatin?: unknown };
+  return [text(nameAr), text(nameLatin)].filter(Boolean).join(" · ") || null;
+}
+
+/** Une ligne du journal : quand et par qui, puis l'action, sa cible et ce que `details` en dit. */
 export async function JournalEntry({ event, locale }: { event: AdminEventRow; locale: string }) {
   const [t, tDialects] = await Promise.all([getTranslations("admin"), getTranslations("dialects")]);
   const iso = event.createdAt.toISOString();
   const actor = event.via === "cli" ? t("journal.cli") : await personLabel(event.actorName);
   const reason = text(event.details.reason);
   const dialect = DIALECTS.find((value) => value === event.details.dialect);
-  const { before, after } = event.details as { before?: RoleState; after?: RoleState };
+  // `before` et `after` portent des rôles ou des noms d'artiste, selon l'action.
+  const { before, after } =
+    event.action === "roles_changed" ? (event.details as { before?: RoleState; after?: RoleState }) : {};
   const roles = (state: RoleState) =>
     [t(`roles.${state.globalRole}`), ...(state.isAnimator ? [t("roles.animator")] : [])].join(" · ");
 
@@ -33,9 +42,37 @@ export async function JournalEntry({ event, locale }: { event: AdminEventRow; lo
         <Target event={event} />
         {dialect ? <p>{t("journal.dialect", { dialect: tDialects(dialect) })}</p> : null}
         {before && after ? <p>{t("journal.roleChange", { before: roles(before), after: roles(after) })}</p> : null}
+        <ArtistDetails event={event} />
         {reason ? <p className="whitespace-pre-line">{t.rich("journal.reason", { reason, person })}</p> : null}
       </div>
     </li>
+  );
+}
+
+/** Renommage, alias ou fusion : les noms, les chansons déplacées et les doublons probables. */
+async function ArtistDetails({ event }: { event: AdminEventRow }) {
+  if (event.targetType !== "artist") return null;
+  const t = await getTranslations("admin.journal");
+  const { details } = event;
+  const before = artistNames(details.before);
+  const after = artistNames(details.after);
+  const alias = text(details.alias);
+  const absorbed = text(details.mergedName);
+  const moved = Number(details.count) || 0;
+  const duplicates = Array.isArray(details.collisions) ? details.collisions.length : 0;
+
+  return (
+    <>
+      {before && after ? <p>{t.rich("renamed", { before, after, person })}</p> : null}
+      {alias ? <p>{t.rich("alias", { alias, person })}</p> : null}
+      {event.action === "artists_merged" ? (
+        <>
+          {absorbed ? <p>{t.rich("absorbed", { name: absorbed, person })}</p> : null}
+          <p>{t("moved", { count: moved, n: String(moved) })}</p>
+        </>
+      ) : null}
+      {duplicates > 0 ? <p>{t("duplicates", { count: duplicates, n: String(duplicates) })}</p> : null}
+    </>
   );
 }
 
@@ -48,8 +85,8 @@ async function Target({ event }: { event: AdminEventRow }) {
     const count = Number(event.details.count) || 0;
     return <p>{t("songs", { count, n: String(count) })}</p>;
   }
-  if (event.targetName !== null && event.targetType !== "artist") {
-    const base = event.targetType === "user" ? "/admin/comptes" : "/admin/chansons";
+  if (event.targetName !== null) {
+    const base = { user: "/admin/comptes", song: "/admin/chansons", artist: "/admin/artistes" }[event.targetType];
     return (
       <p>
         <Link
@@ -61,7 +98,7 @@ async function Target({ event }: { event: AdminEventRow }) {
       </p>
     );
   }
-  if (event.targetType !== "user") return <p>{event.targetName === null ? t("missing") : <Bidi>{event.targetName}</Bidi>}</p>;
+  if (event.targetType !== "user") return <p>{t("missing")}</p>;
   const email = event.action === "user_closed" ? text(event.details.email) : null;
   return (
     <p>

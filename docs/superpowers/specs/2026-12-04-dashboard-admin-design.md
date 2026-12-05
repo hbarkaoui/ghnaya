@@ -1,7 +1,7 @@
 # Dashboard d'administration — Design
 
 - **Date** : 2026-12-04
-- **Statut** : validée le 04/12/2026 ; lots 1 et 2 implémentés.
+- **Statut** : validée le 04/12/2026 ; lots 1, 2 et 3 implémentés.
 - **Remplace** : au § 4.3 de `2026-11-18-plateforme-paroles-design.md`, la décision du 22/11/2026 « sans page d'administration ».
 
 ## 1. Objectif
@@ -129,31 +129,43 @@ L'import et l'approbation reconnaissent aujourd'hui un artiste à sa seule clé 
 artist_redirects(identity_key primary key, artist_id (ON DELETE CASCADE), old_artist_id null)
 ```
 
-`upsertArtist` cherche d'abord un artiste portant la clé, puis une redirection ; dans ce second cas il renvoie l'artiste visé sans modifier ses noms. Une redirection ne peut pas porter la clé d'un artiste existant, ni viser deux artistes. Elle est créée par le renommage, la fusion et l'ajout d'un alias dans `/admin`. Les alias déjà en base ne sont pas repris : ceux de l'import restent résolus par `artist-aliases.yaml`.
+`upsertArtist` cherche d'abord un artiste portant la clé, puis une redirection ; dans ce second cas il renvoie l'artiste visé sans modifier ses noms. Une redirection ne peut pas porter la clé d'un artiste existant, ni viser deux artistes (la première posée reste). Elle est créée par le renommage, la fusion et l'ajout d'un alias dans `/admin`. Les alias déjà en base ne sont pas repris : ceux de l'import restent résolus par `artist-aliases.yaml`.
+
+**Verrou** : un verrou consultatif des clés d'artistes, tenu jusqu'à la fin de la transaction et pris avant tout verrou de ligne. `upsertArtist`, l'approbation d'une proposition et la publication d'une chanson depuis `/admin` le prennent partagé ; le renommage, les alias et la fusion le prennent exclusif. Il ne couvre pas un import entier : `upsertSong` ne le prend pas et l'import LRCLIB garde en mémoire les artistes déjà vus. Aucun renommage, retrait d'alias ou fusion pendant un import (`docs/exploitation/mise-en-production.md`, § 2).
 
 ### 6.2 Renommer et gérer les alias
 
-- Noms arabe et latin (au moins un). Si la nouvelle clé appartient à un autre artiste, le renommage est refusé et la fusion proposée.
-- L'ancien nom devient un alias, avec sa redirection.
-- Ajouter ou retirer un alias met à jour les redirections. Retirer un alias issu d'une fusion prévient que l'import pourra recréer l'ancien artiste.
+- Noms arabe et latin (au moins un). Si la nouvelle clé appartient à un autre artiste, ou est redirigée vers lui, le renommage est refusé et la fusion proposée.
+- Les anciens noms deviennent des alias ; leurs clés et l'ancienne clé d'identité mènent à l'artiste.
+- Reprendre comme nom une clé déjà redirigée vers l'artiste lui-même retire cette redirection ; si elle gardait l'adresse d'un artiste absorbé, l'ancienne clé d'identité la reprend.
+- Ajouter un alias pose sa redirection (refusé si sa clé désigne un autre artiste). Le retirer supprime la redirection si aucun nom ni autre alias de l'artiste ne donne la même clé.
+- Quand le retrait supprime une redirection (ancien nom après un renommage, nom d'un artiste absorbé, alias ajouté), il se confirme : l'écran prévient que l'import pourra recréer l'ancien artiste et dupliquer ses chansons. Si la redirection porte aussi un artiste absorbé, il ajoute que l'adresse `/artiste/<ancien id>` peut cesser de rediriger (c'est le cas quand la redirection retirée était la dernière à la porter). La mention « Issu d'une fusion » n'est qu'indicative : après un renommage, elle peut désigner l'ancien nom, qui a hérité de l'adresse ; la confirmation n'en dépend pas.
+- Ces trois gestes ne demandent pas de connexion récente.
 
 ### 6.3 Fusionner B dans A
 
-Connexion récente exigée. La confirmation affiche le nombre de chansons déplacées et rappelle que la fusion ne s'annule pas. Dans une transaction :
+La fusion se lance depuis la fiche de l'artiste gardé, A (« Absorber un autre artiste ») : recherche de B, puis confirmation. Connexion récente exigée. La confirmation affiche le nombre de chansons déplacées et rappelle que la fusion ne s'annule pas. Dans une transaction :
 
-1. les chansons de B passent à A ; une chanson qui citait les deux ne cite plus que A, avec le rôle principal si l'un des deux l'avait ;
-2. les noms et alias de B deviennent des alias de A ; les redirections de B, et sa propre clé, visent A, avec `old_artist_id = B` ;
-3. les propositions en attente qui citent B citent A ;
-4. B est supprimé ;
-5. le journal garde les identifiants des chansons déplacées.
+1. les chansons de B passent à A ; une chanson qui citait les deux ne cite plus que A, avec le rôle principal si l'un des deux l'avait, à la première des deux places ;
+2. les noms et alias de B deviennent des alias de A ;
+3. les redirections qui visaient B visent A ; celles d'une fusion antérieure gardent leur `old_artist_id`, les autres reçoivent B ;
+4. les propositions en attente qui citent B citent A, une seule fois ;
+5. B est supprimé ; sa clé d'identité et les clés de ses deux noms sont redirigées vers A, avec `old_artist_id = B` ;
+6. le journal garde le nom et l'identifiant de B, les identifiants des chansons déplacées et ceux des doublons (§ 6.4).
 
-`/artiste/<ancien id>` redirige vers A.
+`/artiste/<ancien id>` redirige vers A (redirection temporaire : le retrait d'un alias peut la défaire).
+
+Une proposition qui cite un artiste disparu entre-temps est corrigée à l'approbation : la chanson publiée cite celui qui l'a absorbé, sinon un artiste recréé à partir du nom proposé.
 
 ### 6.4 Clés de dédoublonnage
 
-Après un renommage ou une fusion, les colonnes de recherche des chansons touchées sont recalculées, ainsi que `dedupe_key` quand l'artiste en est l'artiste principal.
+Après un renommage ou un changement d'alias, les colonnes de recherche des chansons de l'artiste sont recalculées ; après une fusion, celles de toutes les chansons de l'artiste gardé, pour que ses nouveaux alias les retrouvent.
 
-**Collision** (même titre, même source) : la chanson déplacée garde son ancienne clé, **les deux chansons sont verrouillées** contre l'import, et l'écran de résultat les liste comme doublons probables, à retirer à la main. Sans ce verrou, un import écraserait l'une avec les paroles de l'autre.
+`dedupe_key` n'est pas recalculée à partir du titre actuel : au renommage et à la fusion, seule sa part artiste est remplacée, quand elle commence par l'ancienne clé d'identité de l'artiste renommé ou absorbé. Sa part titre reste celle de l'import, même si le titre a été corrigé depuis. Cela vaut aussi pour les chansons (hors contributions) qui ne citent plus cet artiste mais dont la clé en dérive encore.
+
+**Collision** (nouvelle clé déjà prise par une chanson de la même source, hors contributions) : la chanson garde son ancienne clé et **les deux chansons sont verrouillées** contre l'import, qui écraserait sinon l'une avec les paroles de l'autre. Le message du renommage en donne le nombre et le journal les identifiants.
+
+**Doublons probables** : calculés à chaque affichage de la fiche d'un artiste, à retirer à la main. Ce sont ses chansons publiées et importées, dont il est l'artiste principal, de même source et de même part titre de la clé (deux au moins). Un groupe disparaît quand il n'y reste qu'une chanson publiée.
 
 ## 7. Tests
 

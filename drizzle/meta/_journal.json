@@ -85,6 +85,13 @@
       "when": 1796397208579,
       "tag": "0011_admin_events",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796420644749,
+      "tag": "0012_artist_redirects",
+      "breakpoints": true
     }
   ]
 }

@@ -10,8 +10,8 @@ export const PRIVACY_META_FR = {
  * Politique de confidentialité, tirée de ce que fait le code (schéma `lib/db/schema`, Better Auth,
  * limites de requêtes, suppression de compte) et du guide de mise en production, puis relue par une
  * juriste le 27/11/2026. Points « À valider » réglés et version arabe relue le 29/11/2026 : version définitive.
- * Journal et espace d'administration ajoutés le 04/12/2026, complétés le même jour pour les chansons gérées
- * depuis cet espace.
+ * Journal et espace d'administration ajoutés le 04/12/2026, complétés le même jour pour les chansons puis les
+ * artistes gérés depuis cet espace.
  */
 export function PrivacyFr() {
   return (
@@ -95,9 +95,12 @@ export function PrivacyFr() {
           Certains gestes d&rsquo;administration sont notés dans un journal : le changement des rôles d&rsquo;un
           compte, sa suspension, son rétablissement et sa fermeture ; le retrait et le rétablissement de
           chansons depuis l&rsquo;espace d&rsquo;administration ou en ligne de commande, ainsi que le changement de
-          dialecte de plusieurs chansons à la fois. Le journal garde le geste, sa date, le compte ou les
-          chansons concernés, le motif quand il y en a un, et l&rsquo;administrateur qui l&rsquo;a fait (pour un
-          geste lancé en ligne de commande, il note seulement ce mode, sans nom).
+          dialecte de plusieurs chansons à la fois ; le renommage, les alias et la fusion d&rsquo;artistes. Le
+          journal garde le geste, sa date, le compte, les chansons ou l&rsquo;artiste concernés, le motif quand il
+          y en a un, et l&rsquo;administrateur qui l&rsquo;a fait (pour un geste lancé en ligne de commande, il note
+          seulement ce mode, sans nom). Pour un artiste, il garde aussi ses noms avant et après un renommage,
+          l&rsquo;alias ajouté ou retiré et, pour une fusion, le nom de l&rsquo;artiste absorbé et les chansons
+          déplacées.
         </p>
         <p>
           Enfin, votre navigateur garde vos préférences du lecteur (taille du texte, mode sombre, affichage) dans
@@ -116,7 +119,7 @@ export function PrivacyFr() {
             <strong className="font-medium">modérer le catalogue</strong> (intérêt légitime de Ghnaya à
             publier des paroles exactes et licites) : relire les propositions, traiter les signalements et garder la
             trace, dans le journal d&rsquo;administration, des retraits, rétablissements et changements de
-            dialecte ;
+            dialecte, et des changements sur les artistes ;
           </li>
           <li>
             <strong className="font-medium">traiter les signalements de contenus illicites</strong>, y compris
@@ -226,7 +229,7 @@ export function PrivacyFr() {
           <li>un lien de connexion : 15 minutes, puis effacé dans la nuit ;</li>
           <li>les compteurs des limites de requêtes : effacés après un jour environ ;</li>
           <li>l&rsquo;adresse de contact d&rsquo;un signalement : effacée un an après sa clôture ;</li>
-          <li>le journal d&rsquo;administration (rôles, suspension, rétablissement et fermeture d&rsquo;un compte ; retrait et rétablissement de chansons depuis l&rsquo;espace d&rsquo;administration ou en ligne de commande, ainsi que changement de dialecte de plusieurs chansons à la fois) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
+          <li>le journal d&rsquo;administration (rôles, suspension, rétablissement et fermeture d&rsquo;un compte ; retrait et rétablissement de chansons depuis l&rsquo;espace d&rsquo;administration ou en ligne de commande, ainsi que changement de dialecte de plusieurs chansons à la fois ; renommage, alias et fusion d&rsquo;artistes) : un an ; après la fermeture d&rsquo;un compte par un administrateur, il en garde l&rsquo;adresse pendant ce délai, pour répondre à une contestation ;</li>
           <li>
             vos propositions et vos signalements : conservés après la suppression de votre compte, mais sans
             lien avec vous ;

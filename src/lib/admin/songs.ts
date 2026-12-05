@@ -2,6 +2,7 @@
 // vérifié le droit (`requireAdmin`) et les entrées (`validateProposal`, motif, `parseBulk`).
 import "server-only";
 import { sql, TransactionRollbackError } from "drizzle-orm";
+import { lockArtistKeys } from "@/lib/catalog/artistRedirects";
 import type { Db } from "@/lib/db/client";
 import { inList } from "@/lib/db/sqlList";
 import { restoreSong } from "@/lib/moderation/reportWrite";
@@ -25,6 +26,8 @@ export async function publishSong(
 ): Promise<PublishResult> {
   try {
     return await db.transaction(async (tx): Promise<PublishResult> => {
+      // Avant le verrou de la chanson : `approveRevision` le reprend, trop tard pour l'ordre des verrous.
+      await lockArtistKeys(tx, "shared");
       if (input.songId !== null) {
         const found = await tx.execute<{ status: "published" | "removed"; updated_at: string }>(sql`
           SELECT status, updated_at::text AS updated_at FROM songs WHERE id = ${input.songId} FOR UPDATE`);

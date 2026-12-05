@@ -2,7 +2,8 @@
 // consonnes, normalisation), sans relancer d'import. La clé de dédoublonnage contient la clé du titre :
 // elle est recalculée aussi, sinon le prochain import créerait en double les chansons concernées.
 import { sql } from "drizzle-orm";
-import { artistSearchColumns, songSearchColumns, type ArtistNames } from "@/lib/catalog/searchColumns";
+import { artistSearchColumns } from "@/lib/catalog/searchColumns";
+import { computeSongIndex, SONG_INDEX_COLUMNS, type SongIndexRow } from "@/lib/catalog/songIndex";
 import { songDedupeKey } from "@/lib/catalog/songs";
 import type { Db } from "@/lib/db/client";
 
@@ -27,19 +28,12 @@ interface ArtistRow extends Record<string, unknown> {
   search_key: string;
 }
 
-interface SongRow extends Record<string, unknown> {
-  id: string;
-  title_ar: string | null;
-  title_latin: string | null;
-  lyrics: string;
-  source: string;
-  dedupe_key: string;
+interface SongRow extends SongIndexRow {
   search_ar: string;
   search_latin: string;
   search_key: string;
   lyrics_search_ar: string;
   lyrics_search_key: string;
-  artists: Array<ArtistNames & { identityKey: string }>;
 }
 
 async function reindexArtists(db: Db): Promise<number> {
@@ -66,29 +60,18 @@ async function reindexSongs(db: Db, log: (line: string) => void): Promise<Omit<R
   const report = { songsUpdated: 0, dedupeConflicts: 0 };
   for (let last = FIRST_ID; ; ) {
     const res = await db.execute<SongRow>(sql`
-      SELECT s.id, s.title_ar, s.title_latin, s.lyrics, s.source, s.dedupe_key, s.search_ar, s.search_latin,
-        s.search_key, s.lyrics_search_ar, s.lyrics_search_key,
-        COALESCE((
-          SELECT json_agg(json_build_object('nameAr', a.name_ar, 'nameLatin', a.name_latin, 'aliases', a.aliases,
-            'identityKey', a.identity_key) ORDER BY sa.position)
-          FROM song_artists sa JOIN artists a ON a.id = sa.artist_id WHERE sa.song_id = s.id
-        ), '[]'::json) AS artists
+      SELECT ${SONG_INDEX_COLUMNS}, s.search_ar, s.search_latin, s.search_key, s.lyrics_search_ar, s.lyrics_search_key
       FROM songs s WHERE s.id > ${last}::uuid ORDER BY s.id LIMIT ${BATCH}`);
     if (res.rows.length === 0) return report;
     await db.transaction(async (tx) => {
       for (const s of res.rows) {
-        const c = songSearchColumns({ titleAr: s.title_ar, titleLatin: s.title_latin, lyrics: s.lyrics, artists: s.artists });
         const title = s.title_ar ?? s.title_latin;
-        let dedupeKey = s.artists[0] && title ? songDedupeKey(s.artists[0].identityKey, title) : s.dedupe_key;
-        if (dedupeKey !== s.dedupe_key && s.source !== "contribution") {
-          const taken = await tx.execute<{ id: string }>(sql`
-            SELECT id FROM songs WHERE source = ${s.source}::song_source AND dedupe_key = ${dedupeKey} AND id <> ${s.id}`);
-          if (taken.rows.length > 0) {
-            report.dedupeConflicts += 1;
-            if (report.dedupeConflicts <= MAX_LOGGED_CONFLICTS) {
-              log(`Clé de dédoublonnage « ${dedupeKey} » déjà prise : chanson ${s.id} gardée telle quelle, voir ${taken.rows[0].id}`);
-            }
-            dedupeKey = s.dedupe_key;
+        const wanted = s.artists[0] && title ? songDedupeKey(s.artists[0].identityKey, title) : s.dedupe_key;
+        const { columns: c, dedupeKey, conflict } = await computeSongIndex(tx, s, wanted);
+        if (conflict) {
+          report.dedupeConflicts += 1;
+          if (report.dedupeConflicts <= MAX_LOGGED_CONFLICTS) {
+            log(`Clé de dédoublonnage « ${conflict.wanted} » déjà prise : chanson ${s.id} gardée telle quelle, voir ${conflict.takenBy}`);
           }
         }
         const same =

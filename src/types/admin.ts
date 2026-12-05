@@ -10,6 +10,10 @@ export const ADMIN_ACTIONS = [
   "songs_removed",
   "songs_restored",
   "songs_dialect_changed",
+  "artist_renamed",
+  "artist_alias_added",
+  "artist_alias_removed",
+  "artists_merged",
 ] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 export const ADMIN_TARGETS = ["user", "song", "artist"] as const;

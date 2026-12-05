@@ -11,6 +11,7 @@ export async function AdminTabs() {
         { href: "/admin/comptes", label: t("users") },
         { href: "/admin/journal", label: t("journal") },
         { href: "/admin/chansons", label: t("songs") },
+        { href: "/admin/artistes", label: t("artists") },
       ]}
     />
   );

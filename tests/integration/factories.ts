@@ -1,4 +1,6 @@
 // Plan 2, tâche 1 : fabriques des tests d'intégration (utilisateurs, clubs, chansons).
+import type { UpsertedArtist } from "@/lib/catalog/artists";
+import { upsertSong } from "@/lib/catalog/songs";
 import { db } from "@/lib/db/client";
 import { clubMembers, clubs, reports, songRevisions, songs, users } from "@/lib/db/schema";
 import type { ProposalPayload } from "@/types/proposal";
@@ -52,6 +54,22 @@ export async function insertSong(title: string): Promise<string> {
     .returning({ id: songs.id });
   return row.id;
 }
+
+/** Comme un import LRCLIB : le premier artiste est le principal, les suivants sont invités. */
+export function upsertImport(artists: UpsertedArtist[], title: string, lyrics = "سطر\nسطر") {
+  return upsertSong(db, {
+    titleLatin: title,
+    lyrics,
+    dialect: "tn",
+    source: "lrclib",
+    sourceRef: `test-${next()}`,
+    artists: artists.map((artist, i) => ({ ...artist, role: i === 0 ? "main" : "feat" })),
+  });
+}
+
+/** Chanson importée, avec ses colonnes de recherche et sa clé de dédoublonnage. */
+export const importSong = async (artists: UpsertedArtist[], title: string, lyrics?: string) =>
+  (await upsertImport(artists, title, lyrics)).id;
 
 /** Proposition d'ajout minimale : un artiste connu des données de test (Hedi Jouini), deux vers. */
 export const PAYLOAD: ProposalPayload = {

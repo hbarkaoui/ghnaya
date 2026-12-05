@@ -947,7 +947,8 @@
       "label": "Sections de l'administration",
       "users": "Comptes",
       "journal": "Journal",
-      "songs": "Chansons"
+      "songs": "Chansons",
+      "artists": "Artistes"
     },
     "songs": {
       "add": "Ajouter une chanson",
@@ -1052,6 +1053,90 @@
         "action": "Effacer les filtres"
       }
     },
+    "artists": {
+      "search": {
+        "label": "Filtrer les artistes",
+        "field": "Nom ou alias",
+        "submit": "Filtrer"
+      },
+      "count": "{count, plural, one {{n} artiste} other {{n} artistes}}",
+      "columns": {
+        "nameAr": "Nom arabe",
+        "nameLatin": "Nom latin",
+        "aliases": "Alias",
+        "songs": "Chansons"
+      },
+      "aliasCount": "{count, plural, =0 {Aucun alias} one {{n} alias} other {{n} alias}}",
+      "songCount": "{count, plural, =0 {Aucune chanson} one {{n} chanson} other {{n} chansons}}",
+      "empty": {
+        "title": "Aucun artiste",
+        "body": "Aucun artiste ne répond à cette recherche.",
+        "action": "Effacer la recherche"
+      },
+      "page": {
+        "aliases": "Alias",
+        "fromMerge": "Issu d'une fusion",
+        "songs": "Chansons",
+        "seeSongs": "Voir ses chansons",
+        "publicPage": "Voir la page publique",
+        "duplicates": "Doublons probables",
+        "duplicatesHint": "Retirez à la main la version en trop."
+      },
+      "rename": {
+        "title": "Renommer",
+        "nameAr": "Nom arabe",
+        "nameLatin": "Nom latin",
+        "hint": "L'ancien nom reste reconnu comme alias.",
+        "submit": "Enregistrer les noms"
+      },
+      "alias": {
+        "field": "Nouvel alias",
+        "add": "Ajouter l'alias",
+        "remove": "Retirer",
+        "removeNamed": "Retirer l'alias {alias}",
+        "redirectWarning": "Sans cet alias, un nouvel import pourra recréer l'ancien artiste et dupliquer ses chansons.",
+        "oldAddressWarning": "L'ancienne adresse de la page d'un artiste absorbé pourra aussi cesser de rediriger.",
+        "cancel": "Annuler"
+      },
+      "merge": {
+        "title": "Absorber un autre artiste",
+        "body": "Ses chansons et ses noms passent à l'artiste de cette page.",
+        "field": "Artiste à absorber : nom ou alias",
+        "search": "Chercher",
+        "none": "Aucun autre artiste ne répond à cette recherche.",
+        "more": "Seuls les 10 premiers sont affichés : précisez la recherche.",
+        "choose": "Choisir",
+        "chooseNamed": "Choisir {artist}",
+        "confirmTitle": "Fusionner ces deux artistes ?",
+        "merged": "Artiste absorbé",
+        "kept": "Artiste conservé",
+        "moved": "{count, plural, =0 {Aucune chanson ne sera déplacée.} one {{n} chanson sera déplacée vers cet artiste.} other {{n} chansons seront déplacées vers cet artiste.}}",
+        "irreversible": "La fusion ne s'annule pas.",
+        "confirm": "Fusionner définitivement",
+        "cancel": "Annuler",
+        "withTaken": "Fusionner avec cet artiste"
+      },
+      "errors": {
+        "missing": "Écrivez au moins un des deux noms.",
+        "tooLong": "Un nom dépasse {max} caractères.",
+        "arNotArabic": "Le nom arabe doit s'écrire en lettres arabes.",
+        "latinHasArabic": "Le nom latin ne doit pas contenir de lettres arabes.",
+        "unusable": "Ce nom doit contenir des lettres ou des chiffres.",
+        "unchanged": "Les noms n'ont pas changé.",
+        "keyTaken": "Un autre artiste porte déjà ce nom.",
+        "invalid": "Écrivez un alias avec des lettres ou des chiffres, de {max} caractères au plus.",
+        "already": "Cet artiste porte déjà ce nom ou cet alias.",
+        "aliasGone": "Cet alias n'existe plus.",
+        "gone": "Cet artiste n'existe plus.",
+        "same": "Un artiste ne peut pas s'absorber lui-même."
+      },
+      "done": {
+        "renamed": "{count, plural, =0 {Renommé.} one {Renommé. {n} doublon probable à retirer.} other {Renommé. {n} doublons probables à retirer.}}",
+        "aliasAdded": "Alias ajouté.",
+        "aliasRemoved": "Alias retiré.",
+        "merged": "Artistes fusionnés."
+      }
+    },
     "users": {
       "filters": {
         "label": "Filtrer les comptes",
@@ -1091,7 +1176,11 @@
         "user_closed": "Compte fermé",
         "songs_removed": "Chansons retirées",
         "songs_restored": "Chansons rétablies",
-        "songs_dialect_changed": "Dialecte changé"
+        "songs_dialect_changed": "Dialecte changé",
+        "artist_renamed": "Artiste renommé",
+        "artist_alias_added": "Alias ajouté",
+        "artist_alias_removed": "Alias retiré",
+        "artists_merged": "Artistes fusionnés"
       },
       "by": "Par : <person>{name}</person>",
       "cli": "Ligne de commande",
@@ -1100,6 +1189,11 @@
       "reason": "Motif : <person>{reason}</person>",
       "roleChange": "Rôles : {before} → {after}",
       "dialect": "Dialecte : {dialect}",
+      "renamed": "Avant : <person>{before}</person> — après : <person>{after}</person>",
+      "alias": "Alias : <person>{alias}</person>",
+      "absorbed": "Absorbé : <person>{name}</person>",
+      "moved": "{count, plural, one {{n} chanson déplacée} other {{n} chansons déplacées}}",
+      "duplicates": "{count, plural, one {{n} doublon probable} other {{n} doublons probables}}",
       "empty": {
         "title": "Rien au journal",
         "body": "Aucune action d'administration à afficher.",
