@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AddToPlaylistButton } from "@/components/playlist/AddToPlaylist";
+import { SongListActions } from "@/components/playlist/AddToPlaylist";
 import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
 import { SongResultItem } from "@/components/search/SongResultItem";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -94,12 +94,7 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
                       key={hit.id}
                       hit={hit}
                       omitArtistId={artist.id}
-                      actions={
-                        <AddToPlaylistButton
-                          variant="compact"
-                          song={{ id: hit.id, titleAr: hit.titleAr, titleLatin: hit.titleLatin }}
-                        />
-                      }
+                      actions={<SongListActions song={{ id: hit.id, titleAr: hit.titleAr, titleLatin: hit.titleLatin }} />}
                     />
                   ))}
                 </ul>

@@ -735,6 +735,18 @@
       "failed": "L'ajout n'a pas pu être enregistré. Réessayez."
     }
   },
+  "favorites": {
+    "name": "Favoris",
+    "add": "Ajouter aux favoris",
+    "addNamed": "Ajouter « {title} » aux favoris",
+    "remove": "Retirer des favoris",
+    "removeNamed": "Retirer « {title} » des favoris",
+    "toast": {
+      "added": "Ajoutée aux favoris",
+      "removed": "Retirée des favoris",
+      "failed": "La modification a échoué. Réessayez."
+    }
+  },
   "dialects": {
     "tn": "Tunisien",
     "eg": "Égyptien",

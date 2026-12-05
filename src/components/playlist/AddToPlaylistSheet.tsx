@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleAlert, ListMusic, LoaderCircle, Plus } from "lucide-react";
+import { Check, CircleAlert, Heart, ListMusic, LoaderCircle, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type FormEvent } from "react";
@@ -19,6 +19,7 @@ import {
   type AddTarget,
   type PlaylistNameError,
 } from "@/lib/playlist/addToPlaylist";
+import { playlistName } from "@/lib/playlist/name";
 import { isolate } from "@/lib/text/isolate";
 
 export type SheetSong = { id: string; titleAr: string | null; titleLatin: string | null };
@@ -73,7 +74,7 @@ function SongTitles({ song }: { song: SheetSong }) {
 }
 
 /** Renvoie à la connexion si la session a expiré entre l'ouverture de la page et l'ajout. */
-function useSignInRedirect() {
+export function useSignInRedirect() {
   const router = useRouter();
   return () => router.push(signInHref(window.location.pathname + window.location.search));
 }
@@ -89,8 +90,8 @@ function SheetBody({
   const toast = useToast();
   const { guard } = useActionGuard();
   const redirectToSignIn = useSignInRedirect();
-  // Sans playlist, le formulaire de création est ouvert d'emblée.
-  const [creating, setCreating] = useState(targets.length === 0);
+  // Sans autre playlist que les favoris, le formulaire de création est ouvert d'emblée.
+  const [creating, setCreating] = useState(() => targets.every((target) => target.isFavorites));
   const [pendingId, setPendingId] = useState<string | null>(null);
   const newButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -105,7 +106,7 @@ function SheetBody({
       if (result.status === "added" || result.status === "duplicate") {
         onTargetChange(result.target);
         onDone();
-        const name = isolate(result.target.name);
+        const name = isolate(playlistName(result.target, t("favorites.name")));
         if (result.status === "added") toast(t("addToPlaylist.toast.added", { name }), "success");
         else toast(t("addToPlaylist.toast.duplicate", { name }), "info");
         return;
@@ -178,14 +179,14 @@ function SheetBody({
                       aria-hidden="true"
                       className="inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-well text-ink-2"
                     >
-                      <ListMusic className="size-5 rtl:-scale-x-100" />
+                      {target.isFavorites ? <Heart className="size-5" /> : <ListMusic className="size-5 rtl:-scale-x-100" />}
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
                     {/* Bidi sur un fragment en ligne : un nom latin garde son sens d'écriture, mais la
                         ligne reste alignée sur le début de l'interface (à droite en arabe). */}
                     <span className="line-clamp-2 font-medium">
-                      <Bidi>{target.name}</Bidi>
+                      <Bidi>{playlistName(target, t("favorites.name"))}</Bidi>
                     </span>
                     <span className="block text-sm text-ink-2">
                       <Bidi>{target.club ? target.club.name : t("playlists.personal")}</Bidi>

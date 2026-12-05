@@ -20,6 +20,7 @@ import { canCopyPlaylist, canEditPlaylist, canViewPlaylist } from "@/lib/auth/pe
 import { signInHref } from "@/lib/auth/returnPath";
 import { songLabelsOf } from "@/lib/catalog/queries";
 import { readerPositionsOf } from "@/lib/catalog/read";
+import { playlistName } from "@/lib/playlist/name";
 import { getPlaylist } from "@/lib/playlist/queries";
 import { getCurrentUser } from "@/lib/session";
 import { waitDemoLatency } from "@/mocks/demoPreviewsServer";
@@ -38,8 +39,9 @@ async function findVisiblePlaylist(id: string) {
 export async function generateMetadata({ params }: PageProps<"/playlists/[id]">): Promise<Metadata> {
   const { id } = await params;
   const found = await findVisiblePlaylist(id);
-  const t = await getTranslations("playlistPage");
-  return { title: found ? found.playlist.name : t("metaNotFound"), robots: { index: false } };
+  const t = await getTranslations();
+  const title = found ? playlistName(found.playlist, t("favorites.name")) : t("playlistPage.metaNotFound");
+  return { title, robots: { index: false } };
 }
 
 const SECONDARY =
@@ -60,6 +62,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
   const { playlist, user } = found;
 
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const name = playlistName(playlist, t("favorites.name"));
   const canEdit = canEditPlaylist(user, playlist);
   const editing = canEdit && edition === "1";
   const viewHref = `/playlists/${playlist.id}`;
@@ -88,7 +91,8 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
         <PageMain width="split">
           <PlaylistEditor
             playlistId={playlist.id}
-            name={playlist.name}
+            name={name}
+            isFavorites={playlist.isFavorites}
             rows={editorRows}
             labels={labels}
             addSongsHref={addSongsHref}
@@ -110,12 +114,12 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
       <PageHeader variant="sub" backHref={backHref} backToHistory wide />
       <PageMain width="wide">
         {/* Le voile uniforme --hero-scrim tient le contraste du texte blanc sur tous les dégradés ; la hauteur est sur ce bloc, pas sur la pochette. */}
-        <CoverBackdrop name={playlist.name} className="rounded-xl">
+        <CoverBackdrop name={name} className="rounded-xl">
           <div className="flex min-h-40 w-full min-w-0 items-end p-4" style={{ backgroundImage: "var(--hero-scrim)" }}>
             <div className="min-w-0">
               {/* Le sens d'écriture est sur le fragment : le titre reste aligné sur l'interface (à droite en arabe). */}
               <h1 className="font-display text-2xl leading-snug font-bold text-balance break-words">
-                <Bidi>{playlist.name}</Bidi>
+                <Bidi>{name}</Bidi>
               </h1>
               <p className="mt-1 text-sm font-medium">
                 <Bidi>{playlist.club ? playlist.club.name : t("playlists.personal")}</Bidi>
@@ -149,7 +153,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
                 </Link>
               ) : null}
               {canCopy ? <CopyPlaylistButton playlistId={playlist.id} /> : null}
-              <ShareButton title={playlist.name} />
+              <ShareButton title={name} />
             </div>
           </div>
         ) : null}

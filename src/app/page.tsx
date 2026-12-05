@@ -48,7 +48,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   if (!user) return <LandingHome accountDeleted={(await searchParams).compte === "supprime"} />;
 
-  const [sessions, personal] = await Promise.all([clubPlaylistsOf(user.clubSlugs), personalPlaylistsOf(user.id)]);
+  const [sessions, own] = await Promise.all([clubPlaylistsOf(user.clubSlugs), personalPlaylistsOf(user.id)]);
+  // Les favoris n'apparaissent sur l'accueil qu'à partir d'une chanson.
+  const personal = own.filter((p) => !p.isFavorites || p.items.length > 0);
 
   // La page lit la session : elle est rendue à chaque requête, `new Date()` est bien l'heure de la visite.
   const featured = featuredSession(sessions, new Date());

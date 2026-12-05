@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Cover } from "@/components/ui/CoverArt";
 import { Bidi } from "@/components/ui/Bidi";
 import { readerPositionsOf } from "@/lib/catalog/read";
+import { playlistName } from "@/lib/playlist/name";
 import type { Playlist } from "@/types/catalog";
 
 /**
@@ -12,14 +13,15 @@ import type { Playlist } from "@/types/catalog";
  * Toute la carte mène à la playlist ; le bouton « Lire » reste une cible distincte.
  */
 export async function PlaylistCard({ playlist }: { playlist: Playlist }) {
-  const t = await getTranslations("playlists");
+  const [t, tFavorites] = await Promise.all([getTranslations("playlists"), getTranslations("favorites")]);
+  const name = playlistName(playlist, tFavorites("name"));
   // Chansons lisibles seulement : une chanson retirée n'est pas comptée (comme sur la page de la playlist).
   const count = (await readerPositionsOf(playlist)).size;
 
   return (
     <li className="relative flex flex-wrap items-center gap-3 rounded-lg bg-card p-3 transition-colors duration-(--duration-fast) hover:bg-well">
       {/* Même pochette que la tuile de l'accueil : elle naît du nom de la playlist. */}
-      <Cover name={playlist.name} size="md" />
+      <Cover name={name} size="md" />
       {/* basis-32 + flex-wrap : quand le texte est agrandi (200 %), « Lire » passe à la ligne au lieu
           d'écraser le nom et de sortir de la carte. */}
       <div className="min-w-0 grow basis-32">
@@ -29,7 +31,7 @@ export async function PlaylistCard({ playlist }: { playlist: Playlist }) {
           href={`/playlists/${playlist.id}`}
           className="line-clamp-2 font-medium after:absolute after:inset-0 after:rounded-lg"
         >
-          <Bidi>{playlist.name}</Bidi>
+          <Bidi>{name}</Bidi>
         </Link>
         <p className="text-sm text-ink-2">
           <Bidi>{playlist.club ? playlist.club.name : t("personal")}</Bidi>
@@ -39,7 +41,7 @@ export async function PlaylistCard({ playlist }: { playlist: Playlist }) {
       </div>
       <Link
         href={`/lecture/${playlist.id}/1`}
-        aria-label={t("readNamed", { name: playlist.name })}
+        aria-label={t("readNamed", { name })}
         className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 font-medium text-accent-ink hover:bg-accent-hover"
       >
         <Play aria-hidden="true" className="size-4 rtl:-scale-x-100" />
