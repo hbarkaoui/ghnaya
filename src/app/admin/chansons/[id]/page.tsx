@@ -48,8 +48,8 @@ export default async function AdminSongPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      <PageHeader variant="sub" title={t("songs.edit.title")} backHref="/admin/chansons" />
-      <PageMain>
+      <PageHeader variant="sub" split title={t("songs.edit.title")} backHref="/admin/chansons" />
+      <PageMain width="split">
         {/* `key` : un second enregistrement sur la même page répète le message. */}
         <DoneToast key={song.updatedAt} message={done} />
         <SongTitles titleAr={song.titleAr} titleLatin={song.titleLatin} as="h2" size="lg" />
@@ -110,7 +110,7 @@ export default async function AdminSongPage({ params, searchParams }: PageProps<
         </div>
 
         {/* Hors du bloc qui change et sans `key` : le message du résultat reste après le retrait ou le rétablissement. */}
-        <div className="mt-6">
+        <div className="mt-6 lg:max-w-content">
           <SongRemoval songId={song.id} removed={!published} reasonMax={NOTE_MAX} />
         </div>
       </PageMain>

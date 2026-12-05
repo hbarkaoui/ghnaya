@@ -10,6 +10,7 @@ import { SONG_ACTIONS_ID, SongHero } from "@/components/song/SongHero";
 import { SongLyrics } from "@/components/song/SongLyrics";
 import { StickySongBar } from "@/components/song/StickySongBar";
 import { songDisplayTitle } from "@/components/song/songTitle";
+import { SPLIT } from "@/components/ui/styles";
 import { signInHref } from "@/lib/auth/returnPath";
 import { getSong } from "@/lib/catalog/read";
 import { getCurrentUser } from "@/lib/session";
@@ -47,39 +48,45 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
 
   return (
     <>
-      <PageHeader variant="sub" backHref="/recherche" backToHistory />
-      <PageMain>
-        <SongHero song={song} locale={locale} readHref={readHref} prefetchReader={user !== null} />
-        <StickySongBar
-          targetId={SONG_ACTIONS_ID}
-          title={songDisplayTitle(song, locale)}
-          subtitle={artistsLine(song.artists, locale)}
-          coverName={songDisplayTitle(song, locale)}
-          readHref={readHref}
-          prefetchReader={user !== null}
-        />
+      <PageHeader variant="sub" split backHref="/recherche" backToHistory />
+      <PageMain width="split">
+        <div className={SPLIT}>
+          {/* L'en-tête et « Chanter » restent à l'écran pendant qu'on lit les paroles. */}
+          <div className="lg:sticky lg:top-6">
+            <SongHero song={song} locale={locale} readHref={readHref} prefetchReader={user !== null} />
+            <StickySongBar
+              targetId={SONG_ACTIONS_ID}
+              title={songDisplayTitle(song, locale)}
+              subtitle={artistsLine(song.artists, locale)}
+              coverName={songDisplayTitle(song, locale)}
+              readHref={readHref}
+              prefetchReader={user !== null}
+            />
+          </div>
+          <div className="min-w-0">
+            <section aria-labelledby="lyrics-title" className="mt-8 lg:mt-0">
+              <h2 id="lyrics-title" className="mb-3 text-lg font-medium">
+                {t("lyrics.title")}
+              </h2>
+              <SongLyrics song={{ id: song.id, lyrics, lyricsTranslit, translitStatus }} />
+              <p className="mt-8 text-sm text-ink-2">
+                {t("song.sourceLabel")} <span dir="auto">{t(`song.sources.${song.source}`)}</span>
+              </p>
+            </section>
 
-        <section aria-labelledby="lyrics-title" className="mt-8">
-          <h2 id="lyrics-title" className="mb-3 text-lg font-medium">
-            {t("lyrics.title")}
-          </h2>
-          <SongLyrics song={{ id: song.id, lyrics, lyricsTranslit, translitStatus }} />
-          <p className="mt-8 text-sm text-ink-2">
-            {t("song.sourceLabel")} <span dir="auto">{t(`song.sources.${song.source}`)}</span>
-          </p>
-        </section>
-
-        <div className="mt-4 border-t border-line-subtle pt-3">
-          {/* Le retrait négatif aligne le texte des actions sur la colonne, leur fond au survol déborde. */}
-          <div className="-mx-3 flex flex-wrap gap-x-2">
-            <Link href={`/contribuer/${song.id}`} className={SECONDARY_ACTION}>
-              <PencilLine aria-hidden="true" className="size-5" />
-              {t("song.suggestCorrection")}
-            </Link>
-            <Link href={`/signaler/${song.id}`} className={SECONDARY_ACTION}>
-              <Flag aria-hidden="true" className="size-5" />
-              {t("song.report")}
-            </Link>
+            <div className="mt-4 border-t border-line-subtle pt-3">
+              {/* Le retrait négatif aligne le texte des actions sur la colonne, leur fond au survol déborde. */}
+              <div className="-mx-3 flex flex-wrap gap-x-2">
+                <Link href={`/contribuer/${song.id}`} className={SECONDARY_ACTION}>
+                  <PencilLine aria-hidden="true" className="size-5" />
+                  {t("song.suggestCorrection")}
+                </Link>
+                <Link href={`/signaler/${song.id}`} className={SECONDARY_ACTION}>
+                  <Flag aria-hidden="true" className="size-5" />
+                  {t("song.report")}
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </PageMain>

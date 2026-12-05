@@ -205,7 +205,15 @@ Une playlist vide peut être mise en avant ; « Chanter » est alors désactivé
 - recherche, artiste, mes playlists, clubs : cartes sur 2 colonnes, 3 à partir de 1 024 px ;
 - playlist (consultation), playlists plus anciennes d'un club, mes contributions, files de modération : 2 colonnes, dans le sens de lecture.
 
-Les formulaires, « Moi », la connexion, les pages légales, la fiche chanson, l'édition d'une playlist, les feuilles et les toasts gardent la colonne de 640 px ; le lecteur garde ses 720 px.
+*(Modifié le 05/12/2026.)* À partir de 1 024 px, les fiches, les formulaires et les réglages passent sur deux colonnes dans la même largeur ; en dessous, ils gardent la colonne de 640 px :
+
+- fiche chanson : en-tête et « Chanter » (qui restent à l'écran) à côté des paroles ;
+- proposer, corriger, ajouter ou modifier une chanson : titres et artistes à côté des paroles ;
+- signaler, traiter un signalement : le contenu à côté du formulaire ;
+- « Moi », compte, apparence, membres et réglages d'un club, édition d'une playlist ;
+- relire une proposition : les différences sur toute la largeur.
+
+La connexion, les pages légales, la création et l'invitation d'un club, les états vides et d'erreur, les feuilles et les toasts gardent une colonne étroite ; le lecteur garde ses 720 px.
 
 ### 5.5 Date de séance
 

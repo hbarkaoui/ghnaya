@@ -9,6 +9,7 @@ import { LocaleSwitcher } from "@/components/shell/LocaleSwitcher";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { Bidi } from "@/components/ui/Bidi";
+import { SPLIT } from "@/components/ui/styles";
 import { requireUser } from "@/lib/auth/gate";
 import { soleAnimatorClubs } from "@/lib/clubs/queries";
 import type { ClubRef } from "@/lib/clubs/types";
@@ -27,42 +28,44 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHeader variant="sub" title={t("title")} backHref="/moi" />
-      <PageMain>
-        <section aria-labelledby="account-info">
-          <h2 id="account-info" className="mb-3 text-lg font-medium">
-            {t("infoTitle")}
-          </h2>
-          <dl className="divide-y divide-line-subtle rounded-lg border border-line-subtle bg-card">
-            <div className="flex min-h-14 flex-col justify-center px-4 py-2">
-              <dt className="text-sm text-ink-2">{t("name")}</dt>
-              <dd>
-                <NameForm name={user.name} />
-              </dd>
-            </div>
-            <div className="flex min-h-14 flex-col justify-center px-4 py-2">
-              <dt className="text-sm text-ink-2">{t("email")}</dt>
-              <dd className="font-medium break-all">
-                {/* Fragment latin : de gauche à droite, même dans l'interface arabe (alignée à droite). */}
-                <span dir="ltr">{email}</span>
-              </dd>
-            </div>
-            <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
-              <dt className="text-sm text-ink-2">{t("language")}</dt>
-              <dd>
-                <LocaleSwitcher />
-              </dd>
-            </div>
-          </dl>
-        </section>
+      <PageHeader variant="sub" split title={t("title")} backHref="/moi" />
+      <PageMain width="split">
+        <div className={SPLIT}>
+          <section aria-labelledby="account-info">
+            <h2 id="account-info" className="mb-3 text-lg font-medium">
+              {t("infoTitle")}
+            </h2>
+            <dl className="divide-y divide-line-subtle rounded-lg border border-line-subtle bg-card">
+              <div className="flex min-h-14 flex-col justify-center px-4 py-2">
+                <dt className="text-sm text-ink-2">{t("name")}</dt>
+                <dd>
+                  <NameForm name={user.name} />
+                </dd>
+              </div>
+              <div className="flex min-h-14 flex-col justify-center px-4 py-2">
+                <dt className="text-sm text-ink-2">{t("email")}</dt>
+                <dd className="font-medium break-all">
+                  {/* Fragment latin : de gauche à droite, même dans l'interface arabe (alignée à droite). */}
+                  <span dir="ltr">{email}</span>
+                </dd>
+              </div>
+              <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                <dt className="text-sm text-ink-2">{t("language")}</dt>
+                <dd>
+                  <LocaleSwitcher />
+                </dd>
+              </div>
+            </dl>
+          </section>
 
-        <section aria-labelledby="account-delete" className="mt-10">
-          <h2 id="account-delete" className="text-lg font-medium">
-            {t("deleteTitle")}
-          </h2>
-          <p className="mt-2 mb-4 text-ink-2 text-pretty">{t("deleteBody", { clubs: user.clubSlugs.length })}</p>
-          {blockingClubs.length > 0 ? <LastAnimatorNotice clubs={blockingClubs} /> : <DeleteAccount />}
-        </section>
+          <section aria-labelledby="account-delete" className="mt-10 lg:mt-0">
+            <h2 id="account-delete" className="text-lg font-medium">
+              {t("deleteTitle")}
+            </h2>
+            <p className="mt-2 mb-4 text-ink-2 text-pretty">{t("deleteBody", { clubs: user.clubSlugs.length })}</p>
+            {blockingClubs.length > 0 ? <LastAnimatorNotice clubs={blockingClubs} /> : <DeleteAccount />}
+          </section>
+        </div>
       </PageMain>
     </>
   );

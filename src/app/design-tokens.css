@@ -126,7 +126,7 @@
   /* ---------- Mise en page ---------- */
   --max-width-content: 640px;   /* colonne étroite : formulaires, textes, fiche chanson */
   --max-width-reader: 720px;    /* paroles dans le lecteur */
-  --max-width-wide: 1024px;     /* vue des différences de la modération en 2 colonnes */
+  --max-width-wide: 1024px;     /* accueil visiteur (l'affiche) */
   --max-width-page: 1280px;     /* pages en grilles et barre du haut, à partir de 768 px */
 
   --border-radius-sm: 8px;      /* petites cibles */

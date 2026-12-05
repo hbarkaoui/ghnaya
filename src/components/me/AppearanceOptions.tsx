@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { setAppearance } from "@/app/actions/appearance";
+import { SPLIT } from "@/components/ui/styles";
 import { AMBIANCES, appearanceAttributes, COLOR_MODES, type Appearance } from "@/lib/appearance/appearance";
 
 /** Applique le choix à <html> avant la réponse du serveur : le changement est immédiat (spec § 4.1). */
@@ -16,7 +17,7 @@ function applyNow(next: Appearance) {
 export function AppearanceOptions({ current }: { current: Appearance }) {
   const t = useTranslations("appearance");
   return (
-    <form action={setAppearance} className="flex flex-col gap-6">
+    <form action={setAppearance} className={`flex flex-col gap-6 ${SPLIT}`}>
       <fieldset>
         <legend className="mb-3 text-xs font-semibold tracking-wide text-ink-2 uppercase">{t("ambiance")}</legend>
         <div className="grid grid-cols-2 gap-3">

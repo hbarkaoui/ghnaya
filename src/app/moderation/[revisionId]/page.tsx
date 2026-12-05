@@ -20,6 +20,7 @@ import { ReviewForm } from "@/components/moderation/ReviewForm";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { ArtistNames } from "@/components/song/ArtistNames";
+import { SPLIT } from "@/components/ui/styles";
 import { canApproveRevision } from "@/lib/auth/permissions";
 import { songLabelsOf } from "@/lib/catalog/queries";
 import { changedFields, type ComparedField } from "@/lib/moderation/apply";
@@ -69,65 +70,67 @@ export default async function ProposalReviewPage({ params, searchParams }: PageP
 
   return (
     <>
-      <PageHeader variant="sub" title={t("proposal.title")} backHref="/moderation" />
-      <PageMain>
+      <PageHeader variant="sub" split title={t("proposal.title")} backHref="/moderation" />
+      <PageMain width="split">
         <DoneToast message={done} />
         <div className="flex flex-col gap-8">
-          <header>
-            {index >= 0 ? (
-              <p className="text-sm font-medium text-ink-2">
-                {t("position", { i: String(index + 1), n: String(queue.length) })}
-              </p>
-            ) : null}
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <ProposalTypeBadge correction={isCorrection} />
-              {own ? <OwnBadge /> : null}
-              {proposal.status !== "pending" ? <ProposalStatusBadge status={proposal.status} /> : null}
-            </div>
-            <div className="mt-3">
-              <SongTitles titleAr={payload.titleAr} titleLatin={payload.titleLatin} as="h2" size="lg" />
-            </div>
-            <ArtistNames artists={displayArtists(proposal)} className="mt-1 block text-ink-2" />
-            <p className="mt-2 text-sm text-ink-2">
-              {t.rich("by", { name: await personLabel(proposal.authorName), person })}
-              <span aria-hidden="true"> · </span>
-              <Age iso={proposal.createdAt} />
-            </p>
-            {song ? (
-              <Link
-                href={`/chanson/${song.id}`}
-                className="-mx-2 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-medium text-link hover:bg-well"
-              >
-                {t("proposal.seeSong")}
-                <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-              </Link>
-            ) : null}
-            {songRemoved ? <p className="mt-2 rounded-lg bg-warning-soft px-3 py-2 text-warning">{t("report.songRemoved")}</p> : null}
-            <p className="mt-3 flex items-start gap-2 text-sm text-ink-2">
-              <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              {t("proposal.rights")}
-            </p>
-          </header>
-
-          {proposal.status !== "pending" ? (
-            <section className="rounded-lg bg-well p-4">
-              <p className="text-ink-2">
-                {proposal.reviewedAt
-                  ? t("proposal.reviewedOn", { date: formatProposalDate(proposal.reviewedAt, locale) })
-                  : null}
-              </p>
-              {proposal.reviewNote ? (
-                <>
-                  <p className="mt-2 text-sm font-medium text-ink-2">{t("proposal.reviewNote")}</p>
-                  <p {...scriptAttrs(proposal.reviewNote ?? "")} className="mt-1 text-ink">
-                    {proposal.reviewNote}
-                  </p>
-                </>
+          <div className={`flex flex-col gap-8 ${SPLIT}`}>
+            <header>
+              {index >= 0 ? (
+                <p className="text-sm font-medium text-ink-2">
+                  {t("position", { i: String(index + 1), n: String(queue.length) })}
+                </p>
               ) : null}
-            </section>
-          ) : null}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <ProposalTypeBadge correction={isCorrection} />
+                {own ? <OwnBadge /> : null}
+                {proposal.status !== "pending" ? <ProposalStatusBadge status={proposal.status} /> : null}
+              </div>
+              <div className="mt-3">
+                <SongTitles titleAr={payload.titleAr} titleLatin={payload.titleLatin} as="h2" size="lg" />
+              </div>
+              <ArtistNames artists={displayArtists(proposal)} className="mt-1 block text-ink-2" />
+              <p className="mt-2 text-sm text-ink-2">
+                {t.rich("by", { name: await personLabel(proposal.authorName), person })}
+                <span aria-hidden="true"> · </span>
+                <Age iso={proposal.createdAt} />
+              </p>
+              {song ? (
+                <Link
+                  href={`/chanson/${song.id}`}
+                  className="-mx-2 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-medium text-link hover:bg-well"
+                >
+                  {t("proposal.seeSong")}
+                  <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+                </Link>
+              ) : null}
+              {songRemoved ? <p className="mt-2 rounded-lg bg-warning-soft px-3 py-2 text-warning">{t("report.songRemoved")}</p> : null}
+              <p className="mt-3 flex items-start gap-2 text-sm text-ink-2">
+                <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                {t("proposal.rights")}
+              </p>
+            </header>
 
-          {song ? <ChangedFields proposal={proposal} song={song} /> : null}
+            {proposal.status !== "pending" ? (
+              <section className="rounded-lg bg-well p-4">
+                <p className="text-ink-2">
+                  {proposal.reviewedAt
+                    ? t("proposal.reviewedOn", { date: formatProposalDate(proposal.reviewedAt, locale) })
+                    : null}
+                </p>
+                {proposal.reviewNote ? (
+                  <>
+                    <p className="mt-2 text-sm font-medium text-ink-2">{t("proposal.reviewNote")}</p>
+                    <p {...scriptAttrs(proposal.reviewNote ?? "")} className="mt-1 text-ink">
+                      {proposal.reviewNote}
+                    </p>
+                  </>
+                ) : null}
+              </section>
+            ) : null}
+
+            {song ? <ChangedFields proposal={proposal} song={song} /> : null}
+          </div>
 
           <section aria-labelledby="paroles">
             <h2 id="paroles" className="text-lg font-medium">
@@ -153,7 +156,11 @@ export default async function ProposalReviewPage({ params, searchParams }: PageP
             </section>
           ) : null}
 
-          {proposal.status === "pending" ? <ReviewForm proposalId={proposal.id} canApprove={canApproveRevision(user, proposal)} /> : null}
+          {proposal.status === "pending" ? (
+            <div className="lg:max-w-content">
+              <ReviewForm proposalId={proposal.id} canApprove={canApproveRevision(user, proposal)} />
+            </div>
+          ) : null}
 
           {next ? (
             <div className="flex justify-end">

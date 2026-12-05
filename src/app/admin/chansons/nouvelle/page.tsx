@@ -21,8 +21,8 @@ export default async function NewSongPage({ searchParams }: PageProps<"/admin/ch
 
   return (
     <>
-      <PageHeader variant="sub" title={t("add")} backHref="/admin/chansons" />
-      <PageMain>
+      <PageHeader variant="sub" split title={t("add")} backHref="/admin/chansons" />
+      <PageMain width="split">
         <ContributionForm
           songId={null}
           initial={{ ...prefill, lyrics: "", dialect: "", translit: "" }}

@@ -36,8 +36,8 @@ export default async function CorrectionPage({ params }: PageProps<"/contribuer/
 
   return (
     <>
-      <PageHeader variant="sub" title={t("correctionTitle")} backHref={`/chanson/${song.id}`} backToHistory />
-      <PageMain>
+      <PageHeader variant="sub" split title={t("correctionTitle")} backHref={`/chanson/${song.id}`} backToHistory />
+      <PageMain width="split">
         <section aria-labelledby="chanson-corrigee" className="rounded-lg border border-line-subtle bg-card p-4">
           <h2 id="chanson-corrigee" className="text-sm text-ink-2">
             {t("correcting")}

@@ -7,6 +7,7 @@ import { MemberActions } from "@/components/club/MemberActions";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
+import { SPLIT } from "@/components/ui/styles";
 import { membersOf } from "@/lib/clubs/queries";
 import { loadClub } from "../loadClub";
 
@@ -15,6 +16,10 @@ export async function generateMetadata({ params }: PageProps<"/clubs/[slug]/memb
   const [{ club }, t] = await Promise.all([loadClub(slug), getTranslations("clubs.members")]);
   return { title: `${t("title")} · ${club.name}`, robots: { index: false } };
 }
+
+/** Sans le bloc d'invitation, la liste prend tout l'écran : à partir de 1024 px, une carte par membre sur 3 colonnes. */
+const MEMBER_GRID = "lg:grid lg:grid-cols-3 lg:gap-3 lg:divide-y-0 lg:overflow-visible lg:border-0 lg:bg-transparent";
+const MEMBER_TILE = "lg:rounded-lg lg:border lg:border-line-subtle lg:bg-card";
 
 /** Adresse absolue de la page d'invitation, pour la copier ou la partager. */
 async function inviteUrl(code: string) {
@@ -43,7 +48,7 @@ export default async function ClubMembersPage({ params }: PageProps<"/clubs/[slu
   const qrSvg = url ? await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#ffffff" } }) : null;
 
   return (
-    <div className="flex max-w-content flex-col gap-8">
+    <div className={`flex max-w-content flex-col gap-8 lg:max-w-none ${url ? SPLIT : ""}`}>
       {url && qrSvg ? (
         <section aria-labelledby="invite-title" className="rounded-lg border border-line-subtle bg-card p-4">
           <h2 id="invite-title" className="text-lg font-medium">
@@ -54,15 +59,15 @@ export default async function ClubMembersPage({ params }: PageProps<"/clubs/[slu
         </section>
       ) : null}
 
-      <section aria-labelledby="members-title">
+      <section aria-labelledby="members-title" className="min-w-0">
         <h2 id="members-title" className="text-lg font-medium">
           {t("members.count", { count: members.length, n: String(members.length) })}
         </h2>
-        <ul className="mt-3 divide-y divide-line-subtle overflow-hidden rounded-lg border border-line-subtle bg-card">
+        <ul className={`mt-3 divide-y divide-line-subtle overflow-hidden rounded-lg border border-line-subtle bg-card ${url ? "" : MEMBER_GRID}`}>
           {members.map((member) => {
             const isMe = member.id === user.id;
             return (
-              <li key={member.id} className="flex flex-col gap-1 p-3">
+              <li key={member.id} className={`flex flex-col gap-1 p-3 ${url ? "" : MEMBER_TILE}`}>
                 <div className="flex items-center gap-3">
                   <Avatar name={member.name} marked={member.role === "animator"} />
                   <div className="min-w-0 flex-1">

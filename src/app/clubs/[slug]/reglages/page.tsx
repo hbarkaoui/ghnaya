@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { DeleteClubForm, RegenerateInviteForm, RenameClubForm } from "@/components/club/SettingsForms";
+import { SPLIT } from "@/components/ui/styles";
 import { clubHref } from "@/lib/clubs/href";
 import { loadClub } from "../loadClub";
 
@@ -24,7 +25,7 @@ export default async function ClubSettingsPage({ params }: PageProps<"/clubs/[sl
   const t = await getTranslations("clubs.settings");
 
   return (
-    <div className="flex max-w-content flex-col gap-6">
+    <div className={`flex max-w-content flex-col gap-6 lg:max-w-none ${SPLIT}`}>
       <section className={SECTION}>
         <RenameClubForm slug={club.slug} name={club.name} />
       </section>
