@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getAuth } from "@/lib/auth/auth";
 import { db } from "@/lib/db/client";
-import { accounts, sessions, users, verifications } from "@/lib/db/schema";
+import { accounts, playlists, sessions, users, verifications } from "@/lib/db/schema";
 import { readOutbox } from "@/lib/mail/transport";
 import { resetDb } from "./helpers";
 
@@ -38,6 +38,7 @@ describe("connexion par lien magique", () => {
     expect(user).toMatchObject({ name: "leila", emailVerified: true, globalRole: "member", isAnimator: false });
     expect(user.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(await db.select().from(sessions).where(eq(sessions.userId, user.id))).toHaveLength(1);
+    expect(await db.select().from(playlists).where(eq(playlists.ownerUserId, user.id))).toMatchObject([{ isFavorites: true }]);
   });
 
   it("retrouve le même compte à la connexion suivante", async () => {

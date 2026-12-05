@@ -14,6 +14,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { AMBIANCES, COLOR_MODES } from "../appearance/appearance";
 import { type AdminAction, ADMIN_TARGETS } from "../../types/admin";
@@ -84,6 +85,8 @@ export const songs = pgTable(
     sourceRef: text("source_ref"),
     dedupeKey: text("dedupe_key").notNull(),
     importLocked: boolean("import_locked").notNull().default(false),
+    /** Version gardée par une fusion de doublons : l'ancienne adresse y mène tant que la chanson reste retirée. */
+    mergedIntoId: uuid("merged_into_id").references((): AnyPgColumn => songs.id),
     status: songStatusEnum("status").notNull().default("published"),
     removedReason: text("removed_reason"),
     /** Le retrait vient de `pnpm songs:remove` : seul `--restore` le reconnaît, pas un retrait sur signalement. */
@@ -98,6 +101,7 @@ export const songs = pgTable(
   (t) => [
     uniqueIndex("songs_source_ref_uq").on(t.source, t.sourceRef),
     uniqueIndex("songs_source_dedupe_uq").on(t.source, t.dedupeKey).where(sql`source <> 'contribution'`),
+    index("songs_merged_into_idx").on(t.mergedIntoId).where(sql`merged_into_id IS NOT NULL`),
   ],
 );
 
@@ -249,11 +253,15 @@ export const playlists = pgTable(
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     // Date de séance facultative (spec § 5.5) : playlists de club seulement.
     sessionAt: timestamp("session_at", { withTimezone: true }),
+    /** La playlist « Favoris » d'un compte (spec 2026-12-05 § 2) : une seule, ni renommée ni supprimée. */
+    isFavorites: boolean("is_favorites").notNull().default(false),
     ...timestamps,
   },
   (t) => [
     check("playlists_owner_ck", sql`(${t.ownerUserId} IS NULL) <> (${t.clubId} IS NULL)`),
+    check("playlists_favorites_ck", sql`NOT ${t.isFavorites} OR ${t.ownerUserId} IS NOT NULL`),
     index("playlists_owner_idx").on(t.ownerUserId),
+    uniqueIndex("playlists_favorites_uq").on(t.ownerUserId).where(sql`is_favorites`),
     index("playlists_club_idx").on(t.clubId),
   ],
 );

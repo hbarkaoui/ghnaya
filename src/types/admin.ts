@@ -10,6 +10,7 @@ export const ADMIN_ACTIONS = [
   "songs_removed",
   "songs_restored",
   "songs_dialect_changed",
+  "songs_merged",
   "artist_renamed",
   "artist_alias_added",
   "artist_alias_removed",

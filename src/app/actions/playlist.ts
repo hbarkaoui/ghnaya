@@ -74,7 +74,7 @@ export type RenameResult = { ok: true; name: string } | { ok: false; error: "emp
 
 export async function renamePlaylistAction(playlistId: string, rawName: string): Promise<RenameResult> {
   const playlist = await editablePlaylist(playlistId);
-  if (!playlist || !isText(rawName)) return { ok: false, error: "forbidden" };
+  if (!playlist || playlist.isFavorites || !isText(rawName)) return { ok: false, error: "forbidden" };
   const name = normalizePlaylistName(rawName);
   if (!name) return { ok: false, error: "empty" };
   await renamePlaylist(db, playlist.id, name);
@@ -124,7 +124,7 @@ export type DeleteState = { error?: "forbidden" } | null;
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function deletePlaylistAction(playlistId: string, _prev: DeleteState, _formData: FormData): Promise<DeleteState> {
   const playlist = await editablePlaylist(playlistId);
-  if (!playlist) return { error: "forbidden" };
+  if (!playlist || playlist.isFavorites) return { error: "forbidden" };
   await deletePlaylist(db, playlist.id);
   refreshPages();
   redirect(playlist.club ? `/clubs/${encodeURIComponent(playlist.club.slug)}` : "/playlists");

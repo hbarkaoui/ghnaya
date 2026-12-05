@@ -11,6 +11,7 @@ import {
   type AddTarget,
   type PlaylistNameError,
 } from "@/lib/playlist/addToPlaylist";
+import { ensureFavorites, setFavorite } from "@/lib/playlist/favorites";
 import { getPlaylist } from "@/lib/playlist/queries";
 import { appendSong, createPlaylist } from "@/lib/playlist/write";
 import { getCurrentUser } from "@/lib/session";
@@ -73,4 +74,21 @@ export async function createPlaylistWithSong(input: {
   const id = await createPlaylist(db, { name: parsed.name, owner, createdBy: user.id, songId: input.songId });
   const playlist = await getPlaylist(id);
   return playlist ? { status: "created", target: toAddTarget(playlist) } : { status: "notFound" };
+}
+
+export type SetFavoriteResult = { status: "ok"; target: AddTarget } | Failure;
+
+/**
+ * Le cœur : met la chanson dans les favoris du compte connecté, ou l'en retire. Pas de revalidation : la page garde
+ * sa liste, le cœur suit la playlist rendue ici.
+ */
+export async function setFavoriteAction(songId: string, on: boolean): Promise<SetFavoriteResult> {
+  const user = await getCurrentUser();
+  if (!user) return { status: "signedOut" };
+  if (typeof songId !== "string" || !isUuid(songId) || typeof on !== "boolean") return { status: "notFound" };
+  // Seul l'ajout demande une chanson publiée : on doit pouvoir retirer une chanson retirée depuis.
+  if (on && !(await findSong(songId))) return { status: "notFound" };
+  await setFavorite(db, user.id, songId, on);
+  const favorites = await getPlaylist(await ensureFavorites(db, user.id));
+  return favorites ? { status: "ok", target: toAddTarget(favorites) } : { status: "notFound" };
 }

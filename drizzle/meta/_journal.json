@@ -92,6 +92,13 @@
       "when": 1796420644749,
       "tag": "0012_artist_redirects",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796500642681,
+      "tag": "0013_favorites_song_merge",
+      "breakpoints": true
     }
   ]
 }

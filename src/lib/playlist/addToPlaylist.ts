@@ -29,6 +29,7 @@ export interface AddTarget {
   club: { slug: string; name: string } | null;
   songIds: string[];
   updatedAt: string;
+  isFavorites: boolean;
 }
 
 export const toAddTarget = (playlist: Playlist): AddTarget => ({
@@ -37,4 +38,5 @@ export const toAddTarget = (playlist: Playlist): AddTarget => ({
   club: playlist.club,
   songIds: playlist.items.map((item) => item.songId),
   updatedAt: playlist.updatedAt,
+  isFavorites: playlist.isFavorites,
 });

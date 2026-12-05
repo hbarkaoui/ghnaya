@@ -8,6 +8,7 @@ import { db } from "@/lib/db/client";
 import * as schema from "@/lib/db/schema";
 import { magicLinkEmail } from "@/lib/mail/magicLinkEmail";
 import { sendMail } from "@/lib/mail/transport";
+import { ensureFavorites } from "@/lib/playlist/favorites";
 import { isSuspended } from "@/lib/account/sanctions";
 import { markUserActive } from "@/lib/retention/retention";
 import { defaultNameFromEmail, normalizeUserName } from "./name";
@@ -90,6 +91,15 @@ const createAuth = () =>
           before: async (user) => {
             const check = normalizeUserName(user.name);
             return { data: { ...user, name: check.ok ? check.name : defaultNameFromEmail(user.email) } };
+          },
+          // Chaque compte a sa playlist « Favoris ». Un échec n'empêche pas l'inscription : « Mes playlists » et le
+          // premier cœur la créent aussi.
+          after: async (user) => {
+            try {
+              await ensureFavorites(db, user.id);
+            } catch {
+              console.error(JSON.stringify({ event: "favorites_create_failed", userId: user.id }));
+            }
           },
         },
         update: {
