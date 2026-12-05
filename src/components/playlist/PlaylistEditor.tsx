@@ -14,6 +14,7 @@ import {
 } from "@/app/actions/playlist";
 import { ACTION_FAILED, useActionGuard } from "@/components/system/useActionGuard";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { SPLIT } from "@/components/ui/styles";
 import {
   NAME_MAX_LENGTH,
   NOTE_MAX_LENGTH,
@@ -264,145 +265,152 @@ export function PlaylistEditor({
 
   return (
     <div>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void saveName(nameRef.current?.value ?? "");
-        }}
-      >
-        <label htmlFor="playlist-name" className="mb-1.5 block font-medium">
-          {tEditor("nameLabel")}
-        </label>
-        <input
-          ref={nameRef}
-          id="playlist-name"
-          name="name"
-          defaultValue={name}
-          maxLength={NAME_MAX_LENGTH}
-          autoComplete="off"
-          enterKeyHint="done"
-          aria-invalid={nameError || undefined}
-          aria-describedby={nameError ? nameErrorId : undefined}
-          onChange={(event) => {
-            if (nameError && normalizePlaylistName(event.currentTarget.value) !== null) setNameError(false);
-          }}
-          onBlur={(event) => void saveName(event.currentTarget.value)}
-          className={FIELD}
-        />
-        {nameError ? (
-          <p id={nameErrorId} className="mt-1.5 text-sm text-error">
-            {tEditor("nameEmpty")}
-          </p>
-        ) : null}
-      </form>
-      {isClub ? (
-        <div className="mt-4">
-          <SessionAtField playlistId={playlistId} sessionAt={sessionAt} onAnnounce={setAnnouncement} />
-        </div>
-      ) : null}
-      <p className="mt-3 text-sm text-ink-2">{tEditor("hint")}</p>
+      {/* À partir de 1024 px : les réglages de la playlist à côté de ses chansons. */}
+      <div className={SPLIT}>
+        <div className="min-w-0">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void saveName(nameRef.current?.value ?? "");
+            }}
+          >
+            <label htmlFor="playlist-name" className="mb-1.5 block font-medium">
+              {tEditor("nameLabel")}
+            </label>
+            <input
+              ref={nameRef}
+              id="playlist-name"
+              name="name"
+              defaultValue={name}
+              maxLength={NAME_MAX_LENGTH}
+              autoComplete="off"
+              enterKeyHint="done"
+              aria-invalid={nameError || undefined}
+              aria-describedby={nameError ? nameErrorId : undefined}
+              onChange={(event) => {
+                if (nameError && normalizePlaylistName(event.currentTarget.value) !== null) setNameError(false);
+              }}
+              onBlur={(event) => void saveName(event.currentTarget.value)}
+              className={FIELD}
+            />
+            {nameError ? (
+              <p id={nameErrorId} className="mt-1.5 text-sm text-error">
+                {tEditor("nameEmpty")}
+              </p>
+            ) : null}
+          </form>
+          {isClub ? (
+            <div className="mt-4">
+              <SessionAtField playlistId={playlistId} sessionAt={sessionAt} onAnnounce={setAnnouncement} />
+            </div>
+          ) : null}
+          <p className="mt-3 text-sm text-ink-2">{tEditor("hint")}</p>
 
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Link
-          href={addSongsHref}
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line px-4 text-center font-medium text-ink hover:bg-well"
-        >
-          <Plus aria-hidden="true" className="size-4" />
-          {t("addSongs")}
-        </Link>
-        {doneButton("flex-1")}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              href={addSongsHref}
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line px-4 text-center font-medium text-ink hover:bg-well"
+            >
+              <Plus aria-hidden="true" className="size-4" />
+              {t("addSongs")}
+            </Link>
+            {doneButton("flex-1")}
+          </div>
+        </div>
+
+        <section aria-labelledby="playlist-songs" className="mt-6 min-w-0 lg:mt-0">
+          <h2 id="playlist-songs" className="sr-only">
+            {t("songsTitle")}
+          </h2>
+          {optimisticRows.length === 0 && !lastRemoved ? (
+            <EmptyState title={t("emptyEditableTitle")} body={t("emptyEditableBody")} />
+          ) : (
+            <ol ref={listRef} className="flex flex-col gap-2">
+              {numbered.flatMap(({ row, number }, index) => {
+                const item = (
+                  <PlaylistRow
+                    key={row.songId}
+                    number={number}
+                    label={labels[row.songId] ?? restoredLabels[row.songId]}
+                    note={
+                      row.removed ? undefined : (
+                        // Une zone de texte qui grandit avec la note (field-sizing), pour la lire en entier ;
+                        // la note reste sur une ligne logique : Entrée l'enregistre au lieu d'aller à la ligne.
+                        <textarea
+                          rows={1}
+                          defaultValue={row.note ?? ""}
+                          maxLength={NOTE_MAX_LENGTH}
+                          autoComplete="off"
+                          enterKeyHint="done"
+                          aria-label={tEditor("noteFor", { title: row.title })}
+                          placeholder={tEditor("notePlaceholder")}
+                          onBlur={(event) => void saveNote(row, event.currentTarget.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              event.currentTarget.blur();
+                            }
+                          }}
+                          className={`${FIELD} block h-auto min-h-11 resize-none py-2 field-sizing-content`}
+                        />
+                      )
+                    }
+                    actions={
+                      <>
+                        <button
+                          type="button"
+                          data-song={row.songId}
+                          data-control="up"
+                          onClick={() => move(row, index, "up")}
+                          disabled={index === 0}
+                          aria-label={tEditor("moveUp", { title: row.title })}
+                          className={ICON_BUTTON}
+                        >
+                          <ArrowUp aria-hidden="true" className="size-5" />
+                        </button>
+                        <button
+                          type="button"
+                          data-song={row.songId}
+                          data-control="down"
+                          onClick={() => move(row, index, "down")}
+                          disabled={index === optimisticRows.length - 1}
+                          aria-label={tEditor("moveDown", { title: row.title })}
+                          className={ICON_BUTTON}
+                        >
+                          <ArrowDown aria-hidden="true" className="size-5" />
+                        </button>
+                        <button
+                          type="button"
+                          data-song={row.songId}
+                          data-control="remove"
+                          onClick={() => remove(row, index)}
+                          aria-label={tEditor("remove", { title: row.title })}
+                          className={`${ICON_BUTTON} hover:text-error`}
+                        >
+                          <X aria-hidden="true" className="size-5" />
+                        </button>
+                      </>
+                    }
+                  />
+                );
+                return index === undoIndex ? [undoRow, item] : [item];
+              })}
+              {undoIndex === optimisticRows.length ? undoRow : null}
+            </ol>
+          )}
+        </section>
       </div>
 
-      <section aria-labelledby="playlist-songs" className="mt-6">
-        <h2 id="playlist-songs" className="sr-only">
-          {t("songsTitle")}
-        </h2>
-        {optimisticRows.length === 0 && !lastRemoved ? (
-          <EmptyState title={t("emptyEditableTitle")} body={t("emptyEditableBody")} />
-        ) : (
-          <ol ref={listRef} className="flex flex-col gap-2">
-            {numbered.flatMap(({ row, number }, index) => {
-              const item = (
-                <PlaylistRow
-                  key={row.songId}
-                  number={number}
-                  label={labels[row.songId] ?? restoredLabels[row.songId]}
-                  note={
-                    row.removed ? undefined : (
-                      // Une zone de texte qui grandit avec la note (field-sizing), pour la lire en entier ;
-                      // la note reste sur une ligne logique : Entrée l'enregistre au lieu d'aller à la ligne.
-                      <textarea
-                        rows={1}
-                        defaultValue={row.note ?? ""}
-                        maxLength={NOTE_MAX_LENGTH}
-                        autoComplete="off"
-                        enterKeyHint="done"
-                        aria-label={tEditor("noteFor", { title: row.title })}
-                        placeholder={tEditor("notePlaceholder")}
-                        onBlur={(event) => void saveNote(row, event.currentTarget.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") {
-                            event.preventDefault();
-                            event.currentTarget.blur();
-                          }
-                        }}
-                        className={`${FIELD} block h-auto min-h-11 resize-none py-2 field-sizing-content`}
-                      />
-                    )
-                  }
-                  actions={
-                    <>
-                      <button
-                        type="button"
-                        data-song={row.songId}
-                        data-control="up"
-                        onClick={() => move(row, index, "up")}
-                        disabled={index === 0}
-                        aria-label={tEditor("moveUp", { title: row.title })}
-                        className={ICON_BUTTON}
-                      >
-                        <ArrowUp aria-hidden="true" className="size-5" />
-                      </button>
-                      <button
-                        type="button"
-                        data-song={row.songId}
-                        data-control="down"
-                        onClick={() => move(row, index, "down")}
-                        disabled={index === optimisticRows.length - 1}
-                        aria-label={tEditor("moveDown", { title: row.title })}
-                        className={ICON_BUTTON}
-                      >
-                        <ArrowDown aria-hidden="true" className="size-5" />
-                      </button>
-                      <button
-                        type="button"
-                        data-song={row.songId}
-                        data-control="remove"
-                        onClick={() => remove(row, index)}
-                        aria-label={tEditor("remove", { title: row.title })}
-                        className={`${ICON_BUTTON} hover:text-error`}
-                      >
-                        <X aria-hidden="true" className="size-5" />
-                      </button>
-                    </>
-                  }
-                />
-              );
-              return index === undoIndex ? [undoRow, item] : [item];
-            })}
-            {undoIndex === optimisticRows.length ? undoRow : null}
-          </ol>
-        )}
-      </section>
+      <div className="lg:max-w-content">
+        <section aria-labelledby="playlist-delete" className="mt-8 flex flex-col gap-3 rounded-lg border border-error p-4">
+          <h2 id="playlist-delete" className="font-medium text-error">
+            {tEditor("deleteTitle")}
+          </h2>
+          <DeletePlaylistForm playlistId={playlistId} />
+        </section>
 
-      <section aria-labelledby="playlist-delete" className="mt-8 flex flex-col gap-3 rounded-lg border border-error p-4">
-        <h2 id="playlist-delete" className="font-medium text-error">
-          {tEditor("deleteTitle")}
-        </h2>
-        <DeletePlaylistForm playlistId={playlistId} />
-      </section>
-
-      {optimisticRows.length > 3 ? <div className="mt-6 flex">{doneButton("flex-1")}</div> : null}
+        {optimisticRows.length > 3 ? <div className="mt-6 flex">{doneButton("flex-1")}</div> : null}
+      </div>
 
       <p aria-live="polite" className="sr-only">
         {announcement}

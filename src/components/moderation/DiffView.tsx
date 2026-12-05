@@ -26,7 +26,7 @@ type Labels = { added: string; removed: string; empty: string };
  * de l'interface.
  *  - En dessous de 1024 px : une colonne, les lignes retirées puis les lignes ajoutées, à leur place.
  *  - À partir de 1024 px : deux colonnes, avant / après (dans le sens de l'interface : « Avant » à droite
- *    en arabe), qui sortent de la colonne de 640 px pour occuper jusqu'à 1024 px (`breakout-wide`).
+ *    en arabe), qui occupent toute la largeur de la page.
  * Les deux rendus sont dans la page, mais un seul est affiché, donc un seul est lu par un lecteur d'écran.
  */
 export async function DiffView({
@@ -72,7 +72,7 @@ export async function DiffView({
       <div className="mt-3 overflow-hidden rounded-lg bg-card py-2 lg:hidden">
         <Segments segments={segments} showHidden={showHidden} render={(lines) => <Lines lines={lines} script={script} labels={labels} />} />
       </div>
-      <div className="mt-3 hidden overflow-hidden rounded-lg bg-card lg:block lg:breakout-wide">
+      <div className="mt-3 hidden overflow-hidden rounded-lg bg-card lg:block">
         {/* Les en-têtes sont visuels : chaque ligne modifiée est déjà annoncée « retirée » ou « ajoutée ». */}
         <div aria-hidden="true" className="grid grid-cols-2 border-b border-line-subtle bg-well text-sm font-medium">
           <p className="border-e border-line-subtle px-3 py-2">

@@ -39,11 +39,11 @@ export async function SongHero({
   return (
     <>
       <div className="relative">
-        <h1 className="-mx-4 -mt-6 grid">
+        <h1 className="-mx-4 -mt-6 grid lg:mx-0 lg:mt-0">
           {/* Fond : dégradé de la chanson, voile sombre (--hero-scrim), puis fondu vers la couleur de la page. */}
           <span
             aria-hidden="true"
-            className="relative col-start-1 row-start-1 overflow-hidden rounded-b-xl"
+            className="relative col-start-1 row-start-1 overflow-hidden rounded-b-xl lg:rounded-t-xl"
             style={{ backgroundImage: `var(--hero-scrim), var(--cover-${gradient})` }}
           >
             <span className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-page" />
@@ -59,7 +59,7 @@ export async function SongHero({
               </span>
               {titleLatin ? (
                 // Le bloc garde le sens de la page (aligné à droite en arabe) ; seul le titre latin est isolé en LTR.
-                <span className="col-start-1 row-start-2 px-4 pt-1 text-2xl font-bold text-ink">
+                <span className="col-start-1 row-start-2 px-4 lg:px-0 pt-1 text-2xl font-bold text-ink">
                   <bdi dir="ltr">{titleLatin}</bdi>
                 </span>
               ) : null}
@@ -70,7 +70,7 @@ export async function SongHero({
             </span>
           )}
         </h1>
-        <div className="absolute end-0 top-3">
+        <div className="absolute end-0 top-3 lg:end-3">
           <SongMenu songId={song.id} />
         </div>
       </div>

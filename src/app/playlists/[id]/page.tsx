@@ -84,8 +84,8 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
     });
     return (
       <>
-        <PageHeader variant="sub" title={t("playlistPage.editor.title")} backHref={viewHref} backToHistory />
-        <PageMain>
+        <PageHeader variant="sub" split title={t("playlistPage.editor.title")} backHref={viewHref} backToHistory />
+        <PageMain width="split">
           <PlaylistEditor
             playlistId={playlist.id}
             name={playlist.name}

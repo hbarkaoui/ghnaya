@@ -24,6 +24,7 @@ import { PageMain } from "@/components/shell/PageMain";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Bidi } from "@/components/ui/Bidi";
+import { SPLIT } from "@/components/ui/styles";
 import { requireUser } from "@/lib/auth/gate";
 import { canAdminister } from "@/lib/auth/permissions";
 import type { CurrentUser } from "@/lib/auth/types";
@@ -50,7 +51,7 @@ export default async function MePage() {
   return (
     <>
       <PageHeader variant="root" />
-      <PageMain>
+      <PageMain width="split">
         <section aria-labelledby="me-name" className="flex items-center gap-4">
           <Avatar name={user.name} size="lg" />
           <div className="min-w-0">
@@ -64,43 +65,45 @@ export default async function MePage() {
 
         <div className="mt-8 flex flex-col gap-6">
           <AppearanceDiscover />
-          <MenuList>
-            <MenuLink href="/playlists" Icon={ListMusic} label={t("myPlaylists")} flipIcon />
-            <MenuLink
-              href="/mes-contributions"
-              Icon={FileClock}
-              label={t("myContributions")}
-              badge={
-                pendingContributions > 0 ? (
-                  <Badge tone="warning">{t("pending", { n: String(pendingContributions) })}</Badge>
-                ) : undefined
-              }
-            />
-            <MenuLink href="/contribuer" Icon={CirclePlus} label={t("propose")} />
-          </MenuList>
-
-          {user.isModerator ? (
+          <div className={`flex flex-col gap-6 ${SPLIT}`}>
             <MenuList>
+              <MenuLink href="/playlists" Icon={ListMusic} label={t("myPlaylists")} flipIcon />
               <MenuLink
-                href="/moderation"
-                Icon={ShieldCheck}
-                label={t("moderation")}
+                href="/mes-contributions"
+                Icon={FileClock}
+                label={t("myContributions")}
                 badge={
-                  moderationQueue > 0 ? (
-                    <Badge tone="info">{t("moderationQueue", { n: String(moderationQueue) })}</Badge>
+                  pendingContributions > 0 ? (
+                    <Badge tone="warning">{t("pending", { n: String(pendingContributions) })}</Badge>
                   ) : undefined
                 }
               />
-              {canAdminister(user) ? <MenuLink href="/admin" Icon={Settings} label={t("administration")} /> : null}
+              <MenuLink href="/contribuer" Icon={CirclePlus} label={t("propose")} />
             </MenuList>
-          ) : null}
 
-          <SettingsList />
+            {user.isModerator ? (
+              <MenuList>
+                <MenuLink
+                  href="/moderation"
+                  Icon={ShieldCheck}
+                  label={t("moderation")}
+                  badge={
+                    moderationQueue > 0 ? (
+                      <Badge tone="info">{t("moderationQueue", { n: String(moderationQueue) })}</Badge>
+                    ) : undefined
+                  }
+                />
+                {canAdminister(user) ? <MenuLink href="/admin" Icon={Settings} label={t("administration")} /> : null}
+              </MenuList>
+            ) : null}
 
-          <MenuList>
-            <LegalLinks />
-            <MenuAction action={signOut} Icon={LogOut} label={t("signOut")} flipIcon />
-          </MenuList>
+            <SettingsList />
+
+            <MenuList>
+              <LegalLinks />
+              <MenuAction action={signOut} Icon={LogOut} label={t("signOut")} flipIcon />
+            </MenuList>
+          </div>
         </div>
       </PageMain>
     </>

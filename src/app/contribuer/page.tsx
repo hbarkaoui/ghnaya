@@ -29,8 +29,8 @@ export default async function ContributePage({ searchParams }: PageProps<"/contr
 
   return (
     <>
-      <PageHeader variant="sub" title={t("title")} backHref="/moi" backToHistory />
-      <PageMain>
+      <PageHeader variant="sub" split title={t("title")} backHref="/moi" backToHistory />
+      <PageMain width="split">
         <p className="mb-6 text-ink-2">{t("intro")}</p>
         <ContributionForm
           songId={null}

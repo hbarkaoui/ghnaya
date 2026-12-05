@@ -117,15 +117,6 @@
   --breakpoint-lg: 64rem;
 }
 
-/*
- * Sortie de colonne : un bloc placé dans la colonne de 640 px (PageMain) s'élargit jusqu'à
- * --max-width-wide (1024 px), centré sur la colonne, en gardant 2 rem de marge de chaque côté de l'écran.
- * Utilisé à partir de 1024 px par la vue des différences de la modération (lg:breakout-wide).
- */
-@utility breakout-wide {
-  margin-inline: calc((100% - min(100vw - 4rem, var(--max-width-wide))) / 2);
-}
-
 /* Token de composant : filet intérieur des pochettes (Cover), pour qu'une pochette garde un bord net sur la page
    ou sur une carte, en clair comme en sombre, dans les deux ambiances (Coucher de soleil, Sidi Bou Saïd). */
 :root,

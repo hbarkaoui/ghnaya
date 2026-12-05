@@ -2,7 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/ui/Avatar";
-import { WIDE_COLUMN } from "@/components/ui/styles";
+import { SPLIT_COLUMN, WIDE_COLUMN } from "@/components/ui/styles";
 import { getCurrentUser } from "@/lib/session";
 import { BackLink } from "./BackLink";
 import { RootHeaderBar, SUB_HEADER_CLASS } from "./RootHeaderBar";
@@ -20,6 +20,8 @@ type Props =
       backToHistory?: boolean;
       /** La page est en grilles (`PageMain width="wide"`) : l'en-tête s'aligne sur elle. */
       wide?: boolean;
+      /** La page est en deux colonnes (`PageMain width="split"`) : de même. */
+      split?: boolean;
     };
 
 const BACK_CLASS =
@@ -62,7 +64,7 @@ export async function PageHeader(props: Props) {
       <Bar className={SUB_HEADER_CLASS}>
         {/* Hauteur minimale et titre sur plusieurs lignes plutôt que tronqué : il reste entier quand le texte
             est agrandi à 200 % (WCAG 1.4.4), et les signes sous les lettres ne sont plus rognés. */}
-        <div className={`mx-auto flex min-h-14 ${props.wide ? WIDE_COLUMN : "max-w-content"} items-center gap-1 px-2`}>
+        <div className={`mx-auto flex min-h-14 ${props.wide ? WIDE_COLUMN : props.split ? SPLIT_COLUMN : "max-w-content"} items-center gap-1 px-2`}>
           {props.backToHistory ? (
             <BackLink fallbackHref={backHref} label={t("nav.back")} className={BACK_CLASS} />
           ) : (

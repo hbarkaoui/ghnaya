@@ -13,6 +13,12 @@ export const BUTTON_DANGER_OUTLINE = `${BUTTON} border border-error text-error h
 /** Colonne d'une page en grilles : celle de 640 px en mobile, tout l'écran (--max-width-page) à partir de 768 px. */
 export const WIDE_COLUMN = "max-w-content md:max-w-page";
 
+/** Page en deux colonnes : celle de 640 px jusqu'à 1023 px, tout l'écran à partir de 1024 px (avec `SPLIT`). */
+export const SPLIT_COLUMN = "max-w-content lg:max-w-page";
+
+/** Deux colonnes à partir de 1024 px, empilées en dessous. L'espacement en colonne unique reste à la page. */
+export const SPLIT = "lg:grid lg:grid-cols-2 lg:items-start lg:gap-8";
+
 /** Listes de cartes : une colonne en mobile, 2 à partir de 768 px, 3 à partir de 1024 px pour `CARD_GRID`. */
 export const CARD_GRID_2 = "grid grid-cols-1 gap-3 md:grid-cols-2";
 export const CARD_GRID = `${CARD_GRID_2} lg:grid-cols-3`;

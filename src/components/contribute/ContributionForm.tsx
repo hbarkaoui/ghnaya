@@ -13,6 +13,7 @@ import { LyricsTextarea } from "@/components/form/LyricsTextarea";
 import { Select } from "@/components/form/Select";
 import { TextField } from "@/components/form/TextField";
 import { useActionGuard } from "@/components/system/useActionGuard";
+import { SPLIT } from "@/components/ui/styles";
 import type { ContributionFormValues } from "@/lib/contribution/correction";
 import { contributeHref } from "@/lib/contribution/routes";
 import { ARTISTS_MAX, type ProposalField } from "@/lib/contribution/validate";
@@ -159,130 +160,139 @@ export function ContributionForm({
         />
       ) : null}
 
-      <FieldGroup legend={t("titles.legend")} hint={t("titles.hint")} error={errors.title} id="champ-titres">
-        <TextField
-          id="champ-titre-ar"
-          name="titleAr"
-          label={t("titles.ar")}
-          error={errors.titleAr}
-          dir="auto"
-          lang="ar"
-          autoComplete="off"
-          spellCheck={false}
-          value={titleAr}
-          onChange={(e) => setTitleAr(e.target.value)}
-        />
-        <TextField
-          id="champ-titre-latin"
-          name="titleLatin"
-          label={t("titles.latin")}
-          error={errors.titleLatin}
-          dir="auto"
-          autoComplete="off"
-          spellCheck={false}
-          value={titleLatin}
-          onChange={(e) => setTitleLatin(e.target.value)}
-        />
-      </FieldGroup>
+      {/* Deux colonnes à partir de 1024 px : titres et artistes, puis les paroles ; l'ordre de lecture ne change pas. */}
+      <div className={`flex flex-col gap-7 ${SPLIT}`}>
+        <div className="flex min-w-0 flex-col gap-7">
+          <FieldGroup legend={t("titles.legend")} hint={t("titles.hint")} error={errors.title} id="champ-titres">
+            <TextField
+              id="champ-titre-ar"
+              name="titleAr"
+              label={t("titles.ar")}
+              error={errors.titleAr}
+              dir="auto"
+              lang="ar"
+              autoComplete="off"
+              spellCheck={false}
+              value={titleAr}
+              onChange={(e) => setTitleAr(e.target.value)}
+            />
+            <TextField
+              id="champ-titre-latin"
+              name="titleLatin"
+              label={t("titles.latin")}
+              error={errors.titleLatin}
+              dir="auto"
+              autoComplete="off"
+              spellCheck={false}
+              value={titleLatin}
+              onChange={(e) => setTitleLatin(e.target.value)}
+            />
+          </FieldGroup>
 
-      <FieldGroup legend={t("artists.legend")} hint={t("artists.hint")} error={errors.artists} id="champ-artistes">
-        <ul className="flex flex-col gap-2">
-          {artistRows.map((row, i) => (
-            <li key={row.key} className="flex items-start gap-2">
-              <ArtistInput
-                id={`champ-artiste-${i}`}
-                name="artist"
-                value={row.value}
-                onChange={(value) => setArtist(i, value)}
-                label={t("artists.label", { n: String(i + 1) })}
-                listLabel={t("artists.suggestions")}
-                invalid={Boolean(errors.artists)}
-              />
-              {artistRows.length > 1 ? (
-                <button
-                  type="button"
-                  onClick={() => removeArtist(i)}
-                  aria-label={
-                    row.value.trim()
-                      ? t("artists.remove", { name: row.value.trim() })
-                      : t("artists.removeUnnamed", { n: String(i + 1) })
-                  }
-                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-well hover:text-ink"
-                >
-                  <X aria-hidden="true" className="size-5" />
-                </button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        {artistRows.length < ARTISTS_MAX ? (
-          <button
-            type="button"
-            onClick={addArtist}
-            className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 font-medium text-link hover:bg-well"
-          >
-            <Plus aria-hidden="true" className="size-5" />
-            {t("artists.add")}
-          </button>
-        ) : null}
-      </FieldGroup>
+          <FieldGroup legend={t("artists.legend")} hint={t("artists.hint")} error={errors.artists} id="champ-artistes">
+            <ul className="flex flex-col gap-2">
+              {artistRows.map((row, i) => (
+                <li key={row.key} className="flex items-start gap-2">
+                  <ArtistInput
+                    id={`champ-artiste-${i}`}
+                    name="artist"
+                    value={row.value}
+                    onChange={(value) => setArtist(i, value)}
+                    label={t("artists.label", { n: String(i + 1) })}
+                    listLabel={t("artists.suggestions")}
+                    invalid={Boolean(errors.artists)}
+                  />
+                  {artistRows.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeArtist(i)}
+                      aria-label={
+                        row.value.trim()
+                          ? t("artists.remove", { name: row.value.trim() })
+                          : t("artists.removeUnnamed", { n: String(i + 1) })
+                      }
+                      className="inline-flex size-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-well hover:text-ink"
+                    >
+                      <X aria-hidden="true" className="size-5" />
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {artistRows.length < ARTISTS_MAX ? (
+              <button
+                type="button"
+                onClick={addArtist}
+                className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 font-medium text-link hover:bg-well"
+              >
+                <Plus aria-hidden="true" className="size-5" />
+                {t("artists.add")}
+              </button>
+            ) : null}
+          </FieldGroup>
 
-      {/* Vide, la zone annule l'espace qui la précède : seul l'encadré, quand il apparaît, prend de la place. */}
-      {songId ? null : (
-        <div aria-live="polite" className="empty:-mt-7">
-          {similar}
+          {/* Vide, la zone annule l'espace qui la précède : seul l'encadré, quand il apparaît, prend de la place. */}
+          {songId ? null : (
+            <div aria-live="polite" className="empty:-mt-7">
+              {similar}
+            </div>
+          )}
+
         </div>
-      )}
 
-      <LyricsTextarea
-        id="champ-paroles"
-        name="lyrics"
-        label={t("lyrics.label")}
-        hint={t("lyrics.hint")}
-        error={errors.lyrics}
-        value={lyrics}
-        onChange={(e) => setLyrics(e.target.value)}
-      />
+        <div className="flex min-w-0 flex-col gap-7">
+          <LyricsTextarea
+            id="champ-paroles"
+            name="lyrics"
+            label={t("lyrics.label")}
+            hint={t("lyrics.hint")}
+            error={errors.lyrics}
+            value={lyrics}
+            onChange={(e) => setLyrics(e.target.value)}
+          />
 
-      <Select
-        id="champ-dialecte"
-        name="dialect"
-        label={t("dialect.label")}
-        error={errors.dialect}
-        placeholder={t("dialect.placeholder")}
-        options={DIALECTS.map((d) => ({ value: d, label: tDialects(d) }))}
-        value={dialect}
-        onChange={(e) => setDialect(e.target.value)}
-      />
+          <Select
+            id="champ-dialecte"
+            name="dialect"
+            label={t("dialect.label")}
+            error={errors.dialect}
+            placeholder={t("dialect.placeholder")}
+            options={DIALECTS.map((d) => ({ value: d, label: tDialects(d) }))}
+            value={dialect}
+            onChange={(e) => setDialect(e.target.value)}
+          />
 
-      {showTranslit ? (
-        <LyricsTextarea
-          id="champ-translit"
-          name="translit"
-          script="latin"
-          rows={10}
-          label={t("translit.label")}
-          hint={t("translit.hint")}
-          error={errors.translit}
-          value={translit}
-          onChange={(e) => setTranslit(e.target.value)}
-        />
-      ) : (
-        <div className="flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={() => {
-              setShowTranslit(true);
-              focusAfterRender.current = "champ-translit";
-            }}
-            className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 font-medium text-link hover:bg-well"
-          >
-            <Plus aria-hidden="true" className="size-5" />
-            {t("translit.add")}
-          </button>
-          <p className="text-sm text-ink-2">{t("translit.addHint")}</p>
+          {showTranslit ? (
+            <LyricsTextarea
+              id="champ-translit"
+              name="translit"
+              script="latin"
+              rows={10}
+              label={t("translit.label")}
+              hint={t("translit.hint")}
+              error={errors.translit}
+              value={translit}
+              onChange={(e) => setTranslit(e.target.value)}
+            />
+          ) : (
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTranslit(true);
+                  focusAfterRender.current = "champ-translit";
+                }}
+                className="-mx-2 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 font-medium text-link hover:bg-well"
+              >
+                <Plus aria-hidden="true" className="size-5" />
+                {t("translit.add")}
+              </button>
+              <p className="text-sm text-ink-2">{t("translit.addHint")}</p>
+            </div>
+          )}
+
         </div>
-      )}
+      </div>
 
       <Checkbox
         id="champ-droits"
@@ -293,7 +303,7 @@ export function ContributionForm({
         onChange={(e) => setRights(e.target.checked)}
       />
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 lg:max-w-content">
         <button
           type="submit"
           disabled={pending}
