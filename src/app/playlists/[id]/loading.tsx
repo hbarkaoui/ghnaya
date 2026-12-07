@@ -11,7 +11,7 @@ export default async function PlaylistLoading() {
   const t = await getTranslations("system.loading");
   return (
     <>
-      <PageHeader variant="sub" backHref="/playlists" backToHistory wide />
+      <PageHeader variant="sub" backHref="/playlists" wide />
       <PageMain width="wide">
         <LoadingStatus label={t("playlist")}>
           <div className="flex items-center gap-4">

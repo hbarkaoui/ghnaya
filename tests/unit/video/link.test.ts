@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { embedUrl, parseYouTubeLink, videoQuery, youTubeMusicUrl } from "@/lib/video/link";
+import { embedUrl, isPlayerError, parseYouTubeLink, videoQuery, youTubeMusicUrl } from "@/lib/video/link";
 
 describe("parseYouTubeLink", () => {
   it.each([
@@ -23,7 +23,7 @@ describe("parseYouTubeLink", () => {
 
 describe("adresses et requête", () => {
   it("construit le lecteur sans cookies et la recherche YouTube Music", () => {
-    expect(embedUrl("abcdefghijk")).toBe("https://www.youtube-nocookie.com/embed/abcdefghijk");
+    expect(embedUrl("abcdefghijk")).toBe("https://www.youtube-nocookie.com/embed/abcdefghijk?enablejsapi=1");
     expect(youTubeMusicUrl("a b&c")).toBe("https://music.youtube.com/search?q=a%20b%26c");
   });
 
@@ -31,5 +31,12 @@ describe("adresses et requête", () => {
     const artists = [{ id: "1", nameAr: "فيروز", nameLatin: "Fairuz", role: "main" as const }];
     expect(videoQuery({ titleAr: "يسعد صباحك", titleLatin: "Yesed", artists })).toBe("يسعد صباحك فيروز");
     expect(videoQuery({ titleAr: null, titleLatin: "Yesed", artists: [] })).toBe("Yesed");
+  });
+});
+
+describe("isPlayerError", () => {
+  it("reconnaît l'erreur du lecteur et ignore le reste", () => {
+    expect(isPlayerError('{"event":"onError","info":150}')).toBe(true);
+    expect([isPlayerError('{"event":"onReady"}'), isPlayerError("null"), isPlayerError("x"), isPlayerError({})]).toEqual([false, false, false, false]);
   });
 });

@@ -66,7 +66,7 @@
     "createClub": "إنشاء نادٍ",
     "joinClub": "الانضمام برابط",
       "otherSessions": "جلسات أخرى",
-      "sing": "غنّوا",
+      "sing": "ملء الشاشة",
       "program": "عرض القائمة",
       "edit": "تعديل",
       "newSession": "جلسة جديدة",
@@ -145,7 +145,18 @@
     },
       "hint": "بالعربية أو بالعربيزي، بالتشكيل أو بدونه: اكتبوا كما تريدون.",
       "recent": "عمليات البحث الأخيرة",
-      "removeRecent": "إزالة «{query}» من عمليات البحث الأخيرة"
+      "removeRecent": "إزالة «{query}» من عمليات البحث الأخيرة",
+    "best": "أفضل نتيجة",
+    "field": {
+      "label": "البحث في",
+      "tout": "الكل",
+      "titre": "الأغنية",
+      "artiste": "الفنان",
+      "paroles": "الكلمات",
+      "emptyTitle": "لا شيء بهذه التصفية",
+      "emptyBody": "لا نتائج عن «{query}» بهذه التصفية.",
+      "everywhere": "البحث في كل شيء"
+    }
   },
   "clubs": {
     "title": "نواديكم",
@@ -693,7 +704,7 @@
     "notFoundMeta": "أغنية غير موجودة",
       "share": "مشاركة",
       "linkCopied": "نُسخ الرابط.",
-      "sing": "غنّوا",
+      "sing": "ملء الشاشة",
       "more": "إجراءات أخرى"
   },
   "listen": {
@@ -709,6 +720,7 @@
     "signin": "<link>سجّلوا الدخول</link> للبحث عن الفيديو.",
     "frameTitle": "فيديو YouTube: {title}",
     "musicLink": "افتح في YouTube Music",
+    "musicShort": "YouTube Music",
     "manage": "إدارة الفيديو",
     "linkLabel": "رابط YouTube",
     "save": "احفظ الرابط",
@@ -733,7 +745,7 @@
   },
   "addToPlaylist": {
     "button": "إضافة إلى قائمة",
-    "buttonShort": "إضافة",
+    "short": "قائمة",
     "buttonNamed": "إضافة «{title}» إلى قائمة",
     "title": "إضافة إلى قائمة",
     "close": "إغلاق",
@@ -765,6 +777,7 @@
     "add": "إضافة إلى المفضلة",
     "addNamed": "إضافة «{title}» إلى المفضلة",
     "remove": "إزالة من المفضلة",
+    "short": "المفضلة",
     "removeNamed": "إزالة «{title}» من المفضلة",
     "toast": {
       "added": "أُضيفت إلى المفضلة",

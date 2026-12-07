@@ -50,11 +50,12 @@ export async function upsertSong(db: Db, input: ImportSongInput): Promise<{ id: 
     const res = await tx.execute<{ id: string; inserted: boolean }>(sql`
       INSERT INTO songs (title_ar, title_latin, lyrics, lyrics_translit, translit_status, dialect,
         source, source_ref, dedupe_key, search_ar, search_latin, search_key,
-        lyrics_search_ar, lyrics_search_key)
+        lyrics_search_ar, lyrics_search_key, title_search_ar, title_search_latin, title_search_key)
       VALUES (${input.titleAr ?? null}, ${input.titleLatin ?? null}, ${input.lyrics},
         ${input.lyricsTranslit ?? null}, ${input.translitStatus ?? "none"}, ${input.dialect},
         ${input.source}, ${input.sourceRef}, ${dedupeKey}, ${cols.searchAr}, ${cols.searchLatin},
-        ${cols.searchKey}, ${cols.lyricsSearchAr}, ${cols.lyricsSearchKey})
+        ${cols.searchKey}, ${cols.lyricsSearchAr}, ${cols.lyricsSearchKey},
+        ${cols.titleSearchAr}, ${cols.titleSearchLatin}, ${cols.titleSearchKey})
       ON CONFLICT (source, dedupe_key) WHERE source <> 'contribution' DO UPDATE SET
         title_ar = EXCLUDED.title_ar,
         title_latin = EXCLUDED.title_latin,
@@ -72,6 +73,9 @@ export async function upsertSong(db: Db, input: ImportSongInput): Promise<{ id: 
         search_key = EXCLUDED.search_key,
         lyrics_search_ar = EXCLUDED.lyrics_search_ar,
         lyrics_search_key = EXCLUDED.lyrics_search_key,
+        title_search_ar = EXCLUDED.title_search_ar,
+        title_search_latin = EXCLUDED.title_search_latin,
+        title_search_key = EXCLUDED.title_search_key,
         updated_at = now()
       WHERE songs.import_locked = false
       RETURNING id, (xmax = 0) AS inserted`);

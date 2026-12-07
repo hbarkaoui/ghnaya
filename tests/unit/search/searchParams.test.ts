@@ -43,3 +43,11 @@ describe("searchHref", () => {
     );
   });
 });
+
+describe("filtre de champ", () => {
+  it("lit et écrit ?champ=, et ignore une valeur inconnue", () => {
+    expect(parseSearchParams({ q: "ya", champ: "artiste" })).toMatchObject({ field: "artiste" });
+    expect(parseSearchParams({ q: "ya", champ: "x" })).not.toHaveProperty("field");
+    expect(searchHref({ q: "ya", field: "paroles" })).toBe("/recherche?q=ya&champ=paroles");
+  });
+});

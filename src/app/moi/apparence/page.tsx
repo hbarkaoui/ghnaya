@@ -18,7 +18,7 @@ export default async function AppearancePage() {
   const current = resolveAppearance(user, store.get(APPEARANCE_COOKIE)?.value);
   return (
     <>
-      <PageHeader variant="sub" split title={t("title")} backHref="/moi" backToHistory />
+      <PageHeader variant="sub" split title={t("title")} backHref="/moi" />
       <PageMain width="split">
         <AppearanceOptions current={current} />
         <h2 className="mt-8 mb-2 text-xs font-semibold tracking-wide text-ink-2 uppercase">{t("reader")}</h2>

@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { clubHref, signInHref } from "@/lib/clubs/href";
 import { parseInviteCode } from "@/lib/clubs/invite";
 import { confirmsClubName, validateClubName } from "@/lib/clubs/name";
@@ -51,7 +51,7 @@ export async function createClubAction(_prev: FormState, formData: FormData): Pr
 
   const club = await createClub(db, check.name, user.id);
   revalidateAll();
-  redirect(`${clubHref(club.slug)}?statut=cree`);
+  redirect(`${clubHref(club.slug)}?statut=cree`, RedirectType.replace);
 }
 
 export async function renameClubAction(slug: string, _prev: FormState, formData: FormData): Promise<FormState> {
@@ -75,7 +75,7 @@ export async function deleteClubAction(slug: string, _prev: FormState, formData:
   if (!confirmsClubName(text(formData, "confirmName"), club.name)) return { error: "mismatch" };
   await deleteClub(db, club.id);
   revalidateAll();
-  redirect("/clubs?statut=supprime");
+  redirect("/clubs?statut=supprime", RedirectType.replace);
 }
 
 export async function promoteMemberAction(slug: string, userId: string): Promise<FormState> {
@@ -123,5 +123,5 @@ export async function joinClubAction(rawCode: string, _prev: JoinState, formData
     return { error: result.reason };
   }
   revalidateAll();
-  redirect(`${clubHref(result.club.slug)}?statut=rejoint`);
+  redirect(`${clubHref(result.club.slug)}?statut=rejoint`, RedirectType.replace);
 }

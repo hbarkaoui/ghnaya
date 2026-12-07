@@ -29,7 +29,7 @@ export default async function ContributePage({ searchParams }: PageProps<"/contr
 
   return (
     <>
-      <PageHeader variant="sub" split title={t("title")} backHref="/moi" backToHistory />
+      <PageHeader variant="sub" split title={t("title")} backHref="/moi" />
       <PageMain width="split">
         <p className="mb-6 text-ink-2">{t("intro")}</p>
         <ContributionForm

@@ -16,8 +16,8 @@ type Props =
       /** Titre de la page (son h1). Absent quand la page porte elle-même un grand titre (fiche chanson). */
       title?: string;
       backHref: string;
-      /** Revenir à la page précédente quand il y en a une, `backHref` sinon (fiche ouverte depuis une recherche). */
-      backToHistory?: boolean;
+      /** Le retour revient à la page précédente (`backHref` à défaut). Ici, il remplace au contraire la page par `backHref`. */
+      backReplace?: boolean;
       /** La page est en grilles (`PageMain width="wide"`) : l'en-tête s'aligne sur elle. */
       wide?: boolean;
       /** La page est en deux colonnes (`PageMain width="split"`) : de même. */
@@ -65,12 +65,12 @@ export async function PageHeader(props: Props) {
         {/* Hauteur minimale et titre sur plusieurs lignes plutôt que tronqué : il reste entier quand le texte
             est agrandi à 200 % (WCAG 1.4.4), et les signes sous les lettres ne sont plus rognés. */}
         <div className={`mx-auto flex min-h-14 ${props.wide ? WIDE_COLUMN : props.split ? SPLIT_COLUMN : "max-w-content"} items-center gap-1 px-2`}>
-          {props.backToHistory ? (
-            <BackLink fallbackHref={backHref} label={t("nav.back")} className={BACK_CLASS} />
-          ) : (
-            <Link href={backHref} aria-label={t("nav.back")} className={BACK_CLASS}>
+          {props.backReplace ? (
+            <Link href={backHref} replace aria-label={t("nav.back")} className={BACK_CLASS}>
               <ChevronLeft aria-hidden="true" className="size-6 rtl:-scale-x-100" />
             </Link>
+          ) : (
+            <BackLink fallbackHref={backHref} label={t("nav.back")} className={BACK_CLASS} />
           )}
           {props.title ? <h1 className="min-w-0 py-2 text-lg font-medium break-words">{props.title}</h1> : null}
         </div>

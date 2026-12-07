@@ -1,4 +1,4 @@
-import { MessageSquareText, PencilLine, Plus } from "lucide-react";
+import { Maximize, MessageSquareText, PencilLine, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -49,8 +49,8 @@ const SECONDARY =
 
 /**
  * Playlist, personnelle ou de club (IA, « Playlist ») : le nom, le club ou « Personnelle », le nombre de
- * chansons ; « Lire depuis le début » ; la liste numérotée avec les notes, où chaque chanson ouvre le
- * lecteur à sa position. `?edition=1` ouvre le mode édition, pour qui peut modifier la playlist ;
+ * chansons ; « Plein écran » (le lecteur depuis le début) ; la liste numérotée avec les notes, où chaque chanson
+ * ouvre sa fiche, d'où le lecteur reprend à cette position. `?edition=1` ouvre le mode édition, pour qui peut modifier la playlist ;
  * un membre qui lit la playlist de son club peut la copier dans ses playlists.
  * Une playlist d'un autre club, ou personnelle d'un autre, est introuvable (not-found.tsx).
  */
@@ -87,7 +87,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
     });
     return (
       <>
-        <PageHeader variant="sub" split title={t("playlistPage.editor.title")} backHref={viewHref} backToHistory />
+        <PageHeader variant="sub" split title={t("playlistPage.editor.title")} backHref={viewHref} backReplace />
         <PageMain width="split">
           <PlaylistEditor
             playlistId={playlist.id}
@@ -111,7 +111,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <PageHeader variant="sub" backHref={backHref} backToHistory wide />
+      <PageHeader variant="sub" backHref={backHref} wide />
       <PageMain width="wide">
         {/* Le voile uniforme --hero-scrim tient le contraste du texte blanc sur tous les dégradés ; la hauteur est sur ce bloc, pas sur la pochette. */}
         <CoverBackdrop name={name} className="rounded-xl">
@@ -141,6 +141,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
                 href={`/lecture/${playlist.id}/1`}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-accent-ink transition-colors duration-(--duration-fast) hover:bg-accent-hover md:min-w-64 md:self-start"
               >
+                <Maximize aria-hidden="true" className="size-5" />
                 {t("home.sing")}
               </Link>
             ) : null}
@@ -178,7 +179,7 @@ export default async function PlaylistPage({ params, searchParams }: PageProps<"
                 <PlaylistRow
                   key={songId}
                   number={number}
-                  href={number === null ? undefined : `/lecture/${playlist.id}/${number}`}
+                  href={number === null ? undefined : `/chanson/${songId}?liste=${playlist.id}`}
                   label={
                     <span className="flex items-center gap-3">
                       {song ? <Cover name={songDisplayTitle(song, locale) || songId} size="sm" className={number === null ? "opacity-50" : ""} /> : null}

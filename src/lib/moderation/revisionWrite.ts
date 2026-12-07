@@ -171,6 +171,8 @@ export function approveRevision(
           lyrics_translit = ${song.lyricsTranslit}, translit_status = ${song.translitStatus}, dialect = ${song.dialect},
           search_ar = ${cols.searchAr}, search_latin = ${cols.searchLatin}, search_key = ${cols.searchKey},
           lyrics_search_ar = ${cols.lyricsSearchAr}, lyrics_search_key = ${cols.lyricsSearchKey},
+          title_search_ar = ${cols.titleSearchAr}, title_search_latin = ${cols.titleSearchLatin},
+          title_search_key = ${cols.titleSearchKey},
           import_locked = true, updated_at = now()
         WHERE id = ${songId}`);
       await tx.delete(songArtists).where(eq(songArtists.songId, songId));
@@ -179,10 +181,12 @@ export function approveRevision(
       const dedupeKey = songDedupeKey(byId.get(artists[0].id)!.identity_key, title);
       await tx.execute(sql`
         INSERT INTO songs (id, title_ar, title_latin, lyrics, lyrics_translit, translit_status, dialect, source,
-          dedupe_key, search_ar, search_latin, search_key, lyrics_search_ar, lyrics_search_key)
+          dedupe_key, search_ar, search_latin, search_key, lyrics_search_ar, lyrics_search_key,
+          title_search_ar, title_search_latin, title_search_key)
         VALUES (${songId}, ${song.titleAr}, ${song.titleLatin}, ${song.lyrics}, ${song.lyricsTranslit},
           ${song.translitStatus}, ${song.dialect}, 'contribution', ${dedupeKey}, ${cols.searchAr}, ${cols.searchLatin},
-          ${cols.searchKey}, ${cols.lyricsSearchAr}, ${cols.lyricsSearchKey})`);
+          ${cols.searchKey}, ${cols.lyricsSearchAr}, ${cols.lyricsSearchKey},
+          ${cols.titleSearchAr}, ${cols.titleSearchLatin}, ${cols.titleSearchKey})`);
     }
     await tx
       .insert(songArtists)

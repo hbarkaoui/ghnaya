@@ -10,6 +10,10 @@ export const BUTTON_SECONDARY = `${BUTTON} border border-line text-ink hover:bg-
 export const BUTTON_DANGER = `${BUTTON} bg-error text-page hover:opacity-90`;
 export const BUTTON_DANGER_OUTLINE = `${BUTTON} border border-error text-error hover:bg-error-soft`;
 
+/** Case de la rangée d'actions de la fiche chanson : icône au-dessus d'un libellé court. */
+export const TILE =
+  "flex min-h-15 min-w-0 flex-col items-center justify-center gap-1 rounded-lg bg-card px-1 py-1.5 text-center text-xs break-words text-ink transition-colors duration-(--duration-fast) hover:bg-well";
+
 /** Colonne d'une page en grilles : celle de 640 px en mobile, tout l'écran (--max-width-page) à partir de 768 px. */
 export const WIDE_COLUMN = "max-w-content md:max-w-page";
 

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-test("la page chanson montre Chanter, copie le lien, et la barre compacte apparaît au défilement", async ({ page }) => {
+test("la page chanson montre Plein écran, copie le lien, et la barre compacte apparaît au défilement", async ({ page }) => {
   // Fenêtre basse : même une chanson courte fait sortir la rangée d'actions de l'écran en défilant.
   await page.setViewportSize({ width: 412, height: 400 });
   await page.goto("/recherche?q=habaytak");
@@ -10,8 +10,8 @@ test("la page chanson montre Chanter, copie le lien, et la barre compacte appara
   await page.getByRole("link", { name: /^حبيتك بالصيف/ }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Habaytak Bel Saif");
 
-  // En haut de page, la barre compacte est masquée (aria-hidden) : un seul « Chanter » est exposé.
-  const sing = page.getByRole("link", { name: "Chanter" });
+  // En haut de page, la barre compacte est masquée (aria-hidden) : un seul « Plein écran » est exposé.
+  const sing = page.getByRole("link", { name: "Plein écran" });
   await expect(sing).toHaveCount(1);
   await expect(sing).toBeVisible();
 
@@ -23,7 +23,7 @@ test("la page chanson montre Chanter, copie le lien, et la barre compacte appara
   await expect(page.getByText("Lien copié.")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
 
-  // La rangée d'actions sort de l'écran : la barre compacte devient exposée, avec son « Chanter » visible.
+  // La rangée d'actions sort de l'écran : la barre compacte devient exposée, avec son « Plein écran » visible.
   const content = page.locator("#contenu");
   await content.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await expect(sing).toHaveCount(2);

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, RedirectType } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { duplicatesHref, mergeHref } from "@/lib/admin/duplicateHrefs";
 import { duplicateGroupOf } from "@/lib/admin/duplicates";
@@ -63,7 +63,7 @@ export async function saveSongAction(
   });
   if (!published.ok) return fail({ form: { code: published.error } });
   revalidatePath("/", "layout");
-  redirect(`/admin/chansons/${published.songId}?statut=${song ? "saved" : "created"}`);
+  redirect(`/admin/chansons/${published.songId}?statut=${song ? "saved" : "created"}`, RedirectType.replace);
 }
 
 /** État de l'essai qui suit `previous`, avant son résultat. Pas de connexion récente exigée pour les chansons. */
@@ -153,6 +153,7 @@ export async function mergeSongsAction(
     typeof page === "number" && Number.isSafeInteger(page) && page > 0
       ? duplicatesHref(page, "songs-merged")
       : `/admin/artistes/${group.artistId}?statut=songs-merged`,
+    RedirectType.replace,
   );
 }
 

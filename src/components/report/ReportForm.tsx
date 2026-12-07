@@ -2,6 +2,7 @@
 
 import { ChevronRight, CircleCheck, Scale, Send } from "lucide-react";
 import Link from "next/link";
+import { BackLink } from "@/components/shell/BackLink";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { submitReport, type ReportState } from "@/app/actions/report";
@@ -221,12 +222,12 @@ function ReportSent({ songId, sentTo }: { songId: string; sentTo: string | null 
         </span>
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-ink-3 rtl:-scale-x-100" />
       </Link>
-      <Link
-        href={`/chanson/${songId}`}
+      <BackLink
+        fallbackHref={`/chanson/${songId}`}
         className="inline-flex min-h-12 items-center justify-center rounded-full border border-line px-5 font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well"
       >
         {t("backToSong")}
-      </Link>
+      </BackLink>
     </div>
   );
 }

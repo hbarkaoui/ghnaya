@@ -66,7 +66,7 @@
     "createClub": "Créer un club",
     "joinClub": "Rejoindre avec un lien",
       "otherSessions": "Autres séances",
-      "sing": "Chanter",
+      "sing": "Plein écran",
       "program": "Voir la playlist",
       "edit": "Modifier",
       "newSession": "Nouvelle séance",
@@ -145,7 +145,18 @@
     },
       "hint": "Arabe ou arabizi, avec ou sans voyelles : écrivez comme vous voulez.",
       "recent": "Récentes",
-      "removeRecent": "Retirer « {query} » des recherches récentes"
+      "removeRecent": "Retirer « {query} » des recherches récentes",
+    "best": "Meilleur résultat",
+    "field": {
+      "label": "Chercher dans",
+      "tout": "Tout",
+      "titre": "Chanson",
+      "artiste": "Artiste",
+      "paroles": "Paroles",
+      "emptyTitle": "Rien avec ce filtre",
+      "emptyBody": "Aucun résultat pour « {query} » avec ce filtre.",
+      "everywhere": "Chercher partout"
+    }
   },
   "clubs": {
     "title": "Vos clubs",
@@ -693,7 +704,7 @@
     "notFoundMeta": "Chanson introuvable",
       "share": "Partager",
       "linkCopied": "Lien copié.",
-      "sing": "Chanter",
+      "sing": "Plein écran",
       "more": "Plus d'actions"
   },
   "listen": {
@@ -709,6 +720,7 @@
     "signin": "<link>Connectez-vous</link> pour chercher la vidéo.",
     "frameTitle": "Vidéo YouTube : {title}",
     "musicLink": "Ouvrir dans YouTube Music",
+    "musicShort": "YouTube Music",
     "manage": "Gérer la vidéo",
     "linkLabel": "Lien YouTube",
     "save": "Enregistrer le lien",
@@ -733,7 +745,7 @@
   },
   "addToPlaylist": {
     "button": "Ajouter à une playlist",
-    "buttonShort": "Ajouter",
+    "short": "Playlist",
     "buttonNamed": "Ajouter « {title} » à une playlist",
     "title": "Ajouter à une playlist",
     "close": "Fermer",
@@ -765,6 +777,7 @@
     "add": "Ajouter aux favoris",
     "addNamed": "Ajouter « {title} » aux favoris",
     "remove": "Retirer des favoris",
+    "short": "Favori",
     "removeNamed": "Retirer « {title} » des favoris",
     "toast": {
       "added": "Ajoutée aux favoris",

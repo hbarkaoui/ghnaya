@@ -26,7 +26,7 @@ export async function LegalPage({
 }) {
   return (
     <>
-      <PageHeader variant="sub" backHref="/moi" backToHistory />
+      <PageHeader variant="sub" backHref="/moi" />
       <PageMain>
         <article>
           <h1 className="font-display text-2xl leading-snug font-semibold text-balance">{title}</h1>

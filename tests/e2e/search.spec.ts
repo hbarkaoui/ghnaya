@@ -111,3 +111,12 @@ test("seule la recherche de l'accueil ouvre le clavier : ni la loupe ni l'onglet
   await expect(page.getByRole("searchbox")).toBeVisible();
   expect(await focusedInputs()).toBe(0);
 });
+
+test("le filtre « Artiste » liste des artistes, qui mènent à leur page", async ({ page }) => {
+  await page.goto("/recherche?q=saber+rebai");
+  await page.getByRole("navigation", { name: "Chercher dans" }).getByRole("link", { name: "Artiste" }).click();
+  await page.waitForURL(/champ=artiste/);
+  await page.getByRole("main").getByRole("link", { name: /Saber Rebai/ }).click();
+  await page.waitForURL("**/artiste/**");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Saber Rebai");
+});

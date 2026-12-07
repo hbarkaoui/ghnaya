@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { pushRecent, readRecent, writeRecent } from "@/lib/search/recent";
 import { searchHref } from "@/lib/search/searchParams";
+import type { SearchField } from "@/lib/search/types";
 import type { Dialect } from "@/types/catalog";
 
 const DEBOUNCE_MS = 300;
@@ -21,9 +22,11 @@ const REMEMBER_MS = 2000;
 export function LiveSearchField({
   defaultValue,
   dialect,
+  field,
 }: {
   defaultValue: string;
   dialect?: Dialect;
+  field?: SearchField;
 }) {
   const t = useTranslations("search");
   const router = useRouter();
@@ -72,7 +75,7 @@ export function LiveSearchField({
     clearTimeout(rememberTimer.current);
     timer.current = setTimeout(() => {
       pushed.current = next;
-      startTransition(() => router.replace(searchHref({ q: next, dialect }), { scroll: false }));
+      startTransition(() => router.replace(searchHref({ q: next, dialect, field }), { scroll: false }));
     }, DEBOUNCE_MS);
     rememberTimer.current = setTimeout(() => remember(next), REMEMBER_MS);
   }
@@ -114,6 +117,7 @@ export function LiveSearchField({
         className="min-w-0 flex-1 rounded-md bg-transparent px-3 text-lg text-ink placeholder:text-ink-3 focus-visible:outline-none"
       />
       {dialect ? <input type="hidden" name="dialecte" value={dialect} /> : null}
+      {field ? <input type="hidden" name="champ" value={field} /> : null}
       {/* Bouton invisible : Entrée dans le champ suffit. Hors de l'ordre de tabulation, sinon le focus s'y perd (1 × 1 px). */}
       <button type="submit" tabIndex={-1} className="sr-only">
         {t("submit")}

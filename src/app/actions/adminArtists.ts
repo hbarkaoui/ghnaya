@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, RedirectType } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { cleanArtistName, type NamesError, parseArtistNames } from "@/lib/admin/artistNames";
 import { getAdminArtist } from "@/lib/admin/artistQueries";
@@ -113,5 +113,5 @@ export async function mergeArtistsAction(
   const result = await mergeArtists(db, actor, { keepId: id, mergedId });
   if (!result.ok) return { ...state, error: await message(result.error === "same" ? "same" : "gone") };
   revalidatePath("/", "layout");
-  redirect(`/admin/artistes/${id}?statut=merged`);
+  redirect(`/admin/artistes/${id}?statut=merged`, RedirectType.replace);
 }

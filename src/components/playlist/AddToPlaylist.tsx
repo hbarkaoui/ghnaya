@@ -7,6 +7,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { setFavoriteAction } from "@/app/actions/addToPlaylist";
 import { songDisplayTitle } from "@/components/song/songTitle";
 import { ACTION_FAILED, useActionGuard } from "@/components/system/useActionGuard";
+import { TILE } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/Toast";
 import type { AddTarget } from "@/lib/playlist/addToPlaylist";
 import { isolate } from "@/lib/text/isolate";
@@ -83,36 +84,29 @@ export function AddToPlaylistProvider({ children, ...scope }: Scope & { children
   );
 }
 
+// Rond dans une liste de chansons ; case à libellé sur la fiche chanson.
 const STYLES = {
-  // Action d'un résultat de recherche : compacte, pour laisser la place au titre et à l'extrait.
   compact:
-    "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line-subtle bg-card px-3 text-sm font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
-  // Bouton secondaire de la fiche chanson, à côté de « Mode séance ». Le libellé ne se coupe pas : quand
-  // les deux boutons ne tiennent pas sur une ligne (375 px en français), il passe dessous, pleine largeur.
-  // Rond, icône seule : rangée d'actions de la fiche chanson (Chanter, cœur, +, Partager).
-  icon: "inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-line bg-card text-ink transition-colors duration-(--duration-fast) hover:bg-well",
-  full: "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-card px-5 text-center font-medium text-ink transition-colors duration-(--duration-fast) hover:bg-well",
+    "inline-flex size-11 items-center justify-center rounded-full border border-line-subtle bg-card text-ink transition-colors duration-(--duration-fast) hover:bg-well",
+  tile: TILE,
 };
 
 /**
  * « Ajouter à une playlist » : ouvre la feuille ; pour un visiteur, mène à la connexion, qui ramène
  * ensuite à la page courante (`/connexion?retour=`).
  */
-export function AddToPlaylistButton({ song, variant }: { song: SheetSong; variant: "compact" | "full" | "icon" }) {
+export function AddToPlaylistButton({ song, variant }: { song: SheetSong; variant: keyof typeof STYLES }) {
   const scope = useContext(AddToPlaylistContext);
   if (!scope) throw new Error("AddToPlaylistButton doit être rendu sous AddToPlaylistScope.");
   const t = useTranslations("addToPlaylist");
   const locale = useLocale();
 
-  // La version compacte n'affiche que « Ajouter » : son nom accessible précise la chanson et la cible
-  // (et commence par le libellé visible).
-  const label = variant === "compact" ? t("buttonShort") : t("button");
-  const ariaLabel =
-    variant !== "full" ? t("buttonNamed", { title: isolate(songDisplayTitle(song, locale)) }) : undefined;
+  // Le nom accessible précise la chanson et la cible (et contient le libellé visible de la case).
+  const ariaLabel = t("buttonNamed", { title: isolate(songDisplayTitle(song, locale)) });
   const content = (
     <>
-      <ListPlus aria-hidden="true" className={`${variant === "compact" ? "size-4" : "size-5"} rtl:-scale-x-100`} />
-      {variant === "icon" ? null : label}
+      <ListPlus aria-hidden="true" className="size-5 rtl:-scale-x-100" />
+      {variant === "tile" ? t("short") : null}
     </>
   );
 
@@ -137,11 +131,7 @@ export function AddToPlaylistButton({ song, variant }: { song: SheetSong; varian
   );
 }
 
-const HEART_STYLES = {
-  compact:
-    "inline-flex size-11 items-center justify-center rounded-full border border-line-subtle bg-card text-ink transition-colors duration-(--duration-fast) hover:bg-well",
-  icon: STYLES.icon,
-};
+const HEART_STYLES = { compact: STYLES.compact, tile: TILE };
 
 /**
  * Le cœur : met la chanson dans les favoris ou l'en retire, d'un toucher. Son nom accessible dit le geste (et, dans
@@ -164,10 +154,10 @@ export function FavoriteButton({ song, variant }: { song: SheetSong; variant: ke
       ? t(on ? "removeNamed" : "addNamed", { title: isolate(songDisplayTitle(song, locale)) })
       : t(on ? "remove" : "add");
   const heart = (
-    <Heart
-      aria-hidden="true"
-      className={`${variant === "compact" ? "size-5" : "size-6"} ${on ? "fill-current text-link" : ""}`}
-    />
+    <>
+      <Heart aria-hidden="true" className={`size-5 ${on ? "fill-current text-link" : ""}`} />
+      {variant === "tile" ? t("short") : null}
+    </>
   );
 
   if (!scope.signedIn) {
@@ -209,12 +199,12 @@ export function FavoriteButton({ song, variant }: { song: SheetSong; variant: ke
   );
 }
 
-/** Les actions d'une chanson dans une liste (recherche, page d'un artiste) : le cœur au-dessus d'« Ajouter ». */
+/** Les actions d'une chanson dans une liste (recherche, page d'un artiste) : « Ajouter à une playlist » puis le cœur, côte à côte. */
 export function SongListActions({ song }: { song: SheetSong }) {
   return (
-    <div className="flex flex-col items-end gap-2">
-      <FavoriteButton variant="compact" song={song} />
+    <div className="flex gap-2">
       <AddToPlaylistButton variant="compact" song={song} />
+      <FavoriteButton variant="compact" song={song} />
     </div>
   );
 }

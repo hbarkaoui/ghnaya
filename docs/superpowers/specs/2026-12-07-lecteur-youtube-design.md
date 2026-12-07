@@ -20,7 +20,7 @@ Depuis la fiche d'une chanson, écouter une version dans le lecteur officiel de 
 | Qui voit une vidéo déjà trouvée | Tout le monde, visiteur compris |
 | Conservation | Une vidéo trouvée par l'API est effacée avant 30 jours, puis recherchée à nouveau au clic suivant |
 | Choix d'un modérateur | Gardé sans limite, jamais écrasé par une recherche |
-| Repli | Un lien « Ouvrir dans YouTube Music » (recherche titre et artiste), toujours présent |
+| Repli | Un lien « Ouvrir dans YouTube Music » (recherche titre et artiste), en secours seulement : sans vidéo, en cas d'échec, dans la demande d'accord, ou sous une vidéo que le lecteur refuse (révisé le 2026-12-07) |
 | Vidéos « conçues pour les enfants » | Écartées, pour ne pas avoir à gérer leurs obligations de suivi |
 
 ## 3. Sur la fiche chanson
