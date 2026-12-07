@@ -105,6 +105,17 @@ export const songs = pgTable(
   ],
 );
 
+/** Vidéo YouTube d'une chanson (spec lecteur YouTube §4). `video_id` nul : rien trouvé, ou désactivée. */
+export const songVideos = pgTable("song_videos", {
+  songId: uuid("song_id")
+    .primaryKey()
+    .references(() => songs.id, { onDelete: "cascade" }),
+  videoId: text("video_id"),
+  /** Choix d'un modérateur : gardé sans limite, jamais écrasé par une recherche. */
+  manual: boolean("manual").notNull().default(false),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const songArtists = pgTable(
   "song_artists",
   {

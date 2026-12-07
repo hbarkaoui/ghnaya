@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, isNotNull, isNull, lt, lte, ne } from "drizzle-orm";
 import { deleteUserAccount } from "@/lib/account/write";
 import type { Db } from "@/lib/db/client";
-import { adminEvents, reports, sessions, users, verifications } from "@/lib/db/schema";
+import { adminEvents, reports, sessions, songVideos, users, verifications } from "@/lib/db/schema";
 import { inactivityEmail } from "@/lib/mail/inactivityEmail";
 import { type MailMessage, sendMail } from "@/lib/mail/transport";
 
@@ -20,6 +20,8 @@ export const RETENTION_DAYS = {
   inactivityNotice: 30,
   /** Ligne du journal d'administration. */
   adminEvents: 365,
+  /** Vidéo trouvée par l'API YouTube : 30 jours au plus, la tâche ne passant qu'une fois par jour. */
+  songVideo: 29,
 } as const;
 
 const DAY_MS = 86_400_000;
@@ -30,6 +32,7 @@ export interface RetentionResult {
   expiredVerifications: number;
   reportContacts: number;
   adminEvents: number;
+  expiredVideos: number;
   deletedAccounts: number;
   /** Comptes inactifs gardés : seuls animateurs d'un club, qu'il faudrait confier à quelqu'un. */
   keptLastAnimators: number;
@@ -129,12 +132,17 @@ export async function runRetention(db: Db, options: RetentionOptions = {}): Prom
     .delete(adminEvents)
     .where(lt(adminEvents.createdAt, before(now, RETENTION_DAYS.adminEvents)))
     .returning({ id: adminEvents.id });
+  const expiredVideos = await db
+    .delete(songVideos)
+    .where(and(eq(songVideos.manual, false), lt(songVideos.fetchedAt, before(now, RETENTION_DAYS.songVideo))))
+    .returning({ id: songVideos.songId });
 
   return {
     expiredSessions: expiredSessions.length,
     expiredVerifications: expiredVerifications.length,
     reportContacts: reportContacts.length,
     adminEvents: oldAdminEvents.length,
+    expiredVideos: expiredVideos.length,
     deletedAccounts,
     keptLastAnimators,
     inactivityNotices,
