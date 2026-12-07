@@ -26,6 +26,8 @@ export default defineConfig({
       BETTER_AUTH_RATE_LIMIT: "off",
       // Translittération : générateur factice, déterministe, sans réseau (plan 4).
       TRANSLIT_PROVIDER: "fake",
+      // Vidéo factice : aucune recherche réelle, même avec une clé dans .env.
+      VIDEO_PROVIDER: "fake",
     },
   },
 });
