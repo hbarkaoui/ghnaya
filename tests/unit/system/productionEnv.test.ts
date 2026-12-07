@@ -11,6 +11,7 @@ const valid = (overrides: Record<string, string | undefined> = {}): NodeJS.Proce
     SMTP_URL: "smtps://u:p@smtp.example:465",
     MAIL_FROM: "Ghnaya <connexion@ghnaya.example>",
     ANTHROPIC_API_KEY: "sk-ant-test",
+    YOUTUBE_API_KEY: "cle-test",
     ...overrides,
   }) as unknown as NodeJS.ProcessEnv;
 
@@ -31,8 +32,17 @@ describe("productionEnvProblems", () => {
       MAIL_FROM: undefined,
       TRANSLIT_PROVIDER: "fake",
       ANTHROPIC_API_KEY: undefined,
+      VIDEO_PROVIDER: "fake",
+      YOUTUBE_API_KEY: undefined,
     });
     expect(productionEnvProblems(e2e)).toEqual([]);
+  });
+
+  it("refuse la vidéo factice en ligne, et youtube sans clé", () => {
+    expect(productionEnvProblems(valid({ VIDEO_PROVIDER: "fake" }))).toEqual([expect.stringMatching(/^VIDEO_PROVIDER=fake/)]);
+    expect(productionEnvProblems(valid({ VIDEO_PROVIDER: "youtube", YOUTUBE_API_KEY: undefined }))).toEqual([
+      expect.stringMatching(/^VIDEO_PROVIDER=youtube/),
+    ]);
   });
 
   it("exige DATABASE_URL", () => {

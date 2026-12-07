@@ -7,14 +7,21 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { artistsLine } from "@/components/song/artistName";
 import { SONG_ACTIONS_ID, SongHero } from "@/components/song/SongHero";
+import { SongListen } from "@/components/song/SongListen";
 import { SongLyrics } from "@/components/song/SongLyrics";
 import { StickySongBar } from "@/components/song/StickySongBar";
 import { songDisplayTitle } from "@/components/song/songTitle";
+import { VideoModeration } from "@/components/song/VideoModeration";
 import { SPLIT } from "@/components/ui/styles";
+import { canModerate, canSearchVideo } from "@/lib/auth/permissions";
 import { signInHref } from "@/lib/auth/returnPath";
 import { mergedTargetOf } from "@/lib/catalog/queries";
 import { getSong } from "@/lib/catalog/read";
 import { getCurrentUser } from "@/lib/session";
+import { videoEnabled } from "@/lib/video/config";
+import { videoQuery, youTubeMusicUrl } from "@/lib/video/link";
+import { readVideo } from "@/lib/video/store";
+import { videoKey } from "@/lib/video/types";
 
 // Plan 5, tâche 3 : l'action de translittération appelée depuis cette page peut durer 30 s (génération) ou
 // 35 s (attente d'une génération en cours). Valable pour toutes les actions serveur de la page.
@@ -47,7 +54,8 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
     notFound();
   }
 
-  const [locale, t, user] = await Promise.all([getLocale(), getTranslations(), getCurrentUser()]);
+  const [locale, t, user, video] = await Promise.all([getLocale(), getTranslations(), getCurrentUser(), readVideo(song.id)]);
+  const listenEnabled = videoEnabled();
   const readerPath = `/chanson/${song.id}/lecture`;
   const readHref = user ? readerPath : signInHref(readerPath, "start", { isNew: true });
   const { lyrics, lyricsTranslit, translitStatus } = song;
@@ -70,7 +78,17 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
             />
           </div>
           <div className="min-w-0">
-            <section aria-labelledby="lyrics-title" className="mt-8 lg:mt-0">
+            {/* Hors de la colonne collante : avec la vidéo, elle dépasserait la hauteur d'un écran de portable. */}
+            <SongListen
+              key={videoKey(video)}
+              songId={song.id}
+              title={songDisplayTitle(song, locale)}
+              musicUrl={youTubeMusicUrl(videoQuery(song))}
+              video={video}
+              enabled={listenEnabled}
+              canSearch={canSearchVideo(user)}
+            />
+            <section aria-labelledby="lyrics-title" className="mt-8">
               <h2 id="lyrics-title" className="mb-3 text-lg font-medium">
                 {t("lyrics.title")}
               </h2>
@@ -92,6 +110,7 @@ export default async function SongPage({ params }: PageProps<"/chanson/[id]">) {
                   {t("song.report")}
                 </Link>
               </div>
+              {listenEnabled && canModerate(user) ? <VideoModeration songId={song.id} /> : null}
             </div>
           </div>
         </div>

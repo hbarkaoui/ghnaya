@@ -8,6 +8,8 @@ export function contentSecurityPolicy(nonce: string, isDev: boolean): string {
     // Les attributs style="…" de React ne peuvent pas porter de nonce.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
+    // Lecteur de la fiche chanson, chargé seulement après l'accord.
+    "frame-src https://www.youtube-nocookie.com",
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",

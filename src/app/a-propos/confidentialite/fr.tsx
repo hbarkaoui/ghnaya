@@ -13,13 +13,14 @@ export const PRIVACY_META_FR = {
  * Journal et espace d'administration ajoutés le 04/12/2026, complétés le même jour pour les chansons puis les
  * artistes gérés depuis cet espace.
  * Favoris et fusion des chansons en double ajoutés le 05/12/2026.
+ * Vidéos YouTube ajoutées le 07/12/2026, non relues par une juriste.
 
  */
 export function PrivacyFr() {
   return (
     <LegalPage
       title="Politique de confidentialité"
-      updated="Version du 5 décembre 2026."
+      updated="Version du 7 décembre 2026."
       lead={
         <p>
           Ghnaya aide les clubs de chant à lire des paroles en séance. Cette page dit quelles données le site
@@ -108,8 +109,9 @@ export function PrivacyFr() {
           mises à jour : dans les playlists, favoris compris, la version gardée remplace les autres.
         </p>
         <p>
-          Enfin, votre navigateur garde vos préférences du lecteur (taille du texte, mode sombre, affichage) dans
-          son stockage local : elles ne sont pas envoyées à Ghnaya.
+          Enfin, votre navigateur garde dans son stockage local vos préférences du lecteur (taille du texte, mode
+          sombre, affichage) et, si vous l&rsquo;avez donné, votre accord pour afficher les vidéos YouTube : ils
+          ne sont pas envoyés à Ghnaya.
         </p>
       </Section>
 
@@ -219,6 +221,30 @@ export function PrivacyFr() {
         */}
       </Section>
 
+      <Section id="conf-youtube" title="Les vidéos YouTube">
+        <p>
+          La fiche d&rsquo;une chanson peut afficher une vidéo avec le lecteur de YouTube, un service de Google.
+          Ghnaya utilise pour cela les services d&rsquo;API de YouTube.
+        </p>
+        <List>
+          <li>
+            pour trouver la vidéo, le serveur envoie à Google le titre de la chanson et le nom de
+            l&rsquo;artiste, sans aucune donnée de votre compte ;
+          </li>
+          <li>
+            rien n&rsquo;est chargé depuis YouTube avant votre accord. Ensuite, votre navigateur contacte
+            YouTube, qui reçoit votre adresse IP et des informations sur votre appareil, et peut déposer des
+            cookies ou utiliser le stockage du navigateur ;
+          </li>
+          <li>cet affichage repose sur votre consentement, que vous pouvez retirer sous la vidéo.</li>
+        </List>
+        <p>
+          Google traite ces données pour son propre compte, selon ses{" "}
+          <InlineLink href="https://policies.google.com/privacy">règles de confidentialité</InlineLink>. Son
+          lecteur peut afficher de la publicité, que Ghnaya ne choisit pas et dont il ne tire aucun revenu.
+        </p>
+      </Section>
+
       <Section id="conf-duree" title="Combien de temps">
         <List>
           <li>
@@ -288,7 +314,9 @@ export function PrivacyFr() {
       <Section id="conf-cookies" title="Cookies">
         <p>
           Ghnaya ne pose que des cookies nécessaires au fonctionnement du site ou à un choix que vous avez fait,
-          sans traceur ni mesure d&rsquo;audience. Ils ne demandent donc pas votre consentement :
+          sans traceur ni mesure d&rsquo;audience : ils ne demandent donc pas votre consentement. Le lecteur
+          vidéo de YouTube, chargé seulement après votre accord, peut en déposer d&rsquo;autres (voir « Les
+          vidéos YouTube »). Les cookies de Ghnaya sont :
         </p>
         <List>
           <li>

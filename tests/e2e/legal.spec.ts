@@ -5,8 +5,8 @@ import { signIn } from "./support/signIn";
 // Les deux pages sont définitives depuis le 29/11/2026 : plus de point « À valider », plus de mention
 // « provisoire ». Un nouveau point ouvert (`ToValidate`) doit aussi rendre la page provisoire.
 const PAGES = [
-  { path: "/a-propos/confidentialite", title: "Politique de confidentialité", date: "5 décembre 2026" },
-  { path: "/a-propos/conditions", title: "Conditions d'utilisation", date: "4 décembre 2026" },
+  { path: "/a-propos/confidentialite", title: "Politique de confidentialité", date: "7 décembre 2026" },
+  { path: "/a-propos/conditions", title: "Conditions d'utilisation", date: "7 décembre 2026" },
 ];
 
 for (const { path, title, date } of PAGES) {

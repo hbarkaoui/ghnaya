@@ -18,6 +18,10 @@ describe("contentSecurityPolicy", () => {
     expect(d["object-src"]).toBe("'none'");
   });
 
+  it("n'ouvre les cadres qu'au lecteur YouTube sans cookies", () => {
+    expect(directives(contentSecurityPolicy("abc123", false))["frame-src"]).toBe("https://www.youtube-nocookie.com");
+  });
+
   it("n'ouvre eval qu'en développement, pour React", () => {
     expect(contentSecurityPolicy("abc123", false)).not.toContain("unsafe-eval");
     expect(directives(contentSecurityPolicy("abc123", true))["script-src"]).toContain("'unsafe-eval'");

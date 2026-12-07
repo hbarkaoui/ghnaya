@@ -5,6 +5,7 @@
 import { isLocalUrl, mailTransport } from "@/lib/mail/transport";
 import { trustedProxyHops } from "@/lib/ratelimit/clientIp";
 import { translitDailyLimit, translitProvider } from "@/lib/translit/config";
+import { videoProviderName } from "@/lib/video/config";
 
 /** Valeur d'exemple de `.env.example` : une configuration recopiée sans être changée. */
 export const EXAMPLE_AUTH_SECRET = "remplacer-par-un-secret-de-32-caracteres-au-moins";
@@ -55,6 +56,18 @@ export function productionEnvProblems(env: NodeJS.ProcessEnv): string[] {
     }
     if (provider === "anthropic" && !filled(env.ANTHROPIC_API_KEY)) {
       problems.push("TRANSLIT_PROVIDER=anthropic demande ANTHROPIC_API_KEY.");
+    }
+  } catch (e) {
+    problems.push(reason(e));
+  }
+
+  try {
+    const video = videoProviderName(env);
+    if (video === "fake" && !local) {
+      problems.push("VIDEO_PROVIDER=fake est refusé en production hors de localhost : une vidéo factice serait servie.");
+    }
+    if (video === "youtube" && !filled(env.YOUTUBE_API_KEY)) {
+      problems.push("VIDEO_PROVIDER=youtube demande YOUTUBE_API_KEY.");
     }
   } catch (e) {
     problems.push(reason(e));
