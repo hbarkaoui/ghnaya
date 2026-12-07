@@ -11,12 +11,13 @@ export const TERMS_META_FR = {
  * §8 propositions, §9 retraits, §10 clubs, §11 import), puis relues par une juriste le 27/11/2026.
  * Tous les points « À valider » sont réglés et la version arabe est relue (29/11/2026) : version définitive.
  * Publication directe par un admin ajoutée le 04/12/2026, non relue par une juriste.
+ * Vidéos YouTube ajoutées le 07/12/2026, non relues par une juriste.
  */
 export function TermsFr() {
   return (
     <LegalPage
       title="Conditions d'utilisation"
-      updated="Version du 4 décembre 2026."
+      updated="Version du 7 décembre 2026."
       lead={
         <p>
           Ghnaya aide les clubs de chant à lire des paroles de chansons arabes en séance, chacun sur son
@@ -176,6 +177,16 @@ export function TermsFr() {
           Les paroles sont là pour être lues, seul ou en séance avec votre club. Il est interdit d&rsquo;extraire
           le catalogue de façon automatisée ou systématique, et de rediffuser les paroles ailleurs, sauf si elles
           sont dans le domaine public. Le site limite la recherche à 60 requêtes par minute et par adresse IP.
+        </p>
+      </Section>
+
+      <Section id="cond-videos" title="Les vidéos">
+        <p>
+          La fiche d&rsquo;une chanson peut proposer une vidéo hébergée par YouTube. Ghnaya ne l&rsquo;héberge
+          pas et ne la copie pas. En l&rsquo;affichant, vous acceptez les{" "}
+          <InlineLink href="https://www.youtube.com/t/terms">conditions d&rsquo;utilisation de YouTube</InlineLink>
+          . Une vidéo qui ne correspond pas à la chanson, ou qui porte atteinte à des droits, se signale depuis
+          la fiche.
         </p>
       </Section>
 
