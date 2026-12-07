@@ -41,6 +41,8 @@ Au clic sur « Écouter » :
 
 Le lecteur fait au moins 200 px de haut, y compris à 320 px de large (minimum de YouTube ; un simple rapport 16/9 donnerait moins). L'iframe a un titre accessible qui nomme la chanson. Rien n'est posé par-dessus.
 
+Sous le lecteur, « Retirer mon accord » efface l'accord et ferme la vidéo : il doit pouvoir se retirer aussi facilement qu'il se donne.
+
 Si la recherche ne donne rien, échoue ou dépasse un plafond, un message court le dit et le lien YouTube Music reste. En cas d'échec, « Réessayer ».
 
 ## 4. Données
@@ -119,7 +121,7 @@ La politique de sécurité du contenu gagne une seule ligne : `frame-src https:/
 
 - Remplir le catalogue à l'avance, ou demander plus de quota.
 - Lecteur dans le plein écran (« Chanter »).
-- Sur téléphone, un lecteur qui reste à l'écran quand on fait défiler les paroles (à partir de 1024 px, il est dans la colonne qui reste visible).
+- Lecteur qui reste à l'écran quand on fait défiler les paroles. À partir de 1024 px il est au-dessus des paroles, dans la colonne de droite : dans la colonne collante, il était coupé à 1280 × 720.
 - Reprendre la vidéo d'une chanson absorbée par une fusion de doublons.
 - Motif de signalement propre à la vidéo.
 - Autres services (Deezer, Spotify, etc.).
