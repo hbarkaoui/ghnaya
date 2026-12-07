@@ -57,6 +57,9 @@ export const canContribute = (user: CurrentUser | null): boolean => user?.emailV
  */
 export const canGenerateTranslit = (user: CurrentUser | null): boolean => user?.emailVerified ?? false;
 
+/** Déclencher la recherche d'une vidéo : un compte à l'adresse vérifiée, comme pour la translittération. */
+export const canSearchVideo = (user: CurrentUser | null): boolean => user?.emailVerified ?? false;
+
 /**
  * Approuver une proposition : un modérateur, sauf la sienne ; un admin approuve aussi les siennes, pour
  * amorcer la plateforme (spec §4.3). Une proposition d'un compte supprimé (`authorId` nul) n'est à personne.
