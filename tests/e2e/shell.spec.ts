@@ -66,7 +66,7 @@ test("après une connexion, fermer le plein écran mène à la chanson", async (
   await expect(page.getByTestId("lyrics")).toBeVisible();
 
   // Rouvert depuis la chanson : la fermeture revient en arrière, sans empiler l'historique.
-  await page.getByRole("link", { name: "Chanter" }).click();
+  await page.getByRole("link", { name: "Plein écran" }).click();
   await page.waitForURL("**/lecture");
   const length = await page.evaluate(() => history.length);
   await page.getByRole("button", { name: "Fermer le lecteur" }).click();
@@ -76,7 +76,7 @@ test("après une connexion, fermer le plein écran mène à la chanson", async (
 
 test("une playlist lue depuis l'accueil y revient, même rechargée ; ouverte par un lien direct, elle mène à la playlist", async ({ page }) => {
   await signIn(page, "amira@example.com", "/");
-  const sing = page.getByRole("main").getByRole("link", { name: "Chanter" }).first();
+  const sing = page.getByRole("main").getByRole("link", { name: "Plein écran" }).first();
   const close = page.getByRole("button", { name: "Fermer le lecteur" });
   for (const reload of [false, true]) {
     await sing.click();
@@ -95,7 +95,7 @@ test("une playlist lue depuis l'accueil y revient, même rechargée ; ouverte pa
   await page.waitForURL((url) => url.pathname === `/playlists/${href.split("/")[2]}`);
 });
 
-test("« Chanter » se précharge pour un membre, jamais pour un visiteur", async ({ page }) => {
+test("« Plein écran » se précharge pour un membre, jamais pour un visiteur", async ({ page }) => {
   const song = await songPath(page);
   const prefetched: string[] = [];
   page.on("request", (request) => {

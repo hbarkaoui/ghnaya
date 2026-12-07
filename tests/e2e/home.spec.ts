@@ -16,7 +16,7 @@ test("un membre chante la séance mise en avant en un toucher", async ({ page })
   // Les autres séances du club, en pochettes.
   await expect(page.getByRole("region", { name: "Autres séances" }).getByRole("link", { name: /Soirée de printemps/ })).toBeVisible();
 
-  await hero.getByRole("link", { name: "Chanter" }).click();
+  await hero.getByRole("link", { name: "Plein écran" }).click();
   await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
 });
 

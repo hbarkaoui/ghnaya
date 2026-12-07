@@ -29,14 +29,18 @@ test("sur PC, l'accueil et les listes remplissent l'écran en grilles ; sur tabl
   await expectNoSideScroll(page);
 
   await page.goto("/recherche?q=oum+kalthoum");
-  const results = main.locator('section[aria-labelledby="search-count"] > ul > li');
-  expect(await columns(results)).toBe(3);
+  // Une section par lettre n'a parfois qu'une chanson : on compte les colonnes de la grille, pas les cartes.
+  const grid = main.locator('section[aria-labelledby="search-count"] > ul');
+  const tracks = () => grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  const results = grid.locator("li");
+  await expect(results.first()).toBeVisible();
+  expect(await tracks()).toBe(3);
   // La barre du haut est alignée sur le contenu.
   const logo = await box(page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Ghnaya" }));
   expect(Math.abs(logo.x - (await box(results.first())).x)).toBeLessThanOrEqual(1);
 
   await page.setViewportSize({ width: 800, height: 1000 });
-  expect(await columns(results)).toBe(2);
+  expect(await tracks()).toBe(2);
   await expectNoSideScroll(page);
 
   await page.setViewportSize({ width: 1280, height: 800 });

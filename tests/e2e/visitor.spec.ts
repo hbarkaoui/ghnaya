@@ -13,7 +13,7 @@ test("sans compte : les paroles sont lisibles, le plein écran mène à la créa
   await page.getByRole("link", { name: /^حبيتك بالصيف/ }).first().click();
   await expect(page.getByTestId("lyrics")).toBeVisible();
   const song = new URL(page.url()).pathname;
-  await page.getByRole("link", { name: "Chanter" }).first().click();
+  await page.getByRole("link", { name: "Plein écran" }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Créez votre compte" })).toBeVisible();
   expect(new URL(page.url()).searchParams.get("retour")).toBe(`${song}/lecture`);
 

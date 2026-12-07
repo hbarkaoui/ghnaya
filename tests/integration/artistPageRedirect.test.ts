@@ -1,12 +1,15 @@
 // Dashboard d'admin, lot 3 : l'adresse publique d'un artiste absorbé (spec 2026-12-04 § 6.3).
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import ArtistPage from "@/app/artiste/[id]/page";
 import { mergeArtists } from "@/lib/admin/artists";
 import { upsertArtist } from "@/lib/catalog/artists";
 import { db } from "@/lib/db/client";
 import { importSong, insertUser } from "./factories";
 import { resetDb } from "./helpers";
+
+// La page lit la langue pour trier ses chansons, avant de savoir si l'artiste existe.
+vi.mock("next-intl/server", () => ({ getLocale: async () => "fr", getTranslations: async () => (key: string) => key }));
 
 const open = (id: string, page?: string) =>
   ArtistPage({ params: Promise.resolve({ id }), searchParams: Promise.resolve(page ? { page } : {}) });

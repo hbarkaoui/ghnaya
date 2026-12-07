@@ -3,13 +3,13 @@ import { notFound, redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SongListActions } from "@/components/playlist/AddToPlaylist";
 import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
+import { LetterSections } from "@/components/search/LetterSections";
 import { SongResultItem } from "@/components/search/SongResultItem";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { PageMain } from "@/components/shell/PageMain";
 import { artistDisplayName } from "@/components/song/artistName";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
-import { CARD_GRID } from "@/components/ui/styles";
 import { artistHref, parseArtistParams } from "@/lib/artist/routes";
 import { redirectTargetOf } from "@/lib/catalog/artistRedirects";
 import { getArtistPage } from "@/lib/catalog/read";
@@ -34,7 +34,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/art
 export default async function ArtistPage({ params, searchParams }: PageProps<"/artiste/[id]">) {
   const [{ id }, raw] = await Promise.all([params, searchParams]);
   const { page } = parseArtistParams(raw);
-  const data = await getArtistPage(id, page);
+  const locale = await getLocale();
+  const data = await getArtistPage(id, page, locale);
   if (!data) {
     // Pas permanente : le retrait d'un alias peut défaire la redirection.
     const target = await redirectTargetOf(db, id);
@@ -47,7 +48,7 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
 
   return (
     <>
-      <PageHeader variant="sub" backHref="/recherche" backToHistory wide />
+      <PageHeader variant="sub" backHref="/recherche" wide />
       <PageMain width="wide">
         <header>
           <h1>
@@ -88,16 +89,18 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
             <>
               {/* Une seule feuille « Ajouter à une playlist » pour la page ; après un ajout, la page reste affichée. */}
               <AddToPlaylistScope returnTo={artistHref(artist.id, page)}>
-                <ul className={`mt-3 ${CARD_GRID}`}>
-                  {items.map((hit) => (
+                <LetterSections
+                  items={items}
+                  locale={locale}
+                  render={(hit) => (
                     <SongResultItem
                       key={hit.id}
                       hit={hit}
                       omitArtistId={artist.id}
                       actions={<SongListActions song={{ id: hit.id, titleAr: hit.titleAr, titleLatin: hit.titleLatin }} />}
                     />
-                  ))}
-                </ul>
+                  )}
+                />
               </AddToPlaylistScope>
               <Pagination page={page} lastPage={lastPage} hrefFor={(p) => artistHref(artist.id, p)} />
             </>

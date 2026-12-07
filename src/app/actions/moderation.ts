@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, RedirectType } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { canApproveRevision } from "@/lib/auth/permissions";
 import { db } from "@/lib/db/client";
@@ -65,7 +65,7 @@ export async function reviewProposal(
   revalidatePath("/", "layout");
 
   const next = nextInQueue(await pendingRevisions(), proposal, compareProposals);
-  redirect(withStatus(next ? `/moderation/${next.id}` : "/moderation", decision === "approve" ? "approved" : "rejected"));
+  redirect(withStatus(next ? `/moderation/${next.id}` : "/moderation", decision === "approve" ? "approved" : "rejected"), RedirectType.replace);
 }
 
 /**
@@ -102,6 +102,7 @@ export async function handleReport(
       next ? `/moderation/signalements/${next.id}` : "/moderation/signalements",
       action === "remove" ? "removed" : "dismissed",
     ),
+    RedirectType.replace,
   );
 }
 
@@ -112,5 +113,5 @@ export async function restoreSongAction(reportId: string): Promise<void> {
   if (!report) notFound();
   await restoreSong(db, report.song.id);
   revalidatePath("/", "layout");
-  redirect(withStatus(`/moderation/signalements/${report.id}`, "restored"));
+  redirect(withStatus(`/moderation/signalements/${report.id}`, "restored"), RedirectType.replace);
 }

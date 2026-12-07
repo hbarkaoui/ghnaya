@@ -15,7 +15,10 @@ test("ajouter une chanson à une playlist de club, ouvrir le lecteur et naviguer
   await expect(page.getByRole("heading", { level: 1, name: "Classiques égyptiens" })).toBeVisible();
   // \s : le nombre et « chansons » sont séparés par une espace insécable (playlists.songCount).
   await expect(page.getByText(/Malouf Sfax · 5\schansons/)).toBeVisible();
+  // La ligne ouvre la fiche ; de là, « Plein écran » reprend la playlist à cette chanson.
   await page.getByRole("link", { name: /Habaytak/ }).click();
+  await expect(page).toHaveURL(/\/chanson\/.+\?liste=/);
+  await page.getByRole("link", { name: "Plein écran" }).click();
   await expect(page.getByText("5 / 5")).toBeVisible();
   await expect(page.getByTestId("lyrics")).toContainText("على البحر كنا نغنّي");
   // Dernière chanson : pas de carte « À suivre ».

@@ -40,7 +40,7 @@ export default async function RightsPage() {
 
   return (
     <>
-      <PageHeader variant="sub" backHref="/moi" backToHistory />
+      <PageHeader variant="sub" backHref="/moi" />
       <PageMain>
         <h1 className="font-display text-2xl leading-snug font-semibold text-balance">{t("title")}</h1>
         <p className="mt-3 text-md text-ink-2 leading-relaxed">{t("lead")}</p>

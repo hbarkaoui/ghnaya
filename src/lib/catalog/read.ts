@@ -16,8 +16,8 @@ export async function getSong(id: string): Promise<Song | undefined> {
 }
 
 /** Page d'un artiste, ou `null` s'il est inconnu ou n'a aucune chanson publiée. */
-export function getArtistPage(id: string, page: number): Promise<ArtistPage | null> {
-  return getDbArtistPage(id, page);
+export function getArtistPage(id: string, page: number, locale?: string): Promise<ArtistPage | null> {
+  return getDbArtistPage(id, page, undefined, locale);
 }
 
 /** Chanson connue, publiée ou retirée (pour annuler un retrait sans accepter n'importe quel identifiant). */

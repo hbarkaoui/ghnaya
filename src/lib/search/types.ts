@@ -6,6 +6,10 @@ export type { ArtistRef, Dialect };
 
 export const PAGE_SIZE = 20;
 
+/** Valeurs de `?champ=`. */
+export const SEARCH_FIELDS = ["titre", "artiste", "paroles"] as const;
+export type SearchField = (typeof SEARCH_FIELDS)[number];
+
 export interface SongHit {
   id: string;
   titleAr: string | null;
@@ -20,6 +24,10 @@ export interface SearchOptions {
   artistId?: string;
   dialect?: Dialect;
   page?: number;
+  /** Ne chercher que là (partout par défaut). « artiste » liste des artistes : `searchArtists`. */
+  field?: Exclude<SearchField, "artiste">;
+  /** Langue d'interface : le meilleur résultat d'abord, puis les autres par ordre alphabétique de titre. */
+  sortLocale?: string;
   /** Chercher aussi dans les paroles (vrai par défaut). « Existe peut-être déjà » ne compare que les titres et les artistes. */
   inLyrics?: boolean;
 }
@@ -30,4 +38,12 @@ export interface SearchResult {
   total: number;
   page: number;
   tooShort: boolean;
+}
+
+export interface ArtistHit {
+  id: string;
+  nameAr: string | null;
+  nameLatin: string | null;
+  /** Chansons publiées ; un artiste qui n'en a aucune n'apparaît pas. */
+  songCount: number;
 }

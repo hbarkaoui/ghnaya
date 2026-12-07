@@ -1,4 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
+import { titleOrder } from "@/lib/catalog/titleOrder";
 import { db } from "@/lib/db/client";
 import type { Dialect } from "@/lib/db/schema";
 import {
@@ -14,7 +15,7 @@ import {
   WORD_SIMILARITY_THRESHOLD,
   type PreparedQuery,
 } from "./query";
-import { PAGE_SIZE, type ArtistRef, type SearchOptions, type SearchResult } from "./types";
+import { PAGE_SIZE, type ArtistHit, type ArtistRef, type SearchField, type SearchOptions, type SearchResult } from "./types";
 
 const COL = {
   searchAr: sql.raw("s.search_ar"),
@@ -22,6 +23,16 @@ const COL = {
   searchKey: sql.raw("s.search_key"),
   lyricsSearchAr: sql.raw("s.lyrics_search_ar"),
   lyricsSearchKey: sql.raw("s.lyrics_search_key"),
+};
+const TITLE_COL = {
+  searchAr: sql.raw("s.title_search_ar"),
+  searchLatin: sql.raw("s.title_search_latin"),
+  searchKey: sql.raw("s.title_search_key"),
+};
+const ARTIST_COL = {
+  searchAr: sql.raw("a.search_ar"),
+  searchLatin: sql.raw("a.search_latin"),
+  searchKey: sql.raw("a.search_key"),
 };
 
 // Les chaînes normalisées ne contiennent que des lettres, des chiffres et des espaces :
@@ -33,20 +44,21 @@ const wordStart = (column: SQL, value: string): SQL => sql`(' ' || ${column}) LI
 const wholeWord = (column: SQL, value: string): SQL => sql`${column} ~ ${`(^| )${value}( |$)`}`;
 const or = (parts: SQL[]): SQL => (parts.length > 0 ? sql`(${sql.join(parts, sql` OR `)})` : sql`false`);
 
-/**
- * Barème de la spec §6.2 (valeurs dans `SCORE`) : titre ou artiste qui commence par la requête, en texte
- * exact (10 points) ou seulement par sa clé (5 points) ; meilleure word_similarity des colonnes, jusqu'à
- * 6 points ; passage trouvé dans les paroles, 3 points. Des paroles qui n'ont que tous les mots de la requête arabe
- * (`lyricsWords`) sont trouvées, sans points.
- */
-export function searchClauses(q: PreparedQuery, inLyrics: boolean): { score: SQL; lyricsMatch: SQL; where: SQL } {
+interface NameColumns {
+  searchAr: SQL;
+  searchLatin: SQL;
+  searchKey: SQL;
+}
+
+/** Correspondances sur des titres et des noms (chanson entière, titres seuls ou artiste : mêmes règles). */
+function nameClauses(q: PreparedQuery, columns: NameColumns) {
   const textPrefix: SQL[] = [];
   const keyPrefix: SQL[] = [];
   const similarity: SQL[] = [];
   const match: SQL[] = [];
   const texts: Array<[string, SQL]> = [
-    [q.ar, COL.searchAr],
-    [q.lat, COL.searchLatin],
+    [q.ar, columns.searchAr],
+    [q.lat, columns.searchLatin],
   ];
   for (const [value, column] of texts) {
     if (!value) continue;
@@ -55,18 +67,37 @@ export function searchClauses(q: PreparedQuery, inLyrics: boolean): { score: SQL
     match.push(sql`${value} <% ${column}`, contains(column, value));
   }
   if (q.key.length >= TITLE_KEY_MIN_LENGTH) {
-    keyPrefix.push(wordStart(COL.searchKey, q.key));
-    similarity.push(sql`${SCORE.keySimilarityFactor} * word_similarity(${q.key}, ${COL.searchKey})`);
-    match.push(sql`${q.key} <% ${COL.searchKey}`, contains(COL.searchKey, q.key));
+    keyPrefix.push(wordStart(columns.searchKey, q.key));
+    similarity.push(sql`${SCORE.keySimilarityFactor} * word_similarity(${q.key}, ${columns.searchKey})`);
+    match.push(sql`${q.key} <% ${columns.searchKey}`, contains(columns.searchKey, q.key));
   } else if (q.key.length >= WHOLE_KEY_MIN_LENGTH) {
-    const whole = wholeWord(COL.searchKey, q.key);
+    const whole = wholeWord(columns.searchKey, q.key);
     keyPrefix.push(whole);
     match.push(whole);
   }
+  return { textPrefix, keyPrefix, similarity, match };
+}
+
+/**
+ * Barème de la spec §6.2 (valeurs dans `SCORE`) : titre ou artiste qui commence par la requête, en texte
+ * exact (10 points) ou seulement par sa clé (5 points) ; meilleure word_similarity des colonnes, jusqu'à
+ * 6 points ; passage trouvé dans les paroles, 3 points. Des paroles qui n'ont que tous les mots de la requête arabe
+ * (`lyricsWords`) sont trouvées, sans points. `field` restreint la recherche au titre ou aux paroles ; avec « artiste », les clauses portent sur `artists a`.
+ */
+export function searchClauses(
+  q: PreparedQuery,
+  inLyrics: boolean,
+  field?: SearchField,
+): { score: SQL; lyricsMatch: SQL; where: SQL } {
+  const { textPrefix, keyPrefix, similarity, match } =
+    field === "paroles"
+      ? { textPrefix: [], keyPrefix: [], similarity: [], match: [] }
+      : nameClauses(q, field === "titre" ? TITLE_COL : field === "artiste" ? ARTIST_COL : COL);
+  const searchLyrics = inLyrics && (field === undefined || field === "paroles");
 
   const lyrics: SQL[] = [];
   const scoredLyrics: SQL[] = [];
-  if (inLyrics && q.ar) {
+  if (searchLyrics && q.ar) {
     const found = contains(COL.lyricsSearchAr, q.ar);
     lyrics.push(found);
     scoredLyrics.push(found);
@@ -79,7 +110,7 @@ export function searchClauses(q: PreparedQuery, inLyrics: boolean): { score: SQL
   }
   // Spec §6.2 : la clé ne cherche dans les paroles que pour une requête en latin ; en arabe, le texte
   // normalisé suffit, et une clé de 4 consonnes se retrouve dans les paroles d'une chanson sur dix.
-  if (inLyrics && q.lat && q.key.length >= LYRICS_KEY_MIN_LENGTH) {
+  if (searchLyrics && q.lat && q.key.length >= LYRICS_KEY_MIN_LENGTH) {
     const found = contains(COL.lyricsSearchKey, q.key);
     lyrics.push(found);
     if (q.key.length >= LYRICS_KEY_SCORE_MIN_LENGTH) scoredLyrics.push(found);
@@ -104,18 +135,22 @@ interface RawRow extends Record<string, unknown> {
   artists: ArtistRef[];
 }
 
+function pageNumber(requested = 1): number {
+  const page = Math.floor(requested);
+  return Number.isFinite(page) ? Math.max(1, page) : 1;
+}
+
 /**
  * Interface unique de recherche (plan 1, tâche 7) : titre, artistes et paroles, en arabe comme en
  * arabizi, dans les chansons publiées, 20 résultats par page. Au-delà de la dernière page, la liste est
  * vide et le total vaut 0.
  */
 export async function searchSongs(raw: string, opts: SearchOptions = {}): Promise<SearchResult> {
-  const requested = Math.floor(opts.page ?? 1);
-  const page = Number.isFinite(requested) ? Math.max(1, requested) : 1;
+  const page = pageNumber(opts.page);
   const q = prepareQuery(raw);
   if (q.significant < MIN_SIGNIFICANT) return { items: [], total: 0, page, tooShort: true };
 
-  const { score, lyricsMatch, where } = searchClauses(q, opts.inLyrics ?? true);
+  const { score, lyricsMatch, where } = searchClauses(q, opts.inLyrics ?? true, opts.field);
   const filters: SQL[] = [sql`s.status = 'published'`, where];
   if (opts.dialect) filters.push(sql`s.dialect = ${opts.dialect}`);
   if (opts.artistId) {
@@ -124,20 +159,28 @@ export async function searchSongs(raw: string, opts: SearchOptions = {}): Promis
     );
   }
   const offset = (page - 1) * PAGE_SIZE;
+  const order = opts.sortLocale ? sql`(rank = 1) DESC, sort_title, id` : sql`rank`;
 
   const rows = await db.transaction(async (tx) => {
     await tx.execute(
       sql`SELECT set_config('pg_trgm.word_similarity_threshold', ${String(WORD_SIMILARITY_THRESHOLD)}, true)`,
     );
     const res = await tx.execute<RawRow>(sql`
-      WITH page AS (
+      WITH hits AS (
         SELECT s.id, s.title_ar, s.title_latin, s.dialect,
           ${lyricsMatch} AS lyrics_match,
           ${score} AS score,
-          count(*) OVER () AS total
+          ${titleOrder(opts.sortLocale ?? "fr")} AS sort_title
         FROM songs s
         WHERE ${sql.join(filters, sql` AND `)}
-        ORDER BY score DESC, COALESCE(s.title_latin, s.title_ar) ASC
+      ), ranked AS (
+        SELECT *, count(*) OVER () AS total,
+          row_number() OVER (ORDER BY score DESC, COALESCE(title_latin, title_ar), id) AS rank
+        FROM hits
+      ), page AS (
+        SELECT *, row_number() OVER (ORDER BY ${order}) AS n
+        FROM ranked
+        ORDER BY n
         LIMIT ${PAGE_SIZE} OFFSET ${offset}
       )
       SELECT p.id, p.title_ar, p.title_latin, p.dialect, p.total,
@@ -150,7 +193,7 @@ export async function searchSongs(raw: string, opts: SearchOptions = {}): Promis
           WHERE sa.song_id = p.id
         ), '[]'::json) AS artists
       FROM page p
-      ORDER BY p.score DESC, COALESCE(p.title_latin, p.title_ar) ASC`);
+      ORDER BY p.n`);
     return res.rows;
   });
 
@@ -165,6 +208,50 @@ export async function searchSongs(raw: string, opts: SearchOptions = {}): Promis
     })),
     total: rows.length > 0 ? Number(rows[0].total) : 0,
     page,
+    tooShort: false,
+  };
+}
+
+/**
+ * Artistes dont un nom ou un alias correspond, avec au moins une chanson publiée. Comme les chansons : avec
+ * `sortLocale`, le plus pertinent d'abord, puis les autres par ordre alphabétique.
+ */
+export async function searchArtists(
+  raw: string,
+  opts: Pick<SearchOptions, "page" | "sortLocale"> = {},
+): Promise<{ items: ArtistHit[]; total: number; tooShort: boolean }> {
+  const q = prepareQuery(raw);
+  if (q.significant < MIN_SIGNIFICANT) return { items: [], total: 0, tooShort: true };
+
+  const { score, where } = searchClauses(q, false, "artiste");
+  const order = opts.sortLocale ? sql`(rank = 1) DESC, sort_name, id` : sql`rank`;
+  const offset = (pageNumber(opts.page) - 1) * PAGE_SIZE;
+
+  const rows = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT set_config('pg_trgm.word_similarity_threshold', ${String(WORD_SIMILARITY_THRESHOLD)}, true)`,
+    );
+    const res = await tx.execute<{ id: string; name_ar: string | null; name_latin: string | null; songs: string; total: string }>(sql`
+      WITH hits AS (
+        SELECT a.id, a.name_ar, a.name_latin, ${score} AS score,
+          ${titleOrder(opts.sortLocale ?? "fr", "a.name_ar", "a.name_latin")} AS sort_name,
+          (SELECT count(*) FROM song_artists sa JOIN songs s ON s.id = sa.song_id
+            WHERE sa.artist_id = a.id AND s.status = 'published') AS songs
+        FROM artists a
+        WHERE ${where}
+      ), ranked AS (
+        SELECT *, count(*) OVER () AS total,
+          row_number() OVER (ORDER BY score DESC, COALESCE(name_latin, name_ar), id) AS rank
+        FROM hits
+        WHERE songs > 0
+      )
+      SELECT * FROM ranked ORDER BY ${order} LIMIT ${PAGE_SIZE} OFFSET ${offset}`);
+    return res.rows;
+  });
+
+  return {
+    items: rows.map((r) => ({ id: r.id, nameAr: r.name_ar, nameLatin: r.name_latin, songCount: Number(r.songs) })),
+    total: rows.length > 0 ? Number(rows[0].total) : 0,
     tooShort: false,
   };
 }

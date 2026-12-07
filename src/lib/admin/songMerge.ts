@@ -78,6 +78,8 @@ async function keepVersion(tx: Tx, keepId: string, otherIds: string[]): Promise<
       lyrics_translit = ${completed.lyrics_translit}, translit_status = ${completed.translit_status}::translit_status,
       search_ar = ${columns.searchAr}, search_latin = ${columns.searchLatin}, search_key = ${columns.searchKey},
       lyrics_search_ar = ${columns.lyricsSearchAr}, lyrics_search_key = ${columns.lyricsSearchKey},
+      title_search_ar = ${columns.titleSearchAr}, title_search_latin = ${columns.titleSearchLatin},
+      title_search_key = ${columns.titleSearchKey},
       import_locked = true, updated_at = now()
     WHERE id = ${keepId}`);
   return completed.title_latin ?? completed.title_ar ?? "";

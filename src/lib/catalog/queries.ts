@@ -1,4 +1,5 @@
 // Plan 1, tâche 8 (adaptée) : lecture du catalogue en base pour la fiche chanson et la page artiste.
+import { titleOrder } from "./titleOrder";
 import { sql } from "drizzle-orm";
 import { ARTIST_PAGE_SIZE } from "@/lib/artist/routes";
 import type { ArtistPage } from "@/lib/artist/types";
@@ -65,7 +66,7 @@ export async function getSongById(id: string): Promise<Song | null> {
  * chansons, triées par titre. `null` si l'identifiant est invalide, l'artiste inconnu, ou s'il n'a plus
  * aucune chanson publiée. Au-delà de la dernière page, la liste est vide et le total reste connu.
  */
-export async function getArtistPage(id: string, page: number, pageSize = ARTIST_PAGE_SIZE): Promise<ArtistPage | null> {
+export async function getArtistPage(id: string, page: number, pageSize = ARTIST_PAGE_SIZE, locale = "fr"): Promise<ArtistPage | null> {
   if (!isUuid(id)) return null;
   const head = await db.execute<{ id: string; name_ar: string | null; name_latin: string | null; total: string }>(sql`
     SELECT a.id, a.name_ar, a.name_latin,
@@ -87,7 +88,7 @@ export async function getArtistPage(id: string, page: number, pageSize = ARTIST_
     SELECT s.id, s.title_ar, s.title_latin, s.dialect, ${ARTISTS_OF("s")} AS artists
     FROM song_artists f JOIN songs s ON s.id = f.song_id
     WHERE f.artist_id = ${id} AND s.status = 'published'
-    ORDER BY COALESCE(s.title_latin, s.title_ar) ASC, s.id
+    ORDER BY ${titleOrder(locale)}, s.id
     LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`);
 
   return {

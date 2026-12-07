@@ -41,10 +41,20 @@ export function songSearchColumns(s: {
   titleLatin?: string | null;
   lyrics: string;
   artists: ArtistNames[];
-}): SearchColumns & { lyricsSearchAr: string; lyricsSearchKey: string } {
+}): SearchColumns & {
+  titleSearchAr: string;
+  titleSearchLatin: string;
+  titleSearchKey: string;
+  lyricsSearchAr: string;
+  lyricsSearchKey: string;
+} {
   const titles = [s.titleAr, s.titleLatin].filter((t): t is string => !!t);
+  const title = columnsFor(titles);
   return {
     ...columnsFor([...titles, ...s.artists.flatMap(artistTexts)]),
+    titleSearchAr: title.searchAr,
+    titleSearchLatin: title.searchLatin,
+    titleSearchKey: title.searchKey,
     lyricsSearchAr: normalizeArabic(s.lyrics),
     lyricsSearchKey: toSearchKey(s.lyrics),
   };

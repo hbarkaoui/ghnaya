@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { canCopyPlaylist, canEditPlaylist } from "@/lib/auth/permissions";
 import { isUuid } from "@/lib/catalog/queries";
 import { songExists } from "@/lib/catalog/read";
@@ -127,5 +127,5 @@ export async function deletePlaylistAction(playlistId: string, _prev: DeleteStat
   if (!playlist || playlist.isFavorites) return { error: "forbidden" };
   await deletePlaylist(db, playlist.id);
   refreshPages();
-  redirect(playlist.club ? `/clubs/${encodeURIComponent(playlist.club.slug)}` : "/playlists");
+  redirect(playlist.club ? `/clubs/${encodeURIComponent(playlist.club.slug)}` : "/playlists", RedirectType.replace);
 }

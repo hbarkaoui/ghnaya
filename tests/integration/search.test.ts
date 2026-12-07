@@ -4,7 +4,7 @@ import { upsertArtist } from "@/lib/catalog/artists";
 import { upsertSong } from "@/lib/catalog/songs";
 import { db } from "@/lib/db/client";
 import { songs } from "@/lib/db/schema";
-import { searchSongs } from "@/lib/search/searchSongs";
+import { searchArtists, searchSongs } from "@/lib/search/searchSongs";
 import { GOLDEN_QUERIES } from "../fixtures/search-golden";
 import { seedFixtures } from "../fixtures/seed";
 import { resetDb } from "./helpers";
@@ -157,5 +157,47 @@ describe("searchSongs : comportements", () => {
   it("ramène une page invalide à 1", async () => {
     expect((await searchSongs("sidi mansour", { page: 0 })).page).toBe(1);
     expect((await searchSongs("sidi mansour", { page: Number.NaN })).page).toBe(1);
+  });
+});
+
+describe("searchSongs : filtre de champ et tri alphabétique", () => {
+  let ids = new Map<string, string>();
+  beforeAll(async () => {
+    await resetDb();
+    ids = await seedFixtures(db);
+  });
+
+  const found = async (query: string, field: "titre" | "paroles") =>
+    (await searchSongs(query, { field })).items.map((i) => i.id);
+
+  it("« Chanson » ne trouve pas par l'artiste", async () => {
+    expect(await found("sidi mansour", "titre")).toContain(ids.get("s-sidi-mansour"));
+    expect(await found("saber rebai", "titre")).toEqual([]);
+  });
+
+  it("« Artiste » liste les artistes qui ont des chansons publiées, pas les titres", async () => {
+    const res = await searchArtists("saber rebai", { sortLocale: "fr" });
+    expect(res.items[0]).toMatchObject({ nameLatin: "Saber Rebai", songCount: 2 });
+    expect(res.total).toBe(res.items.length);
+    expect((await searchArtists("sidi mansour")).items).toEqual([]);
+    expect((await searchArtists("a")).tooShort).toBe(true);
+    await db.update(songs).set({ status: "removed" });
+    expect((await searchArtists("saber rebai")).items).toEqual([]);
+    await db.update(songs).set({ status: "published" });
+  });
+
+  it("« Paroles » ne trouve que dans les paroles, avec l'extrait", async () => {
+    const res = await searchSongs("طول شوية", { field: "paroles" });
+    expect(res.total).toBeGreaterThan(0);
+    expect(res.items.every((i) => i.snippet !== null)).toBe(true);
+  });
+
+  it("avec sortLocale : le meilleur résultat d'abord, puis les titres dans l'ordre", async () => {
+    const relevance = await searchSongs("saber rebai");
+    const sorted = await searchSongs("saber rebai", { sortLocale: "fr" });
+    expect(sorted.total).toBe(relevance.total);
+    expect(sorted.items[0].id).toBe(relevance.items[0].id);
+    const rest = sorted.items.slice(1).map((i) => i.titleLatin ?? i.titleAr ?? "");
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b)));
   });
 });

@@ -2,12 +2,15 @@ import { Clock, Info, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SongListActions } from "@/components/playlist/AddToPlaylist";
 import { AddToPlaylistScope } from "@/components/playlist/AddToPlaylistScope";
+import { ArtistResultItem } from "@/components/search/ArtistResultItem";
 import { DialectFilter } from "@/components/search/DialectFilter";
 import { ResultsSkeleton } from "@/components/search/ResultsSkeleton";
+import { FieldFilter } from "@/components/search/FieldFilter";
+import { LetterSections } from "@/components/search/LetterSections";
 import { LiveSearchField } from "@/components/search/LiveSearchField";
 import { RecentSearches } from "@/components/search/RecentSearches";
 import { SongResultItem } from "@/components/search/SongResultItem";
@@ -20,8 +23,8 @@ import { clientIp } from "@/lib/ratelimit/clientIp";
 import { allowSearch } from "@/lib/ratelimit/searchLimit";
 import { MIN_SIGNIFICANT, prepareQuery } from "@/lib/search/query";
 import { parseSearchParams, searchHref, type SearchParams } from "@/lib/search/searchParams";
-import { searchSongs } from "@/lib/search/searchSongs";
-import { PAGE_SIZE } from "@/lib/search/types";
+import { searchArtists, searchSongs } from "@/lib/search/searchSongs";
+import { PAGE_SIZE, type SongHit } from "@/lib/search/types";
 import { getCurrentUser } from "@/lib/session";
 import { PREVIEW_PAGE_SIZE, searchPreviewFrom, searchWithSmallPages, type SearchPreview } from "@/mocks/searchPreview";
 
@@ -50,7 +53,10 @@ export default async function SearchPage({ searchParams }: PageProps<"/recherche
       <PageHeader variant="root" />
       <PageMain width="wide">
         <h1 className={hasQuery ? "sr-only" : "mb-4 text-2xl font-medium"}>{t("title")}</h1>
-        <LiveSearchField defaultValue={params.q} dialect={params.dialect} />
+        <LiveSearchField defaultValue={params.q} dialect={params.dialect} field={params.field} />
+        {hasQuery ? (
+          <FieldFilter current={params.field} hrefFor={(field) => searchHref({ ...params, field, page: 1, preview })} />
+        ) : null}
         {preview ? (
           <p lang="fr" dir="ltr" className="mt-2 text-xs text-ink-3">
             Aperçu de développement : {preview === "limite" ? "limite de requêtes simulée" : `pages de ${PREVIEW_PAGE_SIZE} résultats`}.
@@ -105,7 +111,8 @@ async function SearchIntro() {
 
 async function SearchResults({ params, preview }: { params: SearchParams; preview: SearchPreview | null }) {
   const t = await getTranslations();
-  const { q, page, dialect } = params;
+  const { q, page, dialect, field } = params;
+  const locale = await getLocale();
 
   // Requête trop courte : aucune recherche, donc rien à compter.
   if (prepareQuery(q).significant >= MIN_SIGNIFICANT) {
@@ -115,23 +122,20 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
     if (!allowed || preview === "limite") return <RateLimited />;
   }
 
+  // Le filtre « Artiste » liste des artistes, qui n'ont pas de dialecte.
+  if (field === "artiste") return <ArtistResults params={params} preview={preview} />;
+
   const smallPages = preview === "pagination";
-  const result = smallPages ? await searchWithSmallPages(q, { dialect, page }) : await searchSongs(q, { dialect, page });
+  const result = smallPages
+    ? await searchWithSmallPages(q, { dialect, page })
+    : await searchSongs(q, { dialect, field, page, sortLocale: locale });
   const pageSize = smallPages ? PREVIEW_PAGE_SIZE : PAGE_SIZE;
 
-  if (result.tooShort) {
-    return (
-      <p className="mt-4 flex items-start gap-2 text-ink-2">
-        <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-        {t("search.tooShort")}
-      </p>
-    );
-  }
+  if (result.tooShort) return <TooShort />;
 
-  const proposeHref = `/contribuer?${new URLSearchParams({ titre: q.trim() }).toString()}`;
-  const proposeAction = { label: t("search.propose"), href: proposeHref, icon: <Plus aria-hidden="true" className="size-4" /> };
+  const proposeAction = await proposeActionFor(q);
   const filter = (
-    <DialectFilter current={dialect} hrefFor={(d) => searchHref({ q, dialect: d, preview })} />
+    <DialectFilter current={dialect} hrefFor={(d) => searchHref({ q, field, dialect: d, preview })} />
   );
 
   if (result.items.length === 0) {
@@ -142,11 +146,12 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
           <EmptyState
             title={t("search.emptyPageTitle")}
             body={t("search.emptyPageBody")}
-            action={{ label: t("search.firstPage"), href: searchHref({ q, dialect, preview }) }}
+            action={{ label: t("search.firstPage"), href: searchHref({ q, dialect, field, preview }) }}
           />
         </div>
       );
     }
+    if (field) return <NoFieldResults q={q} everywhereHref={searchHref({ q, dialect, preview })} />;
     if (dialect) {
       return (
         <>
@@ -155,7 +160,7 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
             <EmptyState
               title={t("search.noResultsDialectTitle")}
               body={t("search.noResultsDialectBody", { query: isolate(q.trim()), dialect: t(`dialects.${dialect}`) })}
-              action={{ label: t("search.allDialects"), href: searchHref({ q, preview }) }}
+              action={{ label: t("search.allDialects"), href: searchHref({ q, field, preview }) }}
               secondary={proposeAction}
             />
           </div>
@@ -174,6 +179,16 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
   }
 
   const lastPage = Math.max(1, Math.ceil(result.total / pageSize));
+  // La page 1 commence par le résultat le plus pertinent ; tout le reste est alphabétique.
+  const [best, rest] = page === 1 ? [result.items[0], result.items.slice(1)] : [undefined, result.items];
+  const row = (hit: SongHit) => (
+    <SongResultItem
+      key={hit.id}
+      hit={hit}
+      query={q}
+      actions={<SongListActions song={{ id: hit.id, titleAr: hit.titleAr, titleLatin: hit.titleLatin }} />}
+    />
+  );
 
   return (
     <section aria-labelledby="search-count" className="mt-5">
@@ -184,20 +199,94 @@ async function SearchResults({ params, preview }: { params: SearchParams; previe
         {filter}
       </div>
       {/* Une seule feuille « Ajouter à une playlist » pour la page ; après un ajout, la recherche reste affichée. */}
-      <AddToPlaylistScope returnTo={searchHref({ q, dialect, page, preview })}>
-        <ul className={`mt-3 ${CARD_GRID}`}>
-          {result.items.map((hit) => (
-            <SongResultItem
-              key={hit.id}
-              hit={hit}
-              query={q}
-              actions={<SongListActions song={{ id: hit.id, titleAr: hit.titleAr, titleLatin: hit.titleLatin }} />}
-            />
-          ))}
-        </ul>
+      <AddToPlaylistScope returnTo={searchHref({ q, dialect, field, page, preview })}>
+        {best ? (
+          <>
+            <h3 className="mt-3 px-1 font-semibold text-ink-2">{t("search.best")}</h3>
+            <ul className={`mt-2 ${CARD_GRID}`}>{row(best)}</ul>
+          </>
+        ) : null}
+        <LetterSections items={rest} locale={locale} render={row} />
       </AddToPlaylistScope>
-      <Pagination page={page} lastPage={lastPage} hrefFor={(p) => searchHref({ q, dialect, page: p, preview })} />
+      <Pagination page={page} lastPage={lastPage} hrefFor={(p) => searchHref({ q, dialect, field, page: p, preview })} />
     </section>
+  );
+}
+
+async function ArtistResults({ params, preview }: { params: SearchParams; preview: SearchPreview | null }) {
+  const [t, locale] = await Promise.all([getTranslations("search"), getLocale()]);
+  const { q, page, dialect, field } = params;
+  const result = await searchArtists(q, { page, sortLocale: locale });
+
+  if (result.tooShort) return <TooShort />;
+  if (result.items.length === 0) {
+    if (page === 1) return <NoFieldResults q={q} everywhereHref={searchHref({ q, dialect, preview })} />;
+    return (
+      <div className="mt-6">
+        <EmptyState
+          title={t("emptyPageTitle")}
+          body={t("emptyPageBody")}
+          action={{ label: t("firstPage"), href: searchHref({ q, dialect, field, preview }) }}
+        />
+      </div>
+    );
+  }
+
+  const [best, rest] = page === 1 ? [result.items[0], result.items.slice(1)] : [undefined, result.items];
+  return (
+    <section aria-labelledby="search-count" className="mt-5">
+      <h2 id="search-count" className="text-sm text-ink-2">
+        {t("results", { count: result.total, n: String(result.total) })}
+      </h2>
+      {best ? (
+        <>
+          <h3 className="mt-3 px-1 font-semibold text-ink-2">{t("best")}</h3>
+          <ul className={`mt-2 ${CARD_GRID}`}>
+            <ArtistResultItem artist={best} />
+          </ul>
+        </>
+      ) : null}
+      <LetterSections
+        items={rest.map((artist) => ({ titleAr: artist.nameAr, titleLatin: artist.nameLatin, artist }))}
+        locale={locale}
+        render={({ artist }) => <ArtistResultItem key={artist.id} artist={artist} />}
+      />
+      <Pagination
+        page={page}
+        lastPage={Math.max(1, Math.ceil(result.total / PAGE_SIZE))}
+        hrefFor={(p) => searchHref({ q, dialect, field, page: p, preview })}
+      />
+    </section>
+  );
+}
+
+async function proposeActionFor(q: string) {
+  const t = await getTranslations("search");
+  const href = `/contribuer?${new URLSearchParams({ titre: q.trim() }).toString()}`;
+  return { label: t("propose"), href, icon: <Plus aria-hidden="true" className="size-4" /> };
+}
+
+async function TooShort() {
+  const t = await getTranslations("search");
+  return (
+    <p className="mt-4 flex items-start gap-2 text-ink-2">
+      <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+      {t("tooShort")}
+    </p>
+  );
+}
+
+async function NoFieldResults({ q, everywhereHref }: { q: string; everywhereHref: string }) {
+  const t = await getTranslations("search");
+  return (
+    <div className="mt-6">
+      <EmptyState
+        title={t("field.emptyTitle")}
+        body={t("field.emptyBody", { query: isolate(q.trim()) })}
+        action={{ label: t("field.everywhere"), href: everywhereHref }}
+        secondary={await proposeActionFor(q)}
+      />
+    </div>
   );
 }
 

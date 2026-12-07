@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 /**
  * Ligne d'une playlist (IA, « Playlist ») : le numéro dans le lecteur, le titre et les artistes, puis la note.
- *  - en consultation (`href`) : toute la ligne ouvre le lecteur à cette position ;
+ *  - en consultation (`href`) : toute la ligne ouvre la fiche de la chanson ;
  *  - en édition (`actions`, et un champ à la place de la note) : ↑ ↓ ✕ en bout de ligne ;
  *  - chanson retirée (`number` à `null`) : ni numéro ni lien. Elle reste dans la liste, pour que
  *    l'animateur voie ce qui manque et puisse la retirer.

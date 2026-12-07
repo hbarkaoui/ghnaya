@@ -21,7 +21,20 @@ export function parseYouTubeLink(input: string): string | null {
   return id && VIDEO_ID.test(id) ? id : null;
 }
 
-export const embedUrl = (videoId: string) => `https://www.youtube-nocookie.com/embed/${videoId}`;
+export const EMBED_ORIGIN = "https://www.youtube-nocookie.com";
+
+/** `enablejsapi` : le lecteur signale ses erreurs par `postMessage`, sans script de Google. */
+export const embedUrl = (videoId: string) => `${EMBED_ORIGIN}/embed/${videoId}?enablejsapi=1`;
+
+/** Message `onError` du lecteur (vidéo retirée, intégration interdite…). */
+export function isPlayerError(data: unknown): boolean {
+  if (typeof data !== "string") return false;
+  try {
+    return (JSON.parse(data) as { event?: unknown } | null)?.event === "onError";
+  } catch {
+    return false;
+  }
+}
 
 export const youTubeMusicUrl = (query: string) => `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
 

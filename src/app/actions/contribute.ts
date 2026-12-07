@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { canContribute } from "@/lib/auth/permissions";
 import { artistCandidates } from "@/lib/catalog/artistSuggestions";
 import { getSongById } from "@/lib/catalog/queries";
@@ -69,5 +69,5 @@ export async function submitProposal(
   const created = await createRevision(db, { authorId: user.id, songId: song?.id ?? null, payload });
   if (!created.ok) return fail({ form: { code: created.error } });
   revalidatePath("/mes-contributions");
-  redirect(contributionsHref({ sent: created.id }));
+  redirect(contributionsHref({ sent: created.id }), RedirectType.replace);
 }

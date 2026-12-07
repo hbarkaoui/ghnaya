@@ -31,7 +31,7 @@ export default async function ReportPage({ params }: PageProps<"/signaler/[songI
 
   return (
     <>
-      <PageHeader variant="sub" split title={t("title")} backHref={`/chanson/${song.id}`} backToHistory />
+      <PageHeader variant="sub" split title={t("title")} backHref={`/chanson/${song.id}`} />
       <PageMain width="split">
         <div className={SPLIT}>
           <section aria-labelledby="chanson-signalee" className="rounded-lg border border-line-subtle bg-card p-4">

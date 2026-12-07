@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, RedirectType } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { REASON_MAX, type SanctionedUser } from "@/lib/account/sanctions";
 import { type AccountError, changeRoles, closeAccount, liftAccount, suspendAccount } from "@/lib/admin/accounts";
@@ -145,7 +145,7 @@ export async function closeAction(userId: string, previous: AdminFormState, form
   }
   const mailed = await notify(result.user, { kind: "closed", reason: input.reason });
   revalidatePath("/", "layout");
-  redirect(`/admin/comptes?statut=${mailed ? "closed" : "closedNoMail"}`);
+  redirect(`/admin/comptes?statut=${mailed ? "closed" : "closedNoMail"}`, RedirectType.replace);
 }
 
 /** « Me reconnecter » (spec § 4.3) : déconnexion, puis connexion avec retour à la page. */
