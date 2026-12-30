@@ -29,7 +29,7 @@ function steps(query: string, indexable: boolean): Step[] {
     {
       name: "accueil",
       path: "/",
-      verify: (r, body) => expectStatus(r, 200) ?? (body.includes("<html lang=") ? null : "pas de <html lang=…>"),
+      verify: (r, body) => expectStatus(r, 200) ?? (/<html\s(?:[^>]*\s)?lang=/.test(body) ? null : "pas de <html lang=…>"),
     },
     {
       name: "en-têtes",
