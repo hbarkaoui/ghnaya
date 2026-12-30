@@ -37,6 +37,14 @@ describe("runSmoke", () => {
     expect(failed(await runSmoke("https://ghnaya-git-main-x.vercel.app", { fetch: site() }))).toEqual([]);
   });
 
+  it("accepte lang où qu'il soit dans <html>, et signale son absence", async () => {
+    const home = (html: string) => site({ "/": () => new Response(html, { headers: SECURE }) });
+    const check = async (html: string) => failed(await runSmoke("http://localhost:3200", { fetch: home(html) }));
+    expect(await check('<!DOCTYPE html><html data-dpl-id="dpl_x" lang="fr" dir="ltr">…')).toEqual([]);
+    expect(await check('<!DOCTYPE html><html dir="ltr"><a lang="ar">…')).toEqual(["accueil"]);
+    expect(await check('<!DOCTYPE html><html data-lang="fr">…')).toEqual(["accueil"]);
+  });
+
   it("signale des migrations en attente", async () => {
     const fetch = site({ "/api/sante": () => Response.json({ status: "migrations_pending" }, { status: 503 }) });
     const checks = await runSmoke("http://localhost:3200", { fetch });

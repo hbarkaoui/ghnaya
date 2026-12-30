@@ -156,12 +156,12 @@ Détail et marche à suivre : `docs/exploitation/mise-en-production.md`.
 ## Sauvegardes
 
 - Neon conserve l'historique et permet une restauration à un instant donné. De plus, `.github/workflows/backup.yml`
-  envoie chaque nuit (2 h UTC) un `pg_dump` vers un stockage S3 compatible. La durée de conservation se règle
+  envoie chaque dimanche (2 h UTC) un `pg_dump` vers un stockage S3 compatible. La durée de conservation se règle
   par une règle de cycle de vie sur le bucket.
 - Secrets GitHub à définir : `BACKUP_DATABASE_URL` (URL directe), `BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT`,
   `BACKUP_S3_REGION`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`. Tant qu'il en manque un, le
   workflow échoue dès sa première étape et les nomme.
-- Lancer la sauvegarde à la main une fois les secrets définis : onglet Actions, « Sauvegarde nocturne »,
+- Lancer la sauvegarde à la main une fois les secrets définis : onglet Actions, « Sauvegarde hebdomadaire »,
   « Run workflow ». GitHub suspend les workflows planifiés d'un dépôt public après 60 jours sans activité.
 - Restaurer : `pg_restore --clean --no-owner -d <url> ghanni-<date>.dump`, avec un `pg_restore` 17 ou plus récent
   (celui de `postgresql@16` ne lit pas les sauvegardes du client 17 ; `brew install libpq` fournit le client récent).
