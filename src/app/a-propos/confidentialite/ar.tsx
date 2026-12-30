@@ -182,7 +182,7 @@ export function PrivacyAr() {
             <strong className="font-medium">
               <Ltr>GitHub</Ltr>
             </strong>{" "}
-            يُطلق كلّ ليلة نسخة احتياطية من قاعدة البيانات، تُودَع لدى{" "}
+            يُطلق كلّ أسبوع نسخة احتياطية من قاعدة البيانات، تُودَع لدى{" "}
             <strong className="font-medium">
               <Ltr>Cloudflare</Ltr>
             </strong>{" "}
