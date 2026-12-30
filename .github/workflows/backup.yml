@@ -1,9 +1,10 @@
-# Plan 1, tâche 16 : chaque nuit, un pg_dump de la base de production envoyé vers un stockage objet compatible S3.
+# Plan 1, tâche 16 : chaque semaine, un pg_dump de la base de production envoyé vers un stockage objet compatible S3.
+# Hebdomadaire et non quotidien : chaque pg_dump compte, non compressé, dans le transfert mensuel de Neon (5 Go en gratuit).
 # Secrets attendus : voir « Sauvegardes » dans le README.
-name: Sauvegarde nocturne
+name: Sauvegarde hebdomadaire
 on:
   schedule:
-    - cron: '0 2 * * *'
+    - cron: '0 2 * * 0' # dimanche, 2 h UTC
   workflow_dispatch:
 
 permissions: {}
@@ -51,9 +52,10 @@ jobs:
           BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
           ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
         run: aws s3 cp ghanni-*.dump "s3://$BUCKET/" --endpoint-url "$ENDPOINT"
-      # Durées de conservation (politique de confidentialité) : les copies de plus de 30 jours sont effacées.
+      # Durées de conservation (politique de confidentialité) : aucune copie gardée plus de 30 jours. La purge ne passe
+      # qu'une fois par semaine : elle efface dès 23 jours ce qui dépasserait 30 jours au passage suivant.
       # Après l'envoi seulement : si l'envoi échoue, le job s'arrête et rien n'est effacé.
-      - name: Effacer les copies de plus de 30 jours
+      - name: Effacer les copies de plus de 23 jours
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
@@ -63,7 +65,7 @@ jobs:
           BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
           ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
         run: |
-          cutoff=$(date -u -d '30 days ago' +%Y%m%dT%H%M%SZ)
+          cutoff=$(date -u -d '23 days ago' +%Y%m%dT%H%M%SZ)
           aws s3 ls "s3://$BUCKET/" --endpoint-url "$ENDPOINT" | awk '{print $4}' \
             | grep -E '^ghanni-[0-9]{8}T[0-9]{6}Z\.dump$' \
             | while read -r name; do

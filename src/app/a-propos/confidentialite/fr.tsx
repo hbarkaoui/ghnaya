@@ -200,7 +200,7 @@ export function PrivacyFr() {
             contact, et, si vous choisissez de vous connecter avec Google, les données de cette connexion ;
           </li>
           <li>
-            <strong className="font-medium">GitHub</strong> lance chaque nuit une copie de sauvegarde de la
+            <strong className="font-medium">GitHub</strong> lance chaque semaine une copie de sauvegarde de la
             base, déposée chez <strong className="font-medium">Cloudflare</strong>, dans un espace de stockage
             situé en Europe de l&rsquo;Ouest.
           </li>
